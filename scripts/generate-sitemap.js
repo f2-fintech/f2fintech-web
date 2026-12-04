@@ -66,7 +66,8 @@ const staticRoutes = [
   { path: '/grievance-policy', priority: '0.4', changefreq: 'yearly' },
   { path: '/brochures', priority: '0.5', changefreq: 'monthly' },
   { path: '/loan-presentations', priority: '0.8', changefreq: 'weekly' },
-  { path: '/feedback', priority: '0.5', changefreq: 'monthly' }
+  { path: '/feedback', priority: '0.5', changefreq: 'monthly' },
+  { path: '/ebadge', priority: '0.8', changefreq: 'monthly' }
 ];
 
 // Fallback slugs used only when the API is unreachable.

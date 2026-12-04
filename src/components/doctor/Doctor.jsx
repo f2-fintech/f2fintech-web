@@ -10,15 +10,10 @@ import {
   Button,
   Grid,
   Card,
-  CardContent,
   TextField,
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
   Paper,
   FormControl,
   InputLabel,
@@ -32,16 +27,15 @@ import {
 } from "@mui/material";
 import {
   ExpandMore as ExpandMoreIcon,
-  CheckCircle as CheckCircleIcon,
-  LocalHospital as LocalHospitalIcon,
-  AccountBalance as AccountBalanceIcon,
   Calculate as CalculateIcon,
   Download as DownloadIcon,
-  MonetizationOn as MonetizationOnIcon,
   ArrowDropDown as ArrowDropDownIcon,
 } from "@mui/icons-material";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import ButtonComp from "../common/button/Button";
+import LoanComparisonSection from "../offer/LoanComparisonSection";
+import LoanSwitcherTabs from "../offer/LoanSwitcherTabs";
+import LoanHeroBanner from "../common/LoanHeroBanner";
 
 const theme = createTheme({
   palette: {
@@ -57,12 +51,12 @@ const theme = createTheme({
   },
 });
 
-const MIN_AMOUNT = 200000;
+const MIN_AMOUNT = 500000;
 const MAX_AMOUNT = 7500000; // 75 Lakh
 const MIN_TENURE = 12;
 const MAX_TENURE = 84; // 7 years
-const MIN_RATE = 10.5;
-const MAX_RATE = 24.0;
+const MIN_RATE = 9.75;
+const MAX_RATE = 16.5;
 
 const PRIMARY = "#3244e6";
 const TEAL = "#3DC8BA";
@@ -214,7 +208,7 @@ function SliderRow({ label, value, min, max, step, minLabel, maxLabel, onChange,
   );
 }
 
-const DoctorLoanPage = () => {
+const DoctorLoanPage = ({ onSwitchLoanType, isOfferView = false }) => {
   const [calculatorMode, setCalculatorMode] = useState("emi");
   const [loanAmount, setLoanAmount] = useState(1500000);
   const [tenure, setTenure] = useState(24);
@@ -264,13 +258,13 @@ const DoctorLoanPage = () => {
   const handleAmountInput = (e) => {
     const val = e.target.value.replace(/[^0-9]/g, "");
     const num = val === "" ? 0 : parseInt(val, 10);
-    setLoanAmount(Math.min(num, 7500000));
+    setLoanAmount(Math.min(num, MAX_AMOUNT));
   };
 
   const handleTenureInput = (e) => {
     const val = e.target.value.replace(/[^0-9]/g, "");
     const num = val === "" ? 0 : parseInt(val, 10);
-    setTenure(Math.min(num, 360));
+    setTenure(Math.min(num, MAX_TENURE));
   };
 
   const handleRateInput = (e) => {
@@ -285,14 +279,14 @@ const DoctorLoanPage = () => {
     }
     const num = parseFloat(val);
     if (!isNaN(num)) {
-      setInterestRate(Math.min(num, 50));
+      setInterestRate(Math.min(num, MAX_RATE));
     }
   };
 
   const handleOdLimitInput = (e) => {
     const val = e.target.value.replace(/[^0-9]/g, "");
     const num = val === "" ? 0 : parseInt(val, 10);
-    setOdLimit(Math.min(num, 7500000));
+    setOdLimit(Math.min(num, MAX_AMOUNT));
   };
 
   const handleUtilizationInput = (e) => {
@@ -309,13 +303,13 @@ const DoctorLoanPage = () => {
   };
 
   const lenders = [
-    { name: 'Bajaj Finserv', specialty: 'Equipment finance, quick documentation', logo: "/bajaj.webp" },
-    { name: 'Tata Capital', specialty: 'OD lines for doctors', logo: "/tata_capital.svg" },
-    { name: 'Cholamandalam', specialty: 'Flexible repayment structures', logo: "/cholamandalam.webp" },
-    { name: 'ABFL', specialty: 'Higher ticket size for practice upgrade', logo: "/abfl_logo.svg" },
-    { name: 'Godrej Finance', specialty: 'Equipment loans', logo: "/godrej.webp" },
-    { name: 'Credit Saison', specialty: 'Digital onboarding for WC', logo: "/credit_saison.webp" },
-    { name: 'SMFG Credit', specialty: 'Affordable monthly cost', logo: "/smfg_credit.svg" }
+    { name: 'Bajaj Finserv', specialty: '14.60% – 15.00% p.a., equipment finance', logo: "/bajaj.webp" },
+    { name: 'Tata Capital', specialty: '13.50% – 15.00% p.a., OD lines for doctors', logo: "/tata_capital.svg" },
+    { name: 'Cholamandalam', specialty: '14.50% – 16.50% p.a., flexible repayment', logo: "/cholamandalam.webp" },
+    { name: 'ABFL', specialty: '14.50% – 15.50% p.a., practice upgrade', logo: "/abfl_logo.svg" },
+    { name: 'Godrej Finance', specialty: '14.25% – 16.00% p.a., equipment loans', logo: "/godrej.webp" },
+    { name: 'Credit Saison', specialty: '14.50% – 16.00% p.a., digital onboarding', logo: "/credit_saison.webp" },
+    { name: 'SMFG Credit', specialty: '14.50% – 16.00% p.a., affordable EMI', logo: "/smfg_credit.svg" }
   ];
 
   const faqs = [
@@ -362,13 +356,13 @@ const DoctorLoanPage = () => {
         <title>Doctor Loan India | Clinic Setup, Equipment &amp; MBBS Professional Loan | F2 Fintech</title>
         <meta
           name="description"
-          content="Special doctor loans across India for MBBS, BDS, BHMS, and medical professionals. 100% equipment financing, OD limits, clinic setup &amp; expansion loans. Fast approval with minimal documentation."
+          content="Special doctor loans from ₹5 Lakh to ₹75 Lakh for MBBS, BDS, BHMS, and medical professionals. Tenures up to 7 years and interest rates starting 9.75% p.a. Fast approval with minimal documentation."
         />
         <meta name="keywords" content="doctor loan for MBBS India, clinic setup loan for doctors India, dental clinic equipment loan India, medical equipment loan 100% financing India, OD limit for doctors India, loan for fresh doctor 1 year experience, collateral free doctor loan India" />
-        <link rel="canonical" href="https://f2fintech.com/doctor-loan" />
+        {!isOfferView && <link rel="canonical" href="https://f2fintech.com/doctor-loan" />}
         <meta property="og:title" content="Doctor Loan India | Clinic Setup, Equipment &amp; MBBS Professional Loan | F2 Fintech" />
-        <meta property="og:description" content="Special doctor loans across India for MBBS, BDS, BHMS, and medical professionals. 100% equipment financing, OD limits, clinic setup &amp; expansion loans. Fast approval with minimal documentation." />
-        <meta property="og:url" content="https://f2fintech.com/doctor-loan" />
+        <meta property="og:description" content="Special doctor loans from ₹5 Lakh to ₹75 Lakh for MBBS, BDS, BHMS, and medical professionals. Tenures up to 7 years and interest rates starting 9.75% p.a. Fast approval with minimal documentation." />
+        {!isOfferView && <meta property="og:url" content="https://f2fintech.com/doctor-loan" />}
         <script type="application/ld+json">{JSON.stringify(doctorLoanFaqSchema)}</script>
       </Helmet>
       <Box sx={{ minHeight: "100vh", backgroundColor: "#f8f9fa" }}>
@@ -390,376 +384,26 @@ const DoctorLoanPage = () => {
         </Typography>
 
         {/* Hero Section */}
-        <Box
-          component="section"
-          sx={{
-            backgroundImage: {
-              xs: "url('/new/DoctorLoan-mobile.webp')",
-              lg: "url('/new/DoctorLoan.webp')"
-            },
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            color: "white",
-            py: 0,
-            position: "relative",
-            overflow: "hidden",
-            display: "flex",
-            alignItems: "flex-end",
-            minHeight: { xs: "350px", sm: "700px", md: "850px", lg: "450px" },
-          }}
-        >
-          {/* Visually hidden text for SEO compliance inside Hero Section */}
-          <Box
-            sx={{
-              position: "absolute",
-              width: "1px",
-              height: "1px",
-              padding: 0,
-              margin: "-1px",
-              overflow: "hidden",
-              clip: "rect(0, 0, 0, 0)",
-              border: 0,
-            }}
-          >
-            <Typography variant="h2">Doctor Loan India - Clinic Setup &amp; Equipment Funding for MBBS, Dental &amp; Medical Professionals</Typography>
-            <Typography variant="body1">
-              Finance dental clinic setup, MBBS practice expansion, medical equipment purchase (100% financing available), or get an OD limit - with fast approval and minimal documentation across India.
-            </Typography>
-          </Box>
+        <LoanHeroBanner
+          mobileImage="/new/doctor-loan-banner-mobile.webp"
+          desktopImage="/new/doctor-loan-banner.webp"
+          seoTitle="Doctor Loan India - Clinic Setup & Equipment Funding for MBBS, Dental & Medical Professionals"
+          seoDescription="Doctor loans ₹5 Lakh to ₹75 Lakh for dental clinic setup, MBBS practice expansion & equipment purchase — tenures up to 7 years and rates starting 9.75% p.a."
+          mobileHeights={{ xs: "350px", sm: "700px", md: "850px" }}
+        />
 
-          <Container maxWidth="lg" sx={{ pb: { xs: 1.5, sm: 1.5, md: 1.5 } }}>
-            <Grid container spacing={4}>
-              <Grid item xs={12} md={7}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "flex-start", // Left-align on mobile and desktop
-                    gap: { xs: 1, sm: 2 }, // Tighter gap on mobile
-                    flexWrap: "wrap",
-                    width: "100%",
-                    ml: { xs: 0, lg: -10 },
-                    mb: { xs: 0, sm: -1, md: 2 },
-                  }}
-                >
-                  <Button
-                    variant="contained"
-                    component={Link}
-                    to="/eligibility-checker"
-                    sx={{
-                      bgcolor: "rgba(255, 255, 255, 0.15)",
-                      color: "#FFFFFF",
-                      fontWeight: "500",
-                      "&:hover": { bgcolor: "rgba(255, 255, 255, 0.25)", color: "white", border: "1.5px solid white" },
-                      px: { xs: 1.2, sm: 3 },
-                      py: 1,
-                      fontSize: { xs: "0.65rem", sm: "0.9rem" },
-                      borderRadius: "30px",
-                      textTransform: "none",
-                      height: { xs: "28px", sm: "40px" },
-                      width: "auto",
-                      minWidth: { xs: "105px", sm: "180px" },
-                      boxShadow: "0px 4px 14px rgba(0, 0, 0, 0.2)",
-                      border: "1.5px solid white",
-                    }}
-                  >
-                    Check Eligibility
-                  </Button>
-
-                  <Button
-                    variant="outlined"
-                    component={Link}
-                    to="/application-form"
-                    sx={{
-                      border: "1.5px solid white",
-                      bgcolor: "rgba(255, 255, 255, 0.15)",
-                      backdropFilter: "blur(4px)",
-                      color: "#FFFFFF",
-                      fontWeight: "500",
-                      "&:hover": {
-                        bgcolor: "rgba(255, 255, 255, 0.25)",
-                        borderColor: "white",
-                        color: "white",
-                        border: "1.5px solid white",
-                      },
-                      px: { xs: 1.2, sm: 3 },
-                      py: 1,
-                      fontSize: { xs: "0.65rem", sm: "0.9rem" },
-                      borderRadius: "30px",
-                      textTransform: "none",
-                      height: { xs: "28px", sm: "40px" },
-                      width: "auto",
-                      minWidth: { xs: "80px", sm: "150px" },
-                      boxShadow: "0px 4px 14px rgba(0, 0, 0, 0.2)",
-                    }}
-                  >
-                    Apply Now
-                  </Button>
-                </Box>
-              </Grid>
-            </Grid>
-          </Container>
-        </Box>
-
-        {/* About Doctor Loans Section */}
-        <Container component="section" aria-labelledby="about-doctor-loans" maxWidth="lg" sx={{ py: { xs: 4, md: 8 } }}>
-          <Typography
-            variant="h2"
-            id="about-doctor-loans"
-            sx={{
-              fontSize: { xs: "2rem", md: "2.5rem" },
-              fontWeight: 650,
-              mb: 6,
-              textAlign: "center",
-              color: theme.palette.secondary.main,
-            }}
-          >
-            About Our Doctor Loans - MBBS, Dental &amp; Medical Professional Financing India
-          </Typography>
-
-          <Grid container spacing={4}>
-            {/* Who it's for */}
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-                  borderRadius: "20px",
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <LocalHospitalIcon
-                    sx={{ fontSize: "3rem", color: "#3244e6", mb: 2 }}
-                  />
-                  <Typography variant="h3" sx={{ fontSize: "1.5rem", fontWeight: 600, mb: 2 }}>
-                    Who it's for
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="MBBS/MD/BDS and registered practitioners" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Individual doctors, clinics, polyclinics" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Diagnostic centers and nursing homes" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            {/* When to choose */}
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-                  borderRadius: "20px",
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <MonetizationOnIcon
-                    sx={{ fontSize: "3rem", color: "#3244e6", mb: 2 }}
-                  />
-                  <Typography variant="h3" sx={{ fontSize: "1.5rem", fontWeight: 600, mb: 2 }}>
-                    When to choose
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Funding equipment, clinic setup, interiors" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Working capital requirements" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Special pricing/terms for medical professionals" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            {/* Key Features */}
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-                  borderRadius: "20px",
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <AccountBalanceIcon
-                    sx={{ fontSize: "3rem", color: "#3244e6", mb: 2 }}
-                  />
-                  <Typography variant="h3" sx={{ fontSize: "1.5rem", fontWeight: 600, mb: 2 }}>
-                    Key Features
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="₹2,00,000 to ₹75,00,000 (higher with collateral)" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Tenure: 12–84 months" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Flexible overdraft (OD) lines available" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Faster KYC and special doctor desk checks" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-          </Grid>
-
-          {/* Eligibility & Documents */}
-          <Grid container spacing={4} sx={{ mt: 4, height: "auto" }}>
-            <Grid item xs={12} md={6}>
-              <Paper
-                sx={{
-                  p: 3,
-                  boxShadow: 2,
-                  height: "100%",
-                  borderRadius: "20px",
-                  mb: { xs: 2, md: 5 },
-                }}
-              >
-                <Typography
-                  variant="h3"
-                  sx={{ fontSize: "1.25rem", fontWeight: 600, mb: 3, color: "#3244e6" }}
-                >
-                  Eligibility Snapshot
-                </Typography>
-                <List>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Valid medical registration certificate" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Minimum practice vintage (1–3 years)" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Credit profile and score in good standing" />
-                  </ListItem>
-                </List>
-              </Paper>
-            </Grid>
-
-            <Grid item xs={12} md={6}>
-              <Paper
-                sx={{
-                  p: 3,
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-                  borderRadius: "20px",
-                }}
-              >
-                <Typography
-                  variant="h3"
-                  sx={{ fontSize: "1.25rem", fontWeight: 600, mb: 3, color: "#3244e6" }}
-                >
-                  Required Documents
-                </Typography>
-                <List>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="PAN, Aadhaar, and Address proof" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Medical Council Registration Certificate" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Bank statements (6–12 months)" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Income proof / ITRs / Clinic financials" />
-                  </ListItem>
-                </List>
-              </Paper>
-            </Grid>
-          </Grid>
-        </Container>
+        {/* Loan Comparison Hub Section */}
+        <LoanComparisonSection loanType="doctor-loan" embedded onLoanTypeChange={onSwitchLoanType} />
 
         {/* Calculator Section */}
-        <Box component="section" aria-labelledby="calculator-heading" sx={{ py: { xs: 4, md: 8 } }}>
+        <Box component="section" id="calculator-section" aria-labelledby="calculator-heading" sx={{ py: { xs: 4, md: 8 } }}>
           <Container maxWidth="lg">
+            <LoanSwitcherTabs
+              loanType="doctor-loan"
+              onLoanTypeChange={onSwitchLoanType}
+              scrollTargetId="calculator-section"
+              mb={{ xs: 3, md: 4 }}
+            />
             <Typography
               variant="h2"
               id="calculator-heading"
@@ -809,7 +453,7 @@ const DoctorLoanPage = () => {
                       max={MAX_AMOUNT}
                       step={50000}
                       adornStart="₹"
-                      minLabel="₹2 Lakh"
+                      minLabel="₹5 Lakh"
                       maxLabel="₹75 Lakh"
                       onChange={(_, v) => setLoanAmount(v)}
                       onInputChange={handleAmountInput}
@@ -833,10 +477,10 @@ const DoctorLoanPage = () => {
                       value={interestRate}
                       min={MIN_RATE}
                       max={MAX_RATE}
-                      step={0.1}
+                      step={0.05}
                       adornEnd="% p.a."
-                      minLabel="10.5% p.a."
-                      maxLabel="24.0% p.a."
+                      minLabel="9.75% p.a."
+                      maxLabel="16.50% p.a."
                       onChange={(_, v) => setInterestRate(v)}
                       onInputChange={handleRateInput}
                     />
@@ -935,7 +579,7 @@ const DoctorLoanPage = () => {
                       max={MAX_AMOUNT}
                       step={50000}
                       adornStart="₹"
-                      minLabel="₹2 Lakh"
+                      minLabel="₹5 Lakh"
                       maxLabel="₹75 Lakh"
                       onChange={(_, v) => setOdLimit(v)}
                       onInputChange={handleOdLimitInput}
@@ -959,10 +603,10 @@ const DoctorLoanPage = () => {
                       value={interestRate}
                       min={MIN_RATE}
                       max={MAX_RATE}
-                      step={0.1}
+                      step={0.05}
                       adornEnd="% p.a."
-                      minLabel="10.5% p.a."
-                      maxLabel="24.0% p.a."
+                      minLabel="9.75% p.a."
+                      maxLabel="16.50% p.a."
                       onChange={(_, v) => setInterestRate(v)}
                       onInputChange={handleRateInput}
                     />

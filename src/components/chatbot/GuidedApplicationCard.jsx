@@ -57,16 +57,16 @@ import {
 } from "./applicationFormConstants";
 
 const STEPS_META = [
-  { key: "amount", title: "Loan Amount", titleHi: "लोन राशि", draftStage: "category" },
-  { key: "loan_type", title: "Loan Type", titleHi: "लोन प्रकार", draftStage: "category" },
-  { key: "tenure", title: "Select Tenure", titleHi: "अवधि चुनें", draftStage: "loan_requirements" },
-  { key: "providers", title: "Provider Name", titleHi: "लेंडर चुनें", draftStage: "loan_requirements" },
-  { key: "loan_meta", title: "Case & Existing Loans", titleHi: "केस व मौजूदा लोन", draftStage: "loan_requirements" },
-  { key: "personal_identity", title: "Personal Identity", titleHi: "व्यक्तिगत विवरण", draftStage: "personal" },
-  { key: "personal_address", title: "Address & Employment", titleHi: "पता व रोज़गार", draftStage: "personal" },
-  { key: "financial", title: "Financial Details", titleHi: "वित्तीय विवरण", draftStage: "financial" },
-  { key: "documents", title: "Document Upload", titleHi: "दस्तावेज़ अपलोड", draftStage: "documents" },
-  { key: "review", title: "Review & Submit", titleHi: "समीक्षा व सबमिट", draftStage: "review" },
+  { key: "amount", title: "Loan Amount", draftStage: "category" },
+  { key: "loan_type", title: "Loan Type", draftStage: "category" },
+  { key: "tenure", title: "Select Tenure", draftStage: "loan_requirements" },
+  { key: "providers", title: "Provider Name", draftStage: "loan_requirements" },
+  { key: "loan_meta", title: "Case & Existing Loans", draftStage: "loan_requirements" },
+  { key: "personal_identity", title: "Personal Identity", draftStage: "personal" },
+  { key: "personal_address", title: "Address & Employment", draftStage: "personal" },
+  { key: "financial", title: "Financial Details", draftStage: "financial" },
+  { key: "documents", title: "Document Upload", draftStage: "documents" },
+  { key: "review", title: "Review & Submit", draftStage: "review" },
 ];
 
 const checkboxSx = {
@@ -186,7 +186,6 @@ CheckboxChoiceCard.propTypes = {
 export default function GuidedApplicationCard({
   data,
   sessionId,
-  language = "en",
   isCompact = false,
   onProgressUpdated,
 }) {
@@ -195,7 +194,6 @@ export default function GuidedApplicationCard({
   const cardRef = useRef(null);
   const [measuredWidth, setMeasuredWidth] = useState(0);
 
-  const isHi = language === "hi";
   const compact = Boolean(
     isCompact || isSmallScreen || (measuredWidth > 0 && measuredWidth < 500)
   );
@@ -546,11 +544,7 @@ export default function GuidedApplicationCard({
       const valErrors = err?.data?.validationErrors;
       if (valErrors && typeof valErrors === "object") {
         setFieldErrors((prev) => ({ ...prev, ...valErrors }));
-        setServerError(
-          isHi
-            ? "कृपया चिह्नित फ़ील्ड में सही जानकारी दर्ज करें।"
-            : "Please review the highlighted fields below."
-        );
+        setServerError("Please review the highlighted fields below.");
       } else {
         setServerError(err.message || "Could not save application step. Please try again.");
       }
@@ -567,11 +561,9 @@ export default function GuidedApplicationCard({
     if (stepKey === "amount") {
       const num = Number(amount);
       if (!amount || Number.isNaN(num)) {
-        errs.amount = isHi ? "लोन राशि आवश्यक है" : "Loan amount is required";
+        errs.amount = "Loan amount is required";
       } else if (num < 50000 || num > 100000000) {
-        errs.amount = isHi
-          ? "राशि ₹50,000 से ₹10,00,00,000 के बीच होनी चाहिए"
-          : "Amount must be within ₹50,000 and ₹10,00,00,000 (10 Cr)";
+        errs.amount = "Amount must be within ₹50,000 and ₹10,00,00,000 (10 Cr)";
       }
       if (Object.keys(errs).length > 0) {
         setFieldErrors(errs);
@@ -593,7 +585,7 @@ export default function GuidedApplicationCard({
 
     if (stepKey === "loan_type") {
       if (!loanType) {
-        errs.loan_type = isHi ? "कृपया लोन प्रकार चुनें" : "Please select a loan type";
+        errs.loan_type = "Please select a loan type";
       }
       if (Object.keys(errs).length > 0) {
         setFieldErrors(errs);
@@ -605,7 +597,7 @@ export default function GuidedApplicationCard({
 
     if (stepKey === "tenure") {
       if (!tenure) {
-        errs.tenure = isHi ? "कृपया लोन अवधि चुनें" : "Please select a loan tenure";
+        errs.tenure = "Please select a loan tenure";
       }
       if (Object.keys(errs).length > 0) {
         setFieldErrors(errs);
@@ -617,9 +609,7 @@ export default function GuidedApplicationCard({
 
     if (stepKey === "providers") {
       if (selectedProviders.length === 0) {
-        errs.providers = isHi
-          ? "कम से कम एक लेंडर या ऑटो-चयन विकल्प चुनें"
-          : "Please select at least one provider";
+        errs.providers = "Please select at least one provider";
       } else if (!selectedProviders.includes(AUTO_DECIDE_PROVIDER)) {
         for (const p of selectedProviders) {
           const pAmt = Number(providerAmounts[p] || amount);
@@ -641,9 +631,7 @@ export default function GuidedApplicationCard({
       if (!caseType) errs.case_type = "Please select Case Type";
       if (!leadType) errs.lead_type = "Please select Lead Type";
       if (!hasRunningLoans) {
-        errs.has_running_loans = isHi
-          ? "कृपया बताएं कि क्या आपका कोई मौजूदा लोन चल रहा है"
-          : "Please choose Yes or No for existing running loans";
+        errs.has_running_loans = "Please choose Yes or No for existing running loans";
       } else if (hasRunningLoans === "yes") {
         existingLoans.forEach((loan, idx) => {
           if (!loan.which_loan) errs[`existing_${idx}_which_loan`] = "Required";
@@ -885,7 +873,7 @@ export default function GuidedApplicationCard({
       >
         <CircularProgress size={18} sx={{ color: "#3244e6" }} />
         <Typography variant="caption" fontWeight={600} color="#475569">
-          {isHi ? "आवेदन फ़ॉर्म तैयार किया जा रहा है..." : "Preparing your guided loan application..."}
+          Preparing your guided loan application...
         </Typography>
       </Paper>
     );
@@ -941,7 +929,7 @@ export default function GuidedApplicationCard({
               color="#0f172a"
               sx={{ fontSize: compact ? "0.82rem" : "0.9rem", lineHeight: 1.25 }}
             >
-              {isHi ? currentMeta.titleHi : currentMeta.title}
+              {currentMeta.title}
             </Typography>
             <Typography
               variant="caption"
@@ -949,16 +937,14 @@ export default function GuidedApplicationCard({
               sx={{ display: "block", fontSize: "0.66rem", lineHeight: 1.2 }}
               noWrap
             >
-              {isHi
-                ? `चरण ${stepIndex + 1} / ${STEPS_META.length} • सत्यापित लोन आवेदन`
-                : `Step ${stepIndex + 1} of ${STEPS_META.length} • Official Loan Application`}
+              {`Step ${stepIndex + 1} of ${STEPS_META.length} • Official Loan Application`}
             </Typography>
           </Box>
         </Stack>
 
         <Chip
           size="small"
-          label={submitDone ? (isHi ? "सबमिट" : "Submitted") : `${progressPct}%`}
+          label={submitDone ? "Submitted" : `${progressPct}%`}
           sx={{
             height: 22,
             bgcolor: submitDone ? "#dcfce7" : "#ffffff",
@@ -1015,7 +1001,7 @@ export default function GuidedApplicationCard({
               size="small"
               clickable
               onClick={() => goToStep(1)}
-              label={`${getLoanTypeLabel(loanType, language)} (${loanCategory === "secured" ? "Secured" : "Unsecured"})`}
+              label={`${getLoanTypeLabel(loanType)} (${loanCategory === "secured" ? "Secured" : "Unsecured"})`}
               sx={{
                 height: 22,
                 fontSize: "0.68rem",
@@ -1084,16 +1070,14 @@ export default function GuidedApplicationCard({
         {currentMeta.key === "amount" && (
           <Stack spacing={1.5}>
             <Typography variant="body2" fontWeight={600} color="#1e293b" sx={{ fontSize: "0.84rem" }}>
-              {isHi
-                ? "आपको कितनी लोन राशि की आवश्यकता है? (न्यूनतम ₹50,000 से ₹10 करोड़)"
-                : "How much loan amount do you require?"}
+              How much loan amount do you require?
             </Typography>
 
             <TextField
               fullWidth
               type="number"
               size="small"
-              label={isHi ? "आवश्यक लोन राशि*" : "Loan Amount Required*"}
+              label="Loan Amount Required*"
               placeholder="e.g. 500000"
               value={amount}
               onChange={(e) => {
@@ -1125,7 +1109,7 @@ export default function GuidedApplicationCard({
 
             <Box>
               <Typography variant="caption" color="#64748b" fontWeight={600} sx={{ display: "block", mb: 0.7 }}>
-                {isHi ? "त्वरित विकल्प चुनें:" : "Quick Amount Presets:"}
+                Quick Amount Presets:
               </Typography>
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.7 }}>
                 {AMOUNT_PRESETS.map((preset) => {
@@ -1172,16 +1156,14 @@ export default function GuidedApplicationCard({
         {currentMeta.key === "loan_type" && (
           <Stack spacing={1.5}>
             <Typography variant="body2" fontWeight={600} color="#1e293b" sx={{ fontSize: "0.84rem" }}>
-              {isHi
-                ? "कृपया सिक्योर्ड या अनसिक्योर्ड श्रेणी में से लोन प्रकार चुनें:"
-                : "Select your Loan Type (categorized by Unsecured & Secured loans):"}
+              Select your Loan Type (categorized by Unsecured & Secured loans):
             </Typography>
 
             <Box>
               <Stack direction="row" spacing={0.8} alignItems="center" sx={{ mb: 0.8 }}>
                 <Chip
                   size="small"
-                  label={isHi ? "अनसिक्योर्ड लोन (बिना गारंटी)" : "Unsecured Loans"}
+                  label="Unsecured Loans"
                   sx={{ height: 20, fontSize: "0.68rem", fontWeight: 700, bgcolor: "#eef2ff", color: "#1d2ebd" }}
                 />
                 <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.68rem" }}>
@@ -1199,7 +1181,7 @@ export default function GuidedApplicationCard({
                   <CheckboxChoiceCard
                     key={lt.value}
                     checked={loanType === lt.value}
-                    label={isHi ? lt.labelHi : lt.label}
+                    label={lt.label}
                     compact={compact}
                     onClick={() => handleLoanTypeSelect(lt.value)}
                   />
@@ -1211,7 +1193,7 @@ export default function GuidedApplicationCard({
               <Stack direction="row" spacing={0.8} alignItems="center" sx={{ mb: 0.8 }}>
                 <Chip
                   size="small"
-                  label={isHi ? "सिक्योर्ड लोन (संपत्ति/वाहन आधार)" : "Secured Loans"}
+                  label="Secured Loans"
                   sx={{ height: 20, fontSize: "0.68rem", fontWeight: 700, bgcolor: "#ecfdf5", color: "#047857" }}
                 />
                 <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.68rem" }}>
@@ -1229,7 +1211,7 @@ export default function GuidedApplicationCard({
                   <CheckboxChoiceCard
                     key={lt.value}
                     checked={loanType === lt.value}
-                    label={isHi ? lt.labelHi : lt.label}
+                    label={lt.label}
                     compact={compact}
                     onClick={() => handleLoanTypeSelect(lt.value)}
                   />
@@ -1250,9 +1232,7 @@ export default function GuidedApplicationCard({
           <Stack spacing={1.4}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={0.8}>
               <Typography variant="body2" fontWeight={600} color="#1e293b" sx={{ fontSize: "0.84rem" }}>
-                {isHi
-                  ? `${getLoanTypeLabel(loanType, language)} के लिए सुविधाजनक अवधि चुनें:`
-                  : `Select a comfortable tenure for your ${getLoanTypeLabel(loanType, language)}:`}
+                {`Select a comfortable tenure for your ${getLoanTypeLabel(loanType)}:`}
               </Typography>
               <Chip
                 size="small"
@@ -1307,9 +1287,7 @@ export default function GuidedApplicationCard({
           <Stack spacing={1.25}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={0.5}>
               <Typography variant="body2" fontWeight={600} color="#1e293b" sx={{ fontSize: "0.84rem" }}>
-                {isHi
-                  ? "पसंदीदा बैंक / NBFC चुनें (एक या अधिक चेक करें):"
-                  : "Select Lending Partners (Check one or multiple):"}
+                Select Lending Partners (Check one or multiple):
               </Typography>
               {selectedProviders.length > 0 && (
                 <Chip
@@ -1324,11 +1302,7 @@ export default function GuidedApplicationCard({
             <CheckboxChoiceCard
               checked={selectedProviders.includes(AUTO_DECIDE_PROVIDER)}
               label={AUTO_DECIDE_PROVIDER}
-              sublabel={
-                isHi
-                  ? "F2Fintech आपके प्रोफ़ाइल के अनुसार सबसे सही लेंडर चुनेगा"
-                  : "Recommended if you want F2 Fintech advisors to match the best lender"
-              }
+              sublabel="Recommended if you want F2 Fintech advisors to match the best lender"
               badge="Recommended"
               compact={compact}
               onClick={() => handleToggleProvider(AUTO_DECIDE_PROVIDER)}
@@ -1339,7 +1313,7 @@ export default function GuidedApplicationCard({
               <TextField
                 fullWidth
                 size="small"
-                placeholder={isHi ? "बैंक या NBFC खोजें..." : "Search bank or NBFC..."}
+                placeholder="Search bank or NBFC..."
                 value={providerSearch}
                 onChange={(e) => setProviderSearch(e.target.value)}
                 InputProps={{
@@ -1399,7 +1373,7 @@ export default function GuidedApplicationCard({
                   }}
                 >
                   <Typography variant="caption" fontWeight={700} color="#1d2ebd" sx={{ display: "block", mb: 0.8 }}>
-                    {isHi ? "प्रत्येक लेंडर के लिए लोन राशि (वैकल्पिक बदलाव):" : "Loan Amount per Selected Provider:"}
+                    Loan Amount per Selected Provider:
                   </Typography>
                   <Stack spacing={0.8}>
                     {selectedProviders.map((prov) => (
@@ -1461,7 +1435,7 @@ export default function GuidedApplicationCard({
             >
               <Box>
                 <Typography variant="caption" fontWeight={700} color="#334155" sx={{ display: "block", mb: 0.6 }}>
-                  {isHi ? "केस प्रकार*" : "Case Type*"}
+                  Case Type*
                 </Typography>
                 <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 0.8 }}>
                   {CASE_TYPE_OPTIONS.map((ct) => (
@@ -1483,7 +1457,7 @@ export default function GuidedApplicationCard({
 
               <Box>
                 <Typography variant="caption" fontWeight={700} color="#334155" sx={{ display: "block", mb: 0.6 }}>
-                  {isHi ? "लीड स्रोत*" : "Lead Source / Type*"}
+                  Lead Source / Type*
                 </Typography>
                 <FormControl fullWidth size="small" error={Boolean(fieldErrors.lead_type)}>
                   <Select
@@ -1506,18 +1480,18 @@ export default function GuidedApplicationCard({
 
             <Box>
               <Typography variant="caption" fontWeight={700} color="#334155" sx={{ display: "block", mb: 0.7 }}>
-                {isHi ? "क्या आपका पहले से कोई लोन चल रहा है?*" : "Do you have any existing running loans?*"}
+                Do you have any existing running loans?*
               </Typography>
               <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 0.9 }}>
                 <CheckboxChoiceCard
                   checked={hasRunningLoans === "no"}
-                  label={isHi ? "नहीं (कोई मौजूदा लोन नहीं)" : "No Running Loans"}
+                  label="No Running Loans"
                   compact={compact}
                   onClick={() => handleRunningLoansChoice("no")}
                 />
                 <CheckboxChoiceCard
                   checked={hasRunningLoans === "yes"}
-                  label={isHi ? "हाँ (मौजूदा लोन है)" : "Yes, I have Running Loans"}
+                  label="Yes, I have Running Loans"
                   compact={compact}
                   onClick={() => handleRunningLoansChoice("yes")}
                 />
@@ -1651,7 +1625,7 @@ export default function GuidedApplicationCard({
                     fontSize: "0.76rem",
                   }}
                 >
-                  {isHi ? "+ एक और लोन जोड़ें" : "Add Additional Loan"}
+                  Add Additional Loan
                 </Button>
               </Stack>
             )}
@@ -1663,7 +1637,7 @@ export default function GuidedApplicationCard({
           <Stack spacing={1.25}>
             <Box>
               <Typography variant="caption" fontWeight={700} color="#334155" sx={{ display: "block", mb: 0.6 }}>
-                {isHi ? "शीर्षक (Prefix)*" : "Title / Prefix*"}
+                Title / Prefix*
               </Typography>
               <Box
                 sx={{
@@ -1700,7 +1674,7 @@ export default function GuidedApplicationCard({
               <TextField
                 size="small"
                 fullWidth
-                label={isHi ? "पूरा नाम*" : "Full Name*"}
+                label="Full Name*"
                 placeholder="As per PAN card"
                 value={name}
                 onChange={(e) => {
@@ -1715,7 +1689,7 @@ export default function GuidedApplicationCard({
               <TextField
                 size="small"
                 fullWidth
-                label={isHi ? "मोबाइल नंबर*" : "Contact Number*"}
+                label="Contact Number*"
                 placeholder="10-digit mobile"
                 value={contact}
                 onChange={(e) => {
@@ -1731,7 +1705,7 @@ export default function GuidedApplicationCard({
                 size="small"
                 fullWidth
                 type="email"
-                label={isHi ? "ईमेल पता*" : "Email Address*"}
+                label="Email Address*"
                 placeholder="name@example.com"
                 value={email}
                 onChange={(e) => {
@@ -1746,7 +1720,7 @@ export default function GuidedApplicationCard({
               <TextField
                 size="small"
                 fullWidth
-                label={isHi ? "पैन कार्ड नंबर*" : "PAN ID*"}
+                label="PAN ID*"
                 placeholder="ABCDE1234F"
                 value={pan}
                 onChange={(e) => {
@@ -1766,7 +1740,7 @@ export default function GuidedApplicationCard({
                 size="small"
                 fullWidth
                 type="date"
-                label={isHi ? "जन्म तिथि*" : "Date of Birth*"}
+                label="Date of Birth*"
                 value={dob}
                 onChange={(e) => {
                   setDob(e.target.value);
@@ -1782,7 +1756,7 @@ export default function GuidedApplicationCard({
               <TextField
                 size="small"
                 fullWidth
-                label={isHi ? "पिता का नाम*" : "Father's Name*"}
+                label="Father's Name*"
                 value={fatherName}
                 onChange={(e) => {
                   setFatherName(e.target.value);
@@ -1796,7 +1770,7 @@ export default function GuidedApplicationCard({
               <TextField
                 size="small"
                 fullWidth
-                label={isHi ? "माता का नाम*" : "Mother's Name*"}
+                label="Mother's Name*"
                 value={motherName}
                 onChange={(e) => {
                   setMotherName(e.target.value);
@@ -1818,7 +1792,7 @@ export default function GuidedApplicationCard({
               fullWidth
               multiline
               rows={2}
-              label={isHi ? "वर्तमान निवास पता*" : "Current Address*"}
+              label="Current Address*"
               placeholder="House/Flat No, Street, Area, Landmark (min 10 chars)"
               value={currentAddress}
               onChange={(e) => {
@@ -1849,7 +1823,7 @@ export default function GuidedApplicationCard({
                 }
                 label={
                   <Typography variant="caption" fontWeight={600} color="#334155">
-                    {isHi ? "स्थायी पता वर्तमान पते के समान है" : "Permanent Address same as Current Address"}
+                    Permanent Address same as Current Address
                   </Typography>
                 }
                 sx={{ mb: 0.4 }}
@@ -1860,7 +1834,7 @@ export default function GuidedApplicationCard({
                   fullWidth
                   multiline
                   rows={2}
-                  label={isHi ? "स्थायी पता*" : "Permanent Address*"}
+                  label="Permanent Address*"
                   value={permanentAddress}
                   onChange={(e) => {
                     setPermanentAddress(e.target.value);
@@ -1892,7 +1866,7 @@ export default function GuidedApplicationCard({
                 }
                 label={
                   <Typography variant="caption" fontWeight={600} color="#334155">
-                    {isHi ? "कार्यस्थल का पता वर्तमान पते के समान है" : "Working / Office Address same as Current Address"}
+                    Working / Office Address same as Current Address
                   </Typography>
                 }
                 sx={{ mb: 0.4 }}
@@ -1903,7 +1877,7 @@ export default function GuidedApplicationCard({
                   fullWidth
                   multiline
                   rows={2}
-                  label={isHi ? "कार्यस्थल / ऑफिस पता*" : "Working / Office Address*"}
+                  label="Working / Office Address*"
                   value={workingAddress}
                   onChange={(e) => {
                     setWorkingAddress(e.target.value);
@@ -1926,7 +1900,7 @@ export default function GuidedApplicationCard({
               <TextField
                 size="small"
                 fullWidth
-                label={isHi ? "शहर*" : "City*"}
+                label="City*"
                 value={city}
                 onChange={(e) => {
                   setCity(e.target.value);
@@ -1938,9 +1912,9 @@ export default function GuidedApplicationCard({
               />
 
               <FormControl size="small" fullWidth error={Boolean(fieldErrors.state)}>
-                <InputLabel sx={{ fontSize: "0.82rem" }}>{isHi ? "राज्य*" : "State*"}</InputLabel>
+                <InputLabel sx={{ fontSize: "0.82rem" }}>State*</InputLabel>
                 <Select
-                  label={isHi ? "राज्य*" : "State*"}
+                  label="State*"
                   value={stateName}
                   onChange={(e) => {
                     setStateName(e.target.value);
@@ -1960,7 +1934,7 @@ export default function GuidedApplicationCard({
 
             <Box>
               <Typography variant="caption" fontWeight={700} color="#334155" sx={{ display: "block", mb: 0.6 }}>
-                {isHi ? "रोज़गार प्रकार*" : "Employment Type*"}
+                Employment Type*
               </Typography>
               <Box
                 sx={{
@@ -1975,7 +1949,7 @@ export default function GuidedApplicationCard({
                   <CheckboxChoiceCard
                     key={emp.value}
                     checked={employmentType === emp.value}
-                    label={isHi ? emp.labelHi : emp.label}
+                    label={emp.label}
                     compact={compact}
                     onClick={() => {
                       setEmploymentType(emp.value);
@@ -2046,9 +2020,7 @@ export default function GuidedApplicationCard({
         {currentMeta.key === "financial" && (
           <Stack spacing={1.25}>
             <Typography variant="body2" fontWeight={600} color="#1e293b" sx={{ fontSize: "0.84rem" }}>
-              {isHi
-                ? "अपनी वार्षिक आय और वित्तीय दायित्व दर्ज करें:"
-                : "Enter your annual income & existing financial obligations:"}
+              Enter your annual income & existing financial obligations:
             </Typography>
 
             <Box
@@ -2062,7 +2034,7 @@ export default function GuidedApplicationCard({
                 size="small"
                 fullWidth
                 type="number"
-                label={isHi ? "वार्षिक आय / टर्नओवर (₹ p.a.)*" : "(Salary / Turnover) p.a.*"}
+                label="(Salary / Turnover) p.a.*"
                 placeholder="e.g. 1000000"
                 value={salary}
                 onChange={(e) => {
@@ -2085,7 +2057,7 @@ export default function GuidedApplicationCard({
                 size="small"
                 fullWidth
                 type="number"
-                label={isHi ? "मौजूदा मासिक EMI (₹)" : "Existing Monthly EMI Amount"}
+                label="Existing Monthly EMI Amount"
                 placeholder="e.g. 15000"
                 value={existingEmi}
                 onChange={(e) => {
@@ -2108,7 +2080,7 @@ export default function GuidedApplicationCard({
                 size="small"
                 fullWidth
                 type="number"
-                label={isHi ? "क्रेडिट कार्ड / अन्य देनदारी (₹)" : "Existing Credit Card Liability"}
+                label="Existing Credit Card Liability"
                 placeholder="e.g. 50000"
                 value={existingLiability}
                 onChange={(e) => {
@@ -2132,7 +2104,7 @@ export default function GuidedApplicationCard({
                   <TextField
                     size="small"
                     fullWidth
-                    label={isHi ? "व्यापार / कंपनी का नाम*" : "Business / Entity Name*"}
+                    label="Business / Entity Name*"
                     value={company}
                     onChange={(e) => {
                       setCompany(e.target.value);
@@ -2220,7 +2192,7 @@ export default function GuidedApplicationCard({
         {currentMeta.key === "documents" && (
           <DocumentUploadCard
             data={{
-              loanType: getLoanTypeLabel(loanType, language),
+              loanType: getLoanTypeLabel(loanType),
               checklist:
                 documentChecklist.length > 0
                   ? documentChecklist
@@ -2246,7 +2218,6 @@ export default function GuidedApplicationCard({
                       ],
             }}
             sessionId={sessionId}
-            language={language}
             isCompact={compact}
             onChecklistUpdated={(prog) => {
               if (Array.isArray(prog?.documentChecklist)) {
@@ -2263,7 +2234,6 @@ export default function GuidedApplicationCard({
           <ApplicationReviewCard
             data={reviewData}
             sessionId={sessionId}
-            language={language}
             isCompact={compact}
             onRequestEdit={() => goToStep(0)}
             onSubmitted={() => {
@@ -2299,7 +2269,7 @@ export default function GuidedApplicationCard({
                 "&.Mui-disabled": { color: "#cbd5e1", borderColor: "#f1f5f9" },
               }}
             >
-              {isHi ? "पीछे" : "Back"}
+              Back
             </Button>
 
             {currentMeta.key !== "documents" && (
@@ -2331,16 +2301,10 @@ export default function GuidedApplicationCard({
                 }}
               >
                 {saving
-                  ? isHi
-                    ? "सहेजा जा रहा है..."
-                    : "Saving..."
+                  ? "Saving..."
                   : stepIndex === 4 || stepIndex === 6 || stepIndex === 7
-                    ? isHi
-                      ? "सहेजें व आगे बढ़ें"
-                      : "Save & Continue"
-                    : isHi
-                      ? "आगे बढ़ें"
-                      : "Continue"}
+                    ? "Save & Continue"
+                    : "Continue"}
               </Button>
             )}
           </Stack>
@@ -2355,9 +2319,7 @@ export default function GuidedApplicationCard({
         >
           <Security sx={{ fontSize: 13, color: "#64748b" }} />
           <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.66rem" }}>
-            {isHi
-              ? "256-बिट एन्क्रिप्टेड ड्राफ्ट • सबमिट करने से पहले सभी विवरणों की समीक्षा करें"
-              : "256-bit encrypted draft • Matches F2Fintech official application intake"}
+            256-bit encrypted draft • Matches F2Fintech official application intake
           </Typography>
         </Stack>
       </Box>
@@ -2373,7 +2335,6 @@ GuidedApplicationCard.propTypes = {
     documentChecklist: PropTypes.arrayOf(PropTypes.object),
   }),
   sessionId: PropTypes.string,
-  language: PropTypes.string,
   isCompact: PropTypes.bool,
   onProgressUpdated: PropTypes.func,
 };

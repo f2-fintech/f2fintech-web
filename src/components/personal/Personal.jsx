@@ -10,15 +10,10 @@ import {
   Button,
   Grid,
   Card,
-  CardContent,
   TextField,
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
   Paper,
   Divider,
   Slider,
@@ -27,15 +22,14 @@ import {
 } from "@mui/material";
 import {
   ExpandMore as ExpandMoreIcon,
-  CheckCircle as CheckCircleIcon,
-  Person as PersonIcon,
-  AccountBalance as AccountBalanceIcon,
   Calculate as CalculateIcon,
   Download as DownloadIcon,
-  MonetizationOn as MonetizationOnIcon,
 } from "@mui/icons-material";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import ButtonComp from "../common/button/Button";
+import LoanComparisonSection from "../offer/LoanComparisonSection";
+import LoanSwitcherTabs from "../offer/LoanSwitcherTabs";
+import LoanHeroBanner from "../common/LoanHeroBanner";
 
 const theme = createTheme({
   palette: {
@@ -52,11 +46,11 @@ const theme = createTheme({
 });
 
 const MIN_AMOUNT = 50000;
-const MAX_AMOUNT = 5000000; // 50 Lakh
+const MAX_AMOUNT = 4000000; // 40 Lakh
 const MIN_TENURE = 12;
-const MAX_TENURE = 72; // 6 years
-const MIN_RATE = 10.5;
-const MAX_RATE = 24.0;
+const MAX_TENURE = 60; // 5 years
+const MIN_RATE = 8.3;
+const MAX_RATE = 17.0;
 
 const PRIMARY = "#3244e6";
 const TEAL = "#3DC8BA";
@@ -206,10 +200,10 @@ function SliderRow({ label, value, min, max, step, minLabel, maxLabel, onChange,
   );
 }
 
-const PersonalLoanPage = () => {
+const PersonalLoanPage = ({ onSwitchLoanType, isOfferView = false }) => {
   const [loanAmount, setLoanAmount] = useState(500000);
   const [tenure, setTenure] = useState(24);
-  const [interestRate, setInterestRate] = useState(10.99);
+  const [interestRate, setInterestRate] = useState(10.3);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -235,13 +229,13 @@ const PersonalLoanPage = () => {
   const handleAmountInput = (e) => {
     const val = e.target.value.replace(/[^0-9]/g, "");
     const num = val === "" ? 0 : parseInt(val, 10);
-    setLoanAmount(Math.min(num, 10000000)); // Limit input to max 1 Crore
+    setLoanAmount(Math.min(num, MAX_AMOUNT)); // Limit input to max 40 Lakh
   };
 
   const handleTenureInput = (e) => {
     const val = e.target.value.replace(/[^0-9]/g, "");
     const num = val === "" ? 0 : parseInt(val, 10);
-    setTenure(Math.min(num, 360)); // Limit input to 360 months
+    setTenure(Math.min(num, MAX_TENURE)); // Limit input to 60 months
   };
 
   const handleRateInput = (e) => {
@@ -256,7 +250,7 @@ const PersonalLoanPage = () => {
     }
     const num = parseFloat(val);
     if (!isNaN(num)) {
-      setInterestRate(Math.min(num, 50)); // Limit input to 50%
+      setInterestRate(Math.min(num, MAX_RATE));
     }
   };
 
@@ -268,11 +262,11 @@ const PersonalLoanPage = () => {
   };
 
   const lenders = [
-    { name: "HDFC Bank", specialty: "Fast disbursal for existing customers", logo: "/hdfc.svg" },
-    { name: "ICICI Bank", specialty: "Flexible tenure up to 6 years", logo: "/icici.svg" },
-    { name: "Axis Bank", specialty: "Minimal paperwork", logo: "/axis.svg" },
-    { name: "IDFC First Bank", specialty: "Attractive balance transfer options", logo: "/eligibility_idfc.webp" },
-    { name: "Bajaj Finserv", specialty: "Same-day personal loans", logo: "/bajaj.webp" },
+    { name: "HDFC Bank", specialty: "10.30% – 12.50% p.a., fast disbursal", logo: "/hdfc.svg" },
+    { name: "ICICI Bank", specialty: "10.50% – 12.50% p.a., tenure up to 5 years", logo: "/icici.svg" },
+    { name: "Axis Bank", specialty: "8.65% – 14.10% p.a., minimal paperwork", logo: "/axis.svg" },
+    { name: "IDFC First Bank", specialty: "12.00% – 13.15% p.a., flexible options", logo: "/eligibility_idfc.webp" },
+    { name: "Bajaj Finserv", specialty: "11.80% – 16.25% p.a., same-day loans", logo: "/bajaj.webp" },
   ];
 
   const faqs = [
@@ -289,7 +283,7 @@ const PersonalLoanPage = () => {
     {
       question: "What if I prepay? Are there charges?",
       answer:
-        "Most lenders allow prepayment after 6-12 months with charges ranging from 2-5% of the outstanding amount. Some banks offer zero prepayment charges after a certain period.",
+        "Prepayment and foreclosure charges are NIL after 6 months as per standard partner bank terms (subject to lender policy and CIBIL profile).",
     },
     {
       question: "Can I apply if I'm self-employed?",
@@ -319,13 +313,13 @@ const PersonalLoanPage = () => {
         <title>Personal Loan for Chartered Accountants &amp; Salaried Professionals | F2 Fintech</title>
         <meta
           name="description"
-          content="Get a personal loan for CAs, salaried professionals, and self-employed individuals across India. Same-day disbursal with Bajaj Finserv, HDFC, ICICI. Rates from 10.5% p.a. Apply online."
+          content="Get a personal loan for CAs, salaried professionals, and self-employed individuals across India. Up to ₹40 Lakh for up to 5 years with Bajaj Finserv, HDFC, ICICI. Rates from 8.30% p.a. Apply online."
         />
         <meta name="keywords" content="personal loan for chartered accountant India, CA loan without collateral India, same day personal loan salaried India, personal loan for salaried professional 2026, personal loan self-employed without ITR, personal loan minimum income 20000 India" />
-        <link rel="canonical" href="https://f2fintech.com/personal-loan" />
+        {!isOfferView && <link rel="canonical" href="https://f2fintech.com/personal-loan" />}
         <meta property="og:title" content="Personal Loan for Chartered Accountants &amp; Salaried Professionals | F2 Fintech" />
-        <meta property="og:description" content="Get a personal loan for CAs, salaried professionals, and self-employed individuals across India. Same-day disbursal with Bajaj Finserv, HDFC, ICICI. Rates from 10.5% p.a. Apply online." />
-        <meta property="og:url" content="https://f2fintech.com/personal-loan" />
+        <meta property="og:description" content="Get a personal loan for CAs, salaried professionals, and self-employed individuals across India. Up to ₹40 Lakh for up to 5 years with Bajaj Finserv, HDFC, ICICI. Rates from 8.30% p.a. Apply online." />
+        {!isOfferView && <meta property="og:url" content="https://f2fintech.com/personal-loan" />}
         <script type="application/ld+json">{JSON.stringify(personalLoanFaqSchema)}</script>
       </Helmet>
       <Box sx={{ minHeight: "100vh", backgroundColor: "#f8f9fa" }}>
@@ -347,364 +341,25 @@ const PersonalLoanPage = () => {
         </Typography>
 
         {/* Hero Section */}
-        <Box
-          component="section"
-          sx={{
-            backgroundImage: {
-              xs: "url('/new/Personal-loans-mobile.webp')",
-              lg: "url('/new/PersonalLoan1.webp')"
-            },
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            color: "white",
-            py: 0,
-            position: "relative",
-            overflow: "hidden",
-            display: "flex",
-            alignItems: "flex-end",
-            minHeight: { xs: "320px", sm: "500px", md: "580px", lg: "450px" },
-            width: "100%"
-          }}
-        >
-          {/* Visually hidden text for SEO compliance inside Hero Section */}
-          <Box
-            sx={{
-              position: "absolute",
-              width: "1px",
-              height: "1px",
-              padding: 0,
-              margin: "-1px",
-              overflow: "hidden",
-              clip: "rect(0, 0, 0, 0)",
-              border: 0,
-            }}
-          >
-            <Typography variant="h2">Personal Loan for CAs &amp; Salaried Professionals - Same Day Disbursal Across India</Typography>
-            <Typography variant="body1">
-              Personal loans for chartered accountants, salaried professionals, and self-employed individuals. Bajaj Finserv same-day disbursal, HDFC &amp; ICICI competitive rates starting 10.5% p.a.
-            </Typography>
-          </Box>
-
-          <Container maxWidth="lg" sx={{ pb: { xs: 1.5, sm: 1.5, md: 3 } }}>
-            <Grid container spacing={4}>
-              <Grid item xs={12} md={7}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "flex-start", // Left-align on mobile and desktop
-                    gap: { xs: 1, sm: 2 }, // Tighter gap on mobile
-                    flexWrap: "wrap",
-                    width: "100%",
-                    ml: { xs: 0, lg: -9 },
-                  }}
-                >
-                  <Button
-                    variant="contained"
-                    component={Link}
-                    to="/eligibility-checker"
-                    sx={{
-                      bgcolor: "rgba(255, 255, 255, 0.15)",
-                      color: "#FFFFFF",
-                      fontWeight: "500",
-                      "&:hover": { bgcolor: "rgba(255, 255, 255, 0.25)", color: "white", border: "1.5px solid white" },
-                      px: { xs: 1.2, sm: 3 },
-                      py: 1,
-                      fontSize: { xs: "0.65rem", sm: "0.9rem" },
-                      borderRadius: "30px",
-                      textTransform: "none",
-                      height: { xs: "28px", sm: "40px" },
-                      width: "auto",
-                      minWidth: { xs: "105px", sm: "180px" },
-                      boxShadow: "0px 4px 14px rgba(0, 0, 0, 0.2)",
-                      border: "1.5px solid white",
-                    }}
-                  >
-                    Check Eligibility
-                  </Button>
-
-                  <Button
-                    variant="outlined"
-                    component={Link}
-                    to="/application-form"
-                    sx={{
-                      border: "1.5px solid white",
-                      bgcolor: "rgba(255, 255, 255, 0.15)",
-                      backdropFilter: "blur(4px)",
-                      color: "#FFFFFF",
-                      fontWeight: "500",
-                      "&:hover": {
-                        bgcolor: "rgba(255, 255, 255, 0.25)",
-                        borderColor: "white",
-                        color: "white",
-                        border: "1.5px solid white",
-                      },
-                      px: { xs: 1.2, sm: 3 },
-                      py: 1,
-                      fontSize: { xs: "0.65rem", sm: "0.9rem" },
-                      borderRadius: "30px",
-                      textTransform: "none",
-                      height: { xs: "28px", sm: "40px" },
-                      width: "auto",
-                      minWidth: { xs: "80px", sm: "150px" },
-                      boxShadow: "0px 4px 14px rgba(0, 0, 0, 0.2)",
-                    }}
-                  >
-                    Apply Now
-                  </Button>
-                </Box>
-              </Grid>
-            </Grid>
-          </Container>
-        </Box>
-        {/* About Personal Loans Section */}
-        <Container component="section" aria-labelledby="about-personal-loans" maxWidth="lg" sx={{ py: { xs: 4, md: 8 } }}>
-          <Typography
-            variant="h2"
-            id="about-personal-loans"
-            sx={{
-              fontSize: { xs: "2rem", md: "2.5rem" },
-              fontWeight: 650,
-              mb: 6,
-              textAlign: "center",
-              color: theme.palette.secondary.main,
-            }}
-          >
-            About Our Personal Loans - For CAs, Salaried &amp; Self-Employed Professionals
-          </Typography>
-
-          <Grid container spacing={4}>
-            {/* Who it's for */}
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-                  borderRadius: "20px",
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <PersonIcon
-                    sx={{ fontSize: "3rem", color: "#3244e6", mb: 2 }}
-                  />
-                  <Typography variant="h3" sx={{ fontSize: "1.5rem", fontWeight: 600, mb: 2 }}>
-                    Who it's for
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Salaried professionals, chartered accountants &amp; self-employed individuals" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Urgent expenses (medical, travel), weddings, education" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Major purchases and planned personal expenses" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            {/* When to choose */}
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-
-                  borderRadius: "20px",
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <MonetizationOnIcon
-                    sx={{ fontSize: "3rem", color: "#3244e6", mb: 2 }}
-                  />
-                  <Typography variant="h3" sx={{ fontSize: "1.5rem", fontWeight: 600, mb: 2 }}>
-                    When to choose
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="You need unsecured funds (no collateral)" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="You want predictable EMIs with flexible tenure" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Quick access to funds without lengthy procedures" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            {/* Key Features */}
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-
-                  borderRadius: "20px",
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <AccountBalanceIcon
-                    sx={{ fontSize: "3rem", color: "#3244e6", mb: 2 }}
-                  />
-                  <Typography variant="h3" sx={{ fontSize: "1.5rem", fontWeight: 600, mb: 2 }}>
-                    Key Features
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Loan amount: ₹50,000 to ₹40,00,000" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Tenure: 12–72 months" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Rate range (indicative): 10.5%–24% p.a." />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Disbursal: as fast as same-day with select lenders" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-          </Grid>
-
-          {/* Eligibility & Documents */}
-          <Grid container spacing={4} sx={{ mt: 4 }}>
-            <Grid item xs={12} md={6}>
-              <Paper
-                sx={{
-                  p: 3,
-                  boxShadow: 2,
-                  height: "100%",
-                  borderRadius: "20px",
-                  mb: { xs: 2, md: 0 },
-                }}
-              >
-                <Typography
-                  variant="h3"
-                  sx={{ fontSize: "1.25rem", fontWeight: 600, mb: 3, color: "#3244e6" }}
-                >
-                  Eligibility Snapshot
-                </Typography>
-                <List>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Age 21–60, stable income, bureau score typically ≥ 700" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Minimum net monthly income threshold per lender (e.g., ₹20k–₹30k)" />
-                  </ListItem>
-                </List>
-              </Paper>
-            </Grid>
-
-            <Grid item xs={12} md={6}>
-              <Paper
-                sx={{
-                  p: 3,
-                  boxShadow: 2,
-                  height: "100%",
-                  borderRadius: "20px",
-                }}
-              >
-                <Typography
-                  variant="h3"
-                  sx={{ fontSize: "1.25rem", fontWeight: 600, mb: 3, color: "#3244e6" }}
-                >
-                  Documents
-                </Typography>
-                <List>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="PAN, Aadhaar, Address proof" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Bank statements (3–6 months)" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Salary slips (last 3), employment proof" />
-                  </ListItem>
-                </List>
-              </Paper>
-            </Grid>
-          </Grid>
-        </Container>
+        <LoanHeroBanner
+          mobileImage="/new/personal-loan-banner-mobile.webp"
+          desktopImage="/new/personal-loan-banner.webp"
+          seoTitle="Personal Loan for CAs & Salaried Professionals - Same Day Disbursal Across India"
+          seoDescription="Personal loans up to ₹40 Lakh for chartered accountants, salaried professionals, and self-employed individuals. Competitive rates starting 8.30% p.a. for up to 5 years."
+          mobileHeights={{ xs: "320px", sm: "500px", md: "580px" }}
+        />
+        {/* Loan Comparison Hub Section */}
+        <LoanComparisonSection loanType="personal-loan" embedded onLoanTypeChange={onSwitchLoanType} />
 
         {/* Calculator Section */}
-        <Box component="section" aria-labelledby="calculator-heading" sx={{ py: { xs: 4, md: 8 } }}>
+        <Box component="section" id="calculator-section" aria-labelledby="calculator-heading" sx={{ py: { xs: 4, md: 8 } }}>
           <Container maxWidth="lg">
+            <LoanSwitcherTabs
+              loanType="personal-loan"
+              onLoanTypeChange={onSwitchLoanType}
+              scrollTargetId="calculator-section"
+              mb={{ xs: 3, md: 4 }}
+            />
             <Typography
               variant="h2"
               id="calculator-heading"
@@ -738,7 +393,7 @@ const PersonalLoanPage = () => {
                     step={10000}
                     adornStart="₹"
                     minLabel="₹50 K"
-                    maxLabel="₹50 Lakh"
+                    maxLabel="₹40 Lakh"
                     onChange={(_, v) => setLoanAmount(v)}
                     onInputChange={handleAmountInput}
                   />
@@ -751,7 +406,7 @@ const PersonalLoanPage = () => {
                     step={1}
                     adornEnd="months"
                     minLabel="12 months"
-                    maxLabel="72 months"
+                    maxLabel="60 months"
                     onChange={(_, v) => setTenure(v)}
                     onInputChange={handleTenureInput}
                   />
@@ -761,10 +416,10 @@ const PersonalLoanPage = () => {
                     value={interestRate}
                     min={MIN_RATE}
                     max={MAX_RATE}
-                    step={0.1}
+                    step={0.05}
                     adornEnd="% p.a."
-                    minLabel="10.5% p.a."
-                    maxLabel="24.0% p.a."
+                    minLabel="8.30% p.a."
+                    maxLabel="17.00% p.a."
                     onChange={(_, v) => setInterestRate(v)}
                     onInputChange={handleRateInput}
                   />

@@ -1,16 +1,16 @@
 export const LOAN_TYPES_BY_CATEGORY = {
   unsecured: [
-    { value: "personal loan", label: "Personal Loan", labelHi: "पर्सनल लोन" },
-    { value: "business loan", label: "Business Loan", labelHi: "बिज़नेस लोन" },
-    { value: "professional loan", label: "Professional / Doctor Loan", labelHi: "प्रोफेशनल / डॉक्टर लोन" },
-    { value: "education loan", label: "Education Loan", labelHi: "एजुकेशन लोन" },
-    { value: "just inquiry", label: "Just Inquiry", labelHi: "केवल पूछताछ" },
+    { value: "personal loan", label: "Personal Loan" },
+    { value: "business loan", label: "Business Loan" },
+    { value: "professional loan", label: "Professional / Doctor Loan" },
+    { value: "education loan", label: "Education Loan" },
+    { value: "just inquiry", label: "Just Inquiry" },
   ],
   secured: [
-    { value: "home loan", label: "Home Loan", labelHi: "होम लोन" },
-    { value: "lap", label: "LAP (Loan Against Property)", labelHi: "लोन अगेंस्ट प्रॉपर्टी (LAP)" },
-    { value: "auto loan", label: "Auto Loan", labelHi: "ऑटो लोन" },
-    { value: "machinery loan", label: "Machinery Loan", labelHi: "मशीनरी लोन" },
+    { value: "home loan", label: "Home Loan" },
+    { value: "lap", label: "LAP (Loan Against Property)" },
+    { value: "auto loan", label: "Auto Loan" },
+    { value: "machinery loan", label: "Machinery Loan" },
   ],
 };
 
@@ -54,10 +54,10 @@ export const PREFIX_OPTIONS = [
 ];
 
 export const EMPLOYMENT_OPTIONS = [
-  { value: "salaried", label: "Salaried", labelHi: "वेतनभोगी (Salaried)" },
-  { value: "business", label: "Business", labelHi: "व्यापार (Business)" },
-  { value: "professional", label: "Professional", labelHi: "प्रोफेशनल (Doctor/CA)" },
-  { value: "self_employed", label: "Self Employed", labelHi: "स्व-रोज़गार" },
+  { value: "salaried", label: "Salaried" },
+  { value: "business", label: "Business" },
+  { value: "professional", label: "Professional" },
+  { value: "self_employed", label: "Self Employed" },
 ];
 
 export const LEAD_TYPE_OPTIONS = [
@@ -159,12 +159,12 @@ export function getLoanCategoryFromType(loanType) {
   return "";
 }
 
-export function getLoanTypeLabel(loanType, language = "en") {
+export function getLoanTypeLabel(loanType) {
   const normalized = normalizeLoanTypeValue(loanType);
   const all = [...LOAN_TYPES_BY_CATEGORY.unsecured, ...LOAN_TYPES_BY_CATEGORY.secured];
   const found = all.find((item) => item.value === normalized);
   if (!found) return loanType || "";
-  return language === "hi" ? found.labelHi : found.label;
+  return found.label;
 }
 
 export function normalizeTenureOption(rawTenure, category) {

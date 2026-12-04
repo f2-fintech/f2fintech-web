@@ -125,6 +125,9 @@ const CreditCardAdminDashboard = lazy(() => import("./components/creditCards/Cre
 const NetworkManager = lazy(() => import("./components/common/NetworkManager.jsx"));
 const CookieConsent = lazy(() => import("./components/common/CookieConsent.jsx"));
 const FestivalEngine = lazy(() => import("./components/festival/FestivalEngine.jsx"));
+const EBadgeLanding = lazy(() => import("./components/ebadge/EBadgeLanding.jsx"));
+const EBadgeBuy = lazy(() => import("./components/ebadge/EBadgeBuy.jsx"));
+const EBadgeAdminDashboard = lazy(() => import("./components/ebadge/EBadgeAdminDashboard.jsx"));
 
 function App() {
   const [theme, colorMode] = useMode();
@@ -229,6 +232,7 @@ function App() {
                         <Route exact path="/admin/cards-dashboard" element={<CreditCardAdminDashboard />} />
                         <Route exact path="/admin/chatbot-knowledge" element={<ChatbotKnowledgeAdmin />} />
                         <Route exact path="/admin/chatbot-analytics" element={<ChatbotAnalyticsAdmin />} />
+                        <Route exact path="/admin/ebadge" element={<EBadgeAdminDashboard />} />
 
                         <Route exact path="/profile" element={<Profile />} />
                         <Route exact path="/lending-partners" element={<Listing />} />
@@ -303,6 +307,8 @@ function App() {
                         <Route exact path="/offer" element={<OfferPage />} />
                         <Route path="/home-loans/:bankSlug" element={<BankDetailPage />} />
                         <Route path="/testimonial/:id" element={<TestimonialPage />} />
+                        <Route exact path="/ebadge" element={<EBadgeLanding />} />
+                        <Route exact path="/ebadge/buy" element={<EBadgeBuy />} />
                         <Route path="/:loanType/:bankSlug" element={<BankDetailPage />} />
                       </Routes>
                     </main>

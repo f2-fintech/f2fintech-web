@@ -6,10 +6,8 @@ import {
   Avatar,
   Badge,
   Box,
-  Chip,
   CircularProgress,
   Container,
-  Fab,
   IconButton,
   Paper,
   Stack,
@@ -34,14 +32,37 @@ import {
   ThumbUp,
 } from "@mui/icons-material";
 import { ChatbotAPI } from "../../apis/ChatbotAPI";
+import { fetchAtsCareersData, resolveJobStatusLabel } from "../../apis/CareersAPI";
+import { getCreditCards } from "../../apis/CreditCardsAPI";
 import ChatWelcome from "./ChatWelcome";
 import ChatMessageContent from "./ChatMessageContent";
 import ComparisonCard from "./ComparisonCard";
+import CreditCardRecommendationCard from "./CreditCardRecommendationCard";
 import RecommendationCard from "./RecommendationCard";
 import EmiAdvisorCard from "./EmiAdvisorCard";
 import DocumentUploadCard from "./DocumentUploadCard";
 import ApplicationReviewCard from "./ApplicationReviewCard";
 import GuidedApplicationCard from "./GuidedApplicationCard";
+import GuidedMenuCard from "./GuidedMenuCard";
+import CareerOpeningsCard from "./CareerOpeningsCard";
+import ChatbotLauncher from "./ChatbotLauncher";
+import {
+  EMI_LOAN_CONFIGS,
+  buildCreditCardWizardStart,
+  buildGmailComposeUrl,
+  buildGreetingGuidedMessage,
+  buildGuidedTopicMessage,
+  buildWhatsAppSupportUrl,
+  calculateRepaymentLocal,
+  filterAndRankCreditCards,
+  isCareerOpeningsQuery,
+  isCreditCardAdvisorQuery,
+  isGreetingMessage,
+  matchVerifiedLoanFallbackTopic,
+  parseCardFetchTopicId,
+  parseCompareRunTopicId,
+  parseEmiCalcTopicId,
+} from "./chatbotQuickFlows";
 import {
   ApplicationStatusCard,
   OtpVerificationCard,
@@ -71,22 +92,51 @@ function getApplicationStepIndex(stepKey) {
   }
 }
 
-const STEP_LABELS = {
-  en: ["Amount & Type", "Tenure & Banks", "Personal", "Financial", "Docs", "Review", "Submitted"],
-  hi: ["राशि व प्रकार", "अवधि व बैंक", "व्यक्तिगत", "वित्तीय", "दस्तावेज़", "समीक्षा", "सबमिट"],
-};
+const STEP_LABELS = ["Amount & Type", "Tenure & Banks", "Personal", "Financial", "Docs", "Review", "Submitted"];
 
-function getGreetingMessage(language) {
-  return {
-    id: "welcome-msg",
-    from: "bot",
-    language,
-    text:
-      language === "hi"
-        ? "नमस्ते! मैं F2Fintech AI लोन सलाहकार हूँ। मैं केवल सत्यापित F2Fintech जानकारी के आधार पर लोन तुलना, पात्रता सलाह, EMI गणना, आवेदन स्टेटस जांच और पूरा लोन आवेदन करने में आपकी मदद कर सकता हूँ।"
-        : "Hello! I am the F2Fintech AI Loan Advisor. I answer strictly from verified F2Fintech data and can help you compare loan partners, get personalized recommendations, calculate EMI & prepayments, check application status, or complete an actual loan application.",
-    uiPayloads: [],
-  };
+function hasComparisonCardPayload(uiPayloads) {
+  return (
+    Array.isArray(uiPayloads) &&
+    uiPayloads.some(
+      (p) =>
+        p?.type === "comparison_table" &&
+        Array.isArray(p?.data?.items) &&
+        p.data.items.length > 0
+    )
+  );
+}
+
+const APPLICATION_PAYLOAD_TYPES = new Set([
+  "application_step",
+  "document_checklist",
+  "application_review",
+]);
+
+function isLoanApplicationContext({
+  userText = "",
+  intent = "",
+  uiPayloads = [],
+  hasOpenApplicationDraft = false,
+} = {}) {
+  if (intent === "loan_application") return true;
+  if (
+    Array.isArray(uiPayloads) &&
+    uiPayloads.some((p) => APPLICATION_PAYLOAD_TYPES.has(p?.type))
+  ) {
+    return true;
+  }
+  const text = String(userText || "");
+  if (
+    hasOpenApplicationDraft &&
+    !/\b(cibil|credit\s*card|career|job|realtor|dsa|channel|blog|plan|about|compare|emi|recommend)\b/i.test(
+      text
+    )
+  ) {
+    return true;
+  }
+  return /\b(apply\s+(?:for\s+)?(?:a\s+)?loan|loan\s+application|submit\s+application|edit\s+.*details|review\s+summary)\b/i.test(
+    text
+  );
 }
 
 export default function ChatbotWidget({ fullPage = false }) {
@@ -98,59 +148,166 @@ export default function ChatbotWidget({ fullPage = false }) {
   const isHomePage = location?.pathname === "/" || location?.pathname === "";
 
   const [isOpen, setIsOpen] = useState(isRouteFullPage);
-  const [isExpanded, setIsExpanded] = useState(true);
-  const [language, setLanguage] = useState("en");
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [showLauncherTeaser, setShowLauncherTeaser] = useState(false);
+  const [isTeaserClosing, setIsTeaserClosing] = useState(false);
+  const [isTeaserDismissed, setIsTeaserDismissed] = useState(false);
   const [sessionId, setSessionId] = useState(null);
   const [loanCategories, setLoanCategories] = useState([]);
   const [activeDraft, setActiveDraft] = useState(null);
-  const [messages, setMessages] = useState([getGreetingMessage("en")]);
+  const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [streamingStatus, setStreamingStatus] = useState(null);
   const [initError, setInitError] = useState(null);
 
   const messagesContainerRef = useRef(null);
   const messagesEndRef = useRef(null);
   const initializedRef = useRef(false);
+  const streamAbortRef = useRef(null);
+  const guidedSeqRef = useRef(0);
+  const botMsgRefs = useRef(new Map());
+  const pendingAnchorKeyRef = useRef(null);
+  const lastSeenLatestBotKeyRef = useRef(null);
 
-  const scrollToBottom = () => {
+  const hasActiveStreamingText = messages.some((m) => m.isStreaming && Boolean(m.text));
+
+  const scrollToBottom = (instant = false) => {
+    if (instant && messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+      return;
+    }
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   useEffect(() => {
+    return () => {
+      streamAbortRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isRouteFullPage || isOpen || isTeaserDismissed) {
+      setShowLauncherTeaser(false);
+      setIsTeaserClosing(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setShowLauncherTeaser(true);
+    }, 650);
+    return () => clearTimeout(timer);
+  }, [isRouteFullPage, isOpen, isTeaserDismissed]);
+
+  useEffect(() => {
+    if (!showLauncherTeaser) return undefined;
+    const fadeTimer = setTimeout(() => {
+      setIsTeaserClosing(true);
+    }, 3300);
+    const closeTimer = setTimeout(() => {
+      setShowLauncherTeaser(false);
+      setIsTeaserClosing(false);
+      setIsTeaserDismissed(true);
+    }, 3500);
+    return () => {
+      clearTimeout(fadeTimer);
+      clearTimeout(closeTimer);
+    };
+  }, [showLauncherTeaser]);
+
+  const handleOpenLauncher = useCallback(() => {
+    setShowLauncherTeaser(false);
+    setIsTeaserClosing(false);
+    setIsTeaserDismissed(true);
+    setIsOpen(true);
+  }, []);
+
+  const handleDismissTeaser = useCallback(() => {
+    setShowLauncherTeaser(false);
+    setIsTeaserClosing(false);
+    setIsTeaserDismissed(true);
+  }, []);
+
+  useEffect(() => {
     if (!isOpen && !isRouteFullPage) return;
-    if (messages.length <= 1 && !isLoading) {
-      if (messagesContainerRef.current) {
-        messagesContainerRef.current.scrollTop = 0;
+    const container = messagesContainerRef.current;
+
+    if (messages.length === 0 && !isLoading) {
+      lastSeenLatestBotKeyRef.current = null;
+      pendingAnchorKeyRef.current = null;
+      if (container) {
+        container.scrollTop = 0;
       }
       return;
     }
-    scrollToBottom();
-  }, [messages, isLoading, isOpen, isRouteFullPage]);
 
-  const initSession = useCallback(async ({ forceNew = false, langOverride = null } = {}) => {
+    if (isLoading && !hasActiveStreamingText) {
+      scrollToBottom(false);
+      return;
+    }
+
+    const latestVisibleBotMsg = [...messages]
+      .reverse()
+      .find((m) => m.from !== "user" && (!m.isStreaming || Boolean(m.text)));
+    const latestBotKey = latestVisibleBotMsg
+      ? latestVisibleBotMsg.clientKey || latestVisibleBotMsg.id
+      : null;
+
+    if (latestBotKey && latestBotKey !== lastSeenLatestBotKeyRef.current) {
+      lastSeenLatestBotKeyRef.current = latestBotKey;
+      pendingAnchorKeyRef.current = latestBotKey;
+    }
+
+    if (latestBotKey && pendingAnchorKeyRef.current === latestBotKey && container) {
+      const targetEl = botMsgRefs.current.get(latestBotKey);
+      if (targetEl) {
+        const containerRect = container.getBoundingClientRect();
+        const targetRect = targetEl.getBoundingClientRect();
+        const desiredTop = Math.max(0, container.scrollTop + (targetRect.top - containerRect.top) - 12);
+        const maxScrollTop = Math.max(0, container.scrollHeight - container.clientHeight);
+        const clampedDesiredTop = Math.min(desiredTop, maxScrollTop);
+
+        if (Math.abs(container.scrollTop - clampedDesiredTop) > 4) {
+          container.scrollTo({
+            top: clampedDesiredTop,
+            behavior: hasActiveStreamingText ? "auto" : "smooth",
+          });
+        }
+
+        if (!isLoading || container.scrollTop >= desiredTop - 4) {
+          pendingAnchorKeyRef.current = null;
+        }
+      }
+    }
+  }, [messages, isLoading, isOpen, isRouteFullPage, hasActiveStreamingText]);
+
+  const initSession = useCallback(async ({ forceNew = false } = {}) => {
+    if (forceNew) {
+      streamAbortRef.current?.abort();
+      streamAbortRef.current = null;
+      setIsLoading(false);
+      setStreamingStatus(null);
+      setMessages([]);
+    }
     setInitError(null);
-    const activeLang = langOverride || language;
     try {
       const data = await ChatbotAPI.initOrResumeSession({
         forceNew,
-        language: activeLang,
       });
       setSessionId(data.sessionId);
       setLoanCategories(data.loanCategories || []);
       setActiveDraft(data.activeDraft || null);
-      if (data.language) setLanguage(data.language);
 
       if (Array.isArray(data.messages) && data.messages.length > 0 && !forceNew) {
-        setMessages(data.messages);
-      } else {
-        setMessages([getGreetingMessage(data.language || activeLang)]);
+        setMessages((prev) => (prev.length > 0 ? prev : data.messages));
+      } else if (forceNew) {
+        setMessages([]);
       }
     } catch (err) {
       setInitError(
         err.message || "Unable to connect to F2Fintech AI Assistant server right now."
       );
     }
-  }, [language]);
+  }, []);
 
   useEffect(() => {
     if ((isOpen || isRouteFullPage) && !initializedRef.current) {
@@ -159,14 +316,57 @@ export default function ChatbotWidget({ fullPage = false }) {
     }
   }, [isOpen, isRouteFullPage, initSession]);
 
-  const sendMessageText = async (rawText) => {
+  const sendMessageText = async (
+    rawText,
+    { bypassCareerShortcut = false, bypassCardShortcut = false, skipUserBubble = false } = {}
+  ) => {
     const clean = String(rawText || "").trim();
     if (!clean || isLoading) return;
+
+    if (isGreetingMessage(clean)) {
+      guidedSeqRef.current += 1;
+      const seq = guidedSeqRef.current;
+      const greetingMsg = buildGreetingGuidedMessage();
+      setMessages((prev) => [
+        ...prev,
+        ...(skipUserBubble
+          ? []
+          : [{ id: `user-greet-${seq}-${Date.now()}`, from: "user", text: clean }]),
+        { ...greetingMsg, id: `${greetingMsg.id}-${seq}` },
+      ]);
+      setInputValue("");
+      return;
+    }
+
+    const hasOpenAppDraft = Boolean(
+      activeDraft?.currentStep && activeDraft.currentStep !== "submitted"
+    );
+    if (!bypassCardShortcut && !hasOpenAppDraft && isCreditCardAdvisorQuery(clean)) {
+      guidedSeqRef.current += 1;
+      const seq = guidedSeqRef.current;
+      const cardWizardMsg = buildCreditCardWizardStart(clean);
+      if (cardWizardMsg?.botMessage) {
+        setMessages((prev) => [
+          ...prev,
+          ...(skipUserBubble
+            ? []
+            : [{ id: `user-card-start-${seq}-${Date.now()}`, from: "user", text: clean }]),
+          { ...cardWizardMsg.botMessage, id: `${cardWizardMsg.botMessage.id}-${seq}` },
+        ]);
+        setInputValue("");
+        return;
+      }
+    }
+
+    if (!bypassCareerShortcut && isCareerOpeningsQuery(clean)) {
+      await handleLoadCareerOpenings(clean);
+      return;
+    }
 
     let activeSid = sessionId;
     if (!activeSid) {
       try {
-        const res = await ChatbotAPI.initOrResumeSession({ language });
+        const res = await ChatbotAPI.initOrResumeSession();
         activeSid = res.sessionId;
         setSessionId(res.sessionId);
       } catch (err) {
@@ -175,28 +375,61 @@ export default function ChatbotWidget({ fullPage = false }) {
       }
     }
 
+    const abortController = new AbortController();
+    streamAbortRef.current = abortController;
+    const streamingMsgId = `bot-stream-${Date.now()}`;
+
     const tempUserMsg = {
       id: `user-${Date.now()}`,
       from: "user",
       text: clean,
     };
-    setMessages((prev) => [...prev, tempUserMsg]);
+    const tempBotMsg = {
+      id: streamingMsgId,
+      clientKey: streamingMsgId,
+      from: "bot",
+      text: "",
+      uiPayloads: [],
+      isStreaming: true,
+    };
+
+    setMessages((prev) => [...prev, ...(skipUserBubble ? [] : [tempUserMsg]), tempBotMsg]);
     setInputValue("");
     setIsLoading(true);
+    setStreamingStatus(null);
 
     try {
-      const res = await ChatbotAPI.sendMessage({
+      const res = await ChatbotAPI.sendMessageStream({
         sessionId: activeSid,
         message: clean,
-        language,
+        signal: abortController.signal,
+        onMeta: (meta) => {
+          if (meta?.sessionId && meta.sessionId !== activeSid) {
+            activeSid = meta.sessionId;
+            setSessionId(meta.sessionId);
+          }
+        },
+        onStatus: (statusPayload) => {
+          if (statusPayload?.label) {
+            setStreamingStatus(statusPayload.label);
+          }
+        },
+        onToken: (delta) => {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === streamingMsgId ? { ...m, text: `${m.text || ""}${delta}` } : m
+            )
+          );
+        },
+        onReset: () => {
+          setMessages((prev) =>
+            prev.map((m) => (m.id === streamingMsgId ? { ...m, text: "" } : m))
+          );
+        },
       });
 
       if (res.sessionId && res.sessionId !== activeSid) {
         setSessionId(res.sessionId);
-      }
-
-      if (res.language && res.language !== language) {
-        setLanguage(res.language);
       }
 
       // Sync draft indicator from application payloads if present
@@ -215,32 +448,87 @@ export default function ChatbotWidget({ fullPage = false }) {
         }
       }
 
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: res.messageId || `bot-${Date.now()}`,
-          from: "bot",
-          text: res.reply,
-          uiPayloads: res.uiPayloads || [],
-          language: res.language || language,
-          feedbackRating: null,
-        },
-      ]);
+      const isUnavailableReply = /currently don't have verified information/i.test(String(res.reply || ""));
+      const hasStaleCibilReply =
+        /\/check-cibil-score|4-bureau|free\s*\(limited-time|completely\s+free.*(?:credit|cibil)\s*report/i.test(
+          String(res.reply || "")
+        );
+      const fallbackTopicId = isUnavailableReply
+        ? matchVerifiedLoanFallbackTopic(clean)
+        : hasStaleCibilReply
+          ? /\b(tip|improve|need|minimum|required)\b/i.test(clean)
+            ? "cibil_tips"
+            : "cibil"
+          : null;
+      const fallbackGuided = fallbackTopicId
+        ? buildGuidedTopicMessage(fallbackTopicId, { loanCategories })
+        : null;
+
+      const hasComparisonPayload = hasComparisonCardPayload(res.uiPayloads);
+      const rawPayloads = fallbackGuided
+        ? fallbackGuided.botMessage.uiPayloads
+        : res.uiPayloads || [];
+      const hidePageNavigation = isLoanApplicationContext({
+        userText: clean,
+        intent: res.intent,
+        uiPayloads: rawPayloads,
+        hasOpenApplicationDraft: Boolean(
+          activeDraft?.currentStep && activeDraft.currentStep !== "submitted"
+        ),
+      });
+      const finalPayloads = hidePageNavigation
+        ? rawPayloads.filter((p) => p?.type !== "page_navigation_links")
+        : rawPayloads;
+
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === streamingMsgId
+            ? {
+                id: res.messageId || streamingMsgId,
+                clientKey: streamingMsgId,
+                from: "bot",
+                intent: res.intent || null,
+                hidePageNavigation,
+                text: fallbackGuided
+                  ? fallbackGuided.botMessage.text
+                  : hasComparisonPayload
+                    ? ""
+                    : res.reply,
+                uiPayloads: finalPayloads,
+                feedbackRating: null,
+                isStreaming: false,
+              }
+            : m
+        )
+      );
     } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `err-${Date.now()}`,
-          from: "bot",
-          text:
-            err.message ||
-            "I encountered a temporary issue connecting to F2Fintech services. Please try again or reach support@f2fintech.com.",
-          uiPayloads: [],
-          isError: true,
-        },
-      ]);
+      if (err?.name === "AbortError") {
+        setMessages((prev) => prev.filter((m) => m.id !== streamingMsgId));
+        return;
+      }
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === streamingMsgId
+            ? {
+                id: `err-${Date.now()}`,
+                clientKey: streamingMsgId,
+                from: "bot",
+                text:
+                  err.message ||
+                  "I encountered a temporary issue connecting to F2Fintech services. Please try again or reach support@f2fintech.com.",
+                uiPayloads: [],
+                isError: true,
+                isStreaming: false,
+              }
+            : m
+        )
+      );
     } finally {
-      setIsLoading(false);
+      if (streamAbortRef.current === abortController) {
+        streamAbortRef.current = null;
+        setIsLoading(false);
+        setStreamingStatus(null);
+      }
     }
   };
 
@@ -296,6 +584,591 @@ export default function ChatbotWidget({ fullPage = false }) {
     navigate(route);
   };
 
+  const handleApplyCareerJob = (job) => {
+    const jobId = job?._id || job?.id || job?.jobID || "";
+    const params = new URLSearchParams();
+    if (jobId) params.set("jobId", String(jobId));
+    if (job?.title) params.set("jobTitle", String(job.title));
+    if (!isRouteFullPage) {
+      setIsOpen(false);
+    }
+    const qs = params.toString();
+    navigate(`/careers${qs ? `?${qs}` : ""}#openings`);
+  };
+
+  const handleLoadCareerOpenings = async (userPrompt = "Show currently active job openings at F2Fintech") => {
+    if (isLoading) return;
+    guidedSeqRef.current += 1;
+    const seq = guidedSeqRef.current;
+    const userMsgId = `user-careers-${seq}-${Date.now()}`;
+
+    setMessages((prev) => [
+      ...prev,
+      { id: userMsgId, from: "user", text: userPrompt },
+    ]);
+    setInputValue("");
+    setIsLoading(true);
+    setStreamingStatus("Checking live F2Fintech career openings...");
+
+    try {
+      const data = await fetchAtsCareersData({ limit: 30 });
+      const activeJobs = (data.jobs || []).filter((job) => {
+        const statusLabel = resolveJobStatusLabel(job.status, data.jobStatuses);
+        return !/closed|cancelled|draft/i.test(String(statusLabel));
+      });
+
+      const botMsgId = `guided-careers-openings-${seq}-${Date.now()}`;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: botMsgId,
+          from: "bot",
+          text:
+            activeJobs.length > 0
+              ? `**Currently Active Job Openings at F2Fintech (${activeJobs.length})**\nClick **Apply Now** on any job below to go directly to that role on our Careers page:`
+              : "There are no active job openings listed right now. You can browse our hiring departments or join the Talent Waitlist on our Careers page.",
+          uiPayloads: [
+            ...(activeJobs.length > 0
+              ? [{ type: "career_openings", data: { jobs: activeJobs, jobStatuses: data.jobStatuses } }]
+              : []),
+            {
+              type: "guided_options",
+              data: {
+                topicId: "careers_openings",
+                options: [],
+                actions:
+                  activeJobs.length === 0
+                    ? [{ type: "navigate", label: "Visit Careers Page", route: "/careers" }]
+                    : [],
+                backLinks: [
+                  { id: "careers", label: "← Careers" },
+                  { id: "main_menu", label: "← Main Categories" },
+                ],
+              },
+            },
+          ],
+        },
+      ]);
+    } catch {
+      setIsLoading(false);
+      setStreamingStatus(null);
+      await sendMessageText(userPrompt, { bypassCareerShortcut: true });
+      return;
+    }
+
+    setIsLoading(false);
+    setStreamingStatus(null);
+  };
+
+  const handleCalculateEmiStep = async (emiCalc) => {
+    if (isLoading || !emiCalc) return;
+    guidedSeqRef.current += 1;
+    const seq = guidedSeqRef.current;
+    const tenureLabel = `${emiCalc.tenureYears} ${emiCalc.tenureYears === 1 ? "Year" : "Years"}`;
+
+    setMessages((prev) => [
+      ...prev,
+      { id: `user-emi-${seq}-${Date.now()}`, from: "user", text: tenureLabel },
+    ]);
+    setIsLoading(true);
+    setStreamingStatus("Calculating EMI & repayment details...");
+
+    let repaymentData = null;
+    try {
+      const res = await ChatbotAPI.calculateRepayment({
+        principal: emiCalc.amount,
+        annualRatePercent: emiCalc.defaultRatePercent,
+        tenureMonths: emiCalc.tenureMonths,
+      });
+      const candidate = res?.repayment || res;
+      if (candidate?.summary) {
+        repaymentData = candidate;
+      }
+    } catch {
+      repaymentData = null;
+    }
+
+    if (!repaymentData) {
+      repaymentData = calculateRepaymentLocal({
+        principal: emiCalc.amount,
+        annualRatePercent: emiCalc.defaultRatePercent,
+        tenureMonths: emiCalc.tenureMonths,
+      });
+    }
+
+    const payloadData = {
+      ...repaymentData,
+      loanCategory: emiCalc.loanLabel,
+      inputs: {
+        ...(repaymentData.inputs || {}),
+        principal: emiCalc.amount,
+        annualRatePercent: emiCalc.defaultRatePercent,
+        tenureMonths: emiCalc.tenureMonths,
+        loanType: emiCalc.formLoanType,
+      },
+    };
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `guided-emi-result-${seq}-${Date.now()}`,
+        from: "bot",
+        text: `Here is your estimated EMI calculation for a **${emiCalc.loanLabel}** of **${emiCalc.amountLabel}** over **${tenureLabel}** at an indicative rate of **${emiCalc.defaultRatePercent}% p.a.** (adjust sliders below to fine-tune rate or prepayments):`,
+        uiPayloads: [
+          { type: "emi_calculator", data: payloadData },
+          {
+            type: "guided_options",
+            data: {
+              topicId: "emi_result",
+              options: [],
+              actions: [],
+              backLinks: [
+                { id: `emi_loan:${emiCalc.amount}:${emiCalc.loanKey}`, label: "← Change Tenure" },
+                { id: "emi_advisor", label: "← New EMI Calculation" },
+                { id: "main_menu", label: "← Main Categories" },
+              ],
+            },
+          },
+        ],
+      },
+    ]);
+
+    setIsLoading(false);
+    setStreamingStatus(null);
+  };
+
+  const handleFetchRecommendedLoans = async ({
+    loanKey,
+    loanLabel,
+    amount,
+    amountLabel,
+    employmentType,
+    monthlyIncome,
+    existingEmi,
+    cibilScore,
+    skipped,
+  }) => {
+    if (isLoading || !loanKey) return;
+    const cfg = EMI_LOAN_CONFIGS[loanKey];
+    if (!cfg) return;
+
+    guidedSeqRef.current += 1;
+    const seq = guidedSeqRef.current;
+
+    const historyParts = [];
+    if (employmentType) historyParts.push(employmentType.replace("_", " "));
+    if (monthlyIncome) historyParts.push(`Income ₹${Math.round(monthlyIncome).toLocaleString("en-IN")}/mo`);
+    if (existingEmi !== null && existingEmi !== undefined) {
+      historyParts.push(`Existing EMI ₹${Math.round(existingEmi).toLocaleString("en-IN")}`);
+    }
+    if (cibilScore && cibilScore !== "unknown") {
+      historyParts.push(`CIBIL ${cibilScore}`);
+    } else if (cibilScore === "unknown") {
+      historyParts.push("CIBIL Not Known");
+    }
+
+    const userText =
+      skipped || historyParts.length === 0
+        ? `No financial history — show best ${loanLabel} options`
+        : historyParts.join(" • ");
+
+    setMessages((prev) => [
+      ...prev,
+      { id: `user-rec-${seq}-${Date.now()}`, from: "user", text: userText },
+    ]);
+    setIsLoading(true);
+    setStreamingStatus("Finding best matching F2Fintech lenders...");
+
+    const parsedCibil =
+      cibilScore && cibilScore !== "unknown" && Number.isFinite(Number(cibilScore))
+        ? Number(cibilScore)
+        : undefined;
+
+    const requestPayload = {
+      sessionId: sessionId || undefined,
+      loanCategory: cfg.catalogSlug,
+      loanAmount: amount,
+      ...(employmentType ? { employmentType } : {}),
+      ...(monthlyIncome ? { monthlyIncome: Number(monthlyIncome) } : {}),
+      ...(existingEmi !== null && existingEmi !== undefined ? { existingEmi: Number(existingEmi) } : {}),
+      ...(parsedCibil ? { cibilScore: parsedCibil } : {}),
+    };
+
+    let recData = null;
+    try {
+      let res = await ChatbotAPI.recommendLoans(requestPayload);
+      if ((!res?.recommendations || res.recommendations.length === 0) && cfg.fallbackCatalogSlug) {
+        res = await ChatbotAPI.recommendLoans({
+          ...requestPayload,
+          loanCategory: cfg.fallbackCatalogSlug,
+          purpose: cfg.label.toLowerCase(),
+        });
+      }
+      recData = res;
+    } catch {
+      recData = null;
+    }
+
+    const hasMatches = Array.isArray(recData?.recommendations) && recData.recommendations.length > 0;
+    const botMsgId = `guided-rec-result-${seq}-${Date.now()}`;
+
+    if (hasMatches) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: botMsgId,
+          from: "bot",
+          text: `Here are the top **${recData.recommendations.length} recommended lender options** for a **${amountLabel} ${loanLabel}**${
+            historyParts.length > 0 ? ` (${historyParts.join(", ")})` : ""
+          }:`,
+          uiPayloads: [
+            { type: "recommendation_cards", data: recData },
+            {
+              type: "guided_options",
+              data: {
+                topicId: "rec_result",
+                options: [],
+                actions: [],
+                backLinks: [
+                  { id: `rec_amt:${loanKey}:${amount}`, label: "← Update Financial History" },
+                  { id: "rec_start", label: "← New Recommendation" },
+                  { id: "main_menu", label: "← Main Categories" },
+                ],
+              },
+            },
+          ],
+        },
+      ]);
+    } else {
+      const filteredReasons = (recData?.filteredOutSample || [])
+        .slice(0, 3)
+        .map((item) => `- **${item.providerName}:** ${(item.reasons || []).join("; ")}`);
+
+      const fallbackLines =
+        filteredReasons.length > 0
+          ? [
+              `Based on your **${amountLabel} ${loanLabel}** inputs, no catalog lender matched all filters directly:`,
+              ...filteredReasons,
+              "You can update your financial history / amount below or check full eligibility across all 40+ partners.",
+            ]
+          : [
+              `We offer tailored **${loanLabel}** matching across F2Fintech's 40+ lending partners for **${amountLabel}**.`,
+              "Use our Eligibility Checker or submit the online form for a personalized lender match with ₹0 F2Fintech platform fee.",
+            ];
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: botMsgId,
+          from: "bot",
+          text: fallbackLines.join("\n"),
+          uiPayloads: [
+            {
+              type: "guided_options",
+              data: {
+                topicId: "rec_no_match",
+                options: [],
+                actions: [
+                  { type: "navigate", label: "Open Eligibility Checker", route: "/eligibility-checker" },
+                  {
+                    type: "navigate",
+                    label: "Open Application Form",
+                    route: `/application-form?loanType=${encodeURIComponent(cfg.formLoanType)}&amount=${amount}`,
+                  },
+                ],
+                backLinks: [
+                  { id: `rec_amt:${loanKey}:${amount}`, label: "← Update Financial History" },
+                  { id: "rec_start", label: "← New Recommendation" },
+                  { id: "main_menu", label: "← Main Categories" },
+                ],
+              },
+            },
+          ],
+        },
+      ]);
+    }
+
+    setIsLoading(false);
+    setStreamingStatus(null);
+  };
+
+  const handleCompareLoanRates = async (cmpConfig) => {
+    if (isLoading || !cmpConfig) return;
+    guidedSeqRef.current += 1;
+    const seq = guidedSeqRef.current;
+
+    const {
+      loanKey,
+      loanLabel,
+      catalogSlug,
+      fallbackCatalogSlug,
+      amount,
+      amountLabel,
+      withoutAmount,
+      tenureMonths,
+    } = cmpConfig;
+
+    const userText = withoutAmount ? "Without Amount (Rates & Fees)" : amountLabel;
+    setMessages((prev) => [
+      ...prev,
+      { id: `user-cmp-${seq}-${Date.now()}`, from: "user", text: userText },
+    ]);
+    setIsLoading(true);
+    setStreamingStatus("Comparing approved lending partners...");
+
+    const requestPayload = {
+      sessionId: sessionId || undefined,
+      loanCategory: catalogSlug,
+      ...(withoutAmount ? {} : { loanAmount: amount, tenureMonths }),
+    };
+
+    try {
+      let res = await ChatbotAPI.compareLoans(requestPayload);
+      if ((!res?.found || !res?.items?.length) && fallbackCatalogSlug) {
+        res = await ChatbotAPI.compareLoans({
+          ...requestPayload,
+          loanCategory: fallbackCatalogSlug,
+        });
+      }
+
+      if (res?.found && Array.isArray(res?.items) && res.items.length > 0) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `guided-compare-${seq}-${Date.now()}`,
+            from: "bot",
+            text: "",
+            uiPayloads: [
+              {
+                type: "comparison_table",
+                data: { ...res, withoutAmount: Boolean(withoutAmount) },
+              },
+              {
+                type: "guided_options",
+                data: {
+                  topicId: "cmp_result",
+                  options: [],
+                  actions: [],
+                  backLinks: [
+                    {
+                      id: `cmp_with_amt:${loanKey}`,
+                      label: withoutAmount ? "← Compare with Amount" : "← Change Amount",
+                    },
+                    { id: "compare_rates", label: "← Compare Another Loan" },
+                    { id: "main_menu", label: "← Main Categories" },
+                  ],
+                },
+              },
+            ],
+          },
+        ]);
+        setIsLoading(false);
+        setStreamingStatus(null);
+        return;
+      }
+    } catch {
+      // Fall back to standard message stream if /chatbot/compare fails
+    }
+
+    setIsLoading(false);
+    setStreamingStatus(null);
+    const fallbackPrompt = withoutAmount
+      ? `Compare ${loanLabel} interest rates and processing fees`
+      : `Compare ${loanLabel} interest rates and processing fees for ${amountLabel}`;
+    await sendMessageText(fallbackPrompt, { skipUserBubble: true });
+  };
+
+  const handleFetchRecommendedCards = async (cardCriteria) => {
+    if (isLoading || !cardCriteria) return;
+    guidedSeqRef.current += 1;
+    const seq = guidedSeqRef.current;
+
+    const {
+      profileKey,
+      profileLabel,
+      scoreKey,
+      bankKey,
+      bankLabel,
+      loanKey,
+      interestLabel,
+    } = cardCriteria;
+
+    setMessages((prev) => [
+      ...prev,
+      { id: `user-card-interest-${seq}-${Date.now()}`, from: "user", text: interestLabel },
+    ]);
+    setIsLoading(true);
+    setStreamingStatus("Matching credit cards for your profile...");
+
+    try {
+      const allCards = await getCreditCards();
+      const ranked = filterAndRankCreditCards(allCards, cardCriteria, 4);
+
+      if (ranked.cards.length > 0) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `guided-cards-res-${seq}-${Date.now()}`,
+            from: "bot",
+            text: "Here are the top **Credit Cards** matched to your profile & preferences:",
+            uiPayloads: [
+              {
+                type: "credit_card_recommendations",
+                data: {
+                  subtitle: `Curated from ${allCards.length}+ verified BankKaro / CardGenius cards`,
+                  note: ranked.note,
+                  summaryPills: ranked.summaryPills,
+                  cards: ranked.cards,
+                },
+              },
+              {
+                type: "guided_options",
+                data: {
+                  topicId: "card_result",
+                  options: [],
+                  actions: [],
+                  backLinks: [
+                    {
+                      id: `card_loan:${profileKey}:${scoreKey}:${bankKey}:${loanKey}`,
+                      label: "← Change Interest",
+                    },
+                    {
+                      id: `card_score:${profileKey}:${scoreKey}`,
+                      label: "← Change Bank",
+                    },
+                    { id: "card_start", label: "← Start Card Finder Over" },
+                    { id: "main_menu", label: "← Main Categories" },
+                  ],
+                },
+              },
+            ],
+          },
+        ]);
+        setIsLoading(false);
+        setStreamingStatus(null);
+        return;
+      }
+    } catch {
+      // Fall back to conversational advisor if card catalog fails
+    }
+
+    setIsLoading(false);
+    setStreamingStatus(null);
+    await sendMessageText(
+      `Recommend credit cards for ${profileLabel}, ${bankLabel}, focus on ${interestLabel}`,
+      { bypassCardShortcut: true, skipUserBubble: true }
+    );
+  };
+
+  const handleSubmitSupportQuery = async ({
+    supportField,
+    loanType,
+    name,
+    phone,
+    email,
+    query,
+  }) => {
+    if (!name || !phone || !email || !query) {
+      return { success: false, error: "Please complete all required fields." };
+    }
+    try {
+      const res = await ChatbotAPI.submitSupportLead({
+        name,
+        phone,
+        email,
+        product: supportField,
+        loanCategory: loanType || null,
+        query,
+      });
+      const leadId = res?.data?.data?.id || res?.data?.id || null;
+      guidedSeqRef.current += 1;
+      const seq = guidedSeqRef.current;
+      const categorySummary = loanType ? `${supportField} (${loanType})` : supportField;
+      const refLabel = leadId ? ` (Reference #${leadId})` : "";
+      const waHref = buildWhatsAppSupportUrl(
+        "+91 81300 60135",
+        `Hi F2Fintech Team, I need urgent help regarding my ${categorySummary} query${refLabel}.\nName: ${name}\nMobile: ${phone}\nEmail: ${email}\nQuery: ${query}`
+      );
+      const gmailHref = buildGmailComposeUrl({
+        to: "support@f2fintech.com",
+        subject: `Urgent Support Query${leadId ? ` #${leadId}` : ""} - ${categorySummary}`,
+        body: `Hello F2Fintech Support Team,\n\nReference ID: ${leadId ? `#${leadId}` : "N/A"}\nCategory: ${categorySummary}\nName: ${name}\nMobile: ${phone}\n\nQuery:\n${query}`,
+      });
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `user-support-${seq}-${Date.now()}`,
+          from: "user",
+          text: `${name} • ${phone} • ${email}\nQuery: ${query}`,
+        },
+        {
+          id: `guided-support-done-${seq}-${Date.now()}`,
+          from: "bot",
+          text: [
+            `**Thank you, ${name}!** Your **${categorySummary}** support query has been submitted${leadId ? ` (Reference **#${leadId}**)` : ""}.`,
+            "- Our F2Fintech team will reach out to you shortly on your mobile number or email.",
+            `- Urgent helpline: [+91 81300 60135 (WhatsApp)](${waHref}) / [support@f2fintech.com (Gmail)](${gmailHref})`,
+          ].join("\n"),
+          uiPayloads: [
+            {
+              type: "guided_options",
+              data: {
+                topicId: "support_done",
+                options: [],
+                actions: [],
+                backLinks: [
+                  { id: "support_start", label: "← Submit Another Query" },
+                  { id: "main_menu", label: "← Main Categories" },
+                ],
+              },
+            },
+          ],
+        },
+      ]);
+      return { success: true, leadId };
+    } catch (err) {
+      return {
+        success: false,
+        error: err?.message || "Unable to submit your query right now. Please try again.",
+      };
+    }
+  };
+
+  const handleSelectCategory = (topicId) => {
+    if (isLoading) return;
+    if (topicId === "careers_openings") {
+      handleLoadCareerOpenings();
+      return;
+    }
+    const cmpRun = parseCompareRunTopicId(topicId);
+    if (cmpRun) {
+      handleCompareLoanRates(cmpRun);
+      return;
+    }
+    const emiCalc = parseEmiCalcTopicId(topicId);
+    if (emiCalc) {
+      handleCalculateEmiStep(emiCalc);
+      return;
+    }
+    const cardCriteria = parseCardFetchTopicId(topicId);
+    if (cardCriteria) {
+      handleFetchRecommendedCards(cardCriteria);
+      return;
+    }
+    const built = buildGuidedTopicMessage(topicId, { loanCategories });
+    if (!built) return;
+    guidedSeqRef.current += 1;
+    const seq = guidedSeqRef.current;
+    setMessages((prev) => [
+      ...prev,
+      ...(built.userLabel
+        ? [{ id: `user-cat-${seq}-${Date.now()}`, from: "user", text: built.userLabel }]
+        : []),
+      { ...built.botMessage, id: `${built.botMessage.id}-${seq}` },
+    ]);
+  };
+
   const handleOtpVerified = async () => {
     if (!sessionId) return;
     setIsLoading(true);
@@ -307,9 +1180,7 @@ export default function ChatbotWidget({ fullPage = false }) {
           id: `verified-${Date.now()}`,
           from: "bot",
           text: statusRes.hasApplications
-            ? language === "hi"
-              ? "पहचान सत्यापित हो गई! नीचे आपके सक्रिय F2Fintech आवेदन दिए गए हैं:"
-              : "Identity verified! Here are your F2Fintech loan applications:"
+            ? "Identity verified! Here are your F2Fintech loan applications:"
             : statusRes.message,
           uiPayloads: statusRes.hasApplications
             ? [{ type: "application_status_cards", data: statusRes.applications }]
@@ -337,10 +1208,7 @@ export default function ChatbotWidget({ fullPage = false }) {
         {
           id: `rev-${Date.now()}`,
           from: "bot",
-          text:
-            language === "hi"
-              ? "आपके सभी विवरण और दस्तावेज़ तैयार हैं। कृपया नीचे सारांश जांचें और सबमिट करने की पुष्टि करें:"
-              : "Here is your complete application review summary. Please verify all details and click Confirm & Submit:",
+          text: "Here is your complete application review summary. Please verify all details and click Confirm & Submit:",
           uiPayloads: [{ type: "application_review", data: res.review || res.reviewSummary }],
         },
       ]);
@@ -351,14 +1219,7 @@ export default function ChatbotWidget({ fullPage = false }) {
     }
   };
 
-  const handleLanguageSwitch = (nextLang) => {
-    setLanguage(nextLang);
-    if (messages.length === 1 && messages[0].id === "welcome-msg") {
-      setMessages([getGreetingMessage(nextLang)]);
-    }
-  };
-
-  const renderUiPayload = (payload, idx) => {
+  const renderUiPayload = (payload, idx, { suppressPageNavigation = false } = {}) => {
     if (!payload || !payload.type) return null;
     const isCompactView = !isRouteFullPage && (isMobile || !isExpanded);
     switch (payload.type) {
@@ -367,7 +1228,6 @@ export default function ChatbotWidget({ fullPage = false }) {
           <ComparisonCard
             key={idx}
             data={payload.data}
-            language={language}
             onApplyProvider={handleNavigateToApply}
           />
         );
@@ -376,8 +1236,16 @@ export default function ChatbotWidget({ fullPage = false }) {
           <RecommendationCard
             key={idx}
             data={payload.data}
-            language={language}
             onApplyProvider={handleNavigateToApply}
+          />
+        );
+      case "credit_card_recommendations":
+        return (
+          <CreditCardRecommendationCard
+            key={idx}
+            data={payload.data}
+            isCompact={isCompactView}
+            onNavigate={handleNavigateToPage}
           />
         );
       case "emi_calculator":
@@ -385,7 +1253,6 @@ export default function ChatbotWidget({ fullPage = false }) {
           <EmiAdvisorCard
             key={idx}
             data={payload.data}
-            language={language}
             isCompact={isCompactView}
             onApplyWithTerms={handleNavigateToApply}
           />
@@ -396,7 +1263,6 @@ export default function ChatbotWidget({ fullPage = false }) {
             key={idx}
             data={payload.data}
             sessionId={sessionId}
-            language={language}
             isCompact={isCompactView}
             onProgressUpdated={(prog) => {
               if (prog) {
@@ -411,7 +1277,6 @@ export default function ChatbotWidget({ fullPage = false }) {
             key={idx}
             data={payload.data}
             sessionId={sessionId}
-            language={language}
             isCompact={isCompactView}
             onChecklistUpdated={(prog) => setActiveDraft(prog)}
             onProceedToReview={handleProceedToReview}
@@ -423,7 +1288,6 @@ export default function ChatbotWidget({ fullPage = false }) {
             key={idx}
             data={payload.data}
             sessionId={sessionId}
-            language={language}
             isCompact={isCompactView}
             onRequestEdit={() =>
               sendMessageText("I would like to edit one of my details before submitting.")
@@ -436,7 +1300,6 @@ export default function ChatbotWidget({ fullPage = false }) {
           <OtpVerificationCard
             key={idx}
             sessionId={sessionId}
-            language={language}
             isCompact={isCompactView}
             onVerified={handleOtpVerified}
           />
@@ -447,20 +1310,68 @@ export default function ChatbotWidget({ fullPage = false }) {
             key={idx}
             applications={payload.data}
             sessionId={sessionId}
-            language={language}
             isCompact={isCompactView}
           />
         );
       case "escalation_card":
         return <SupportEscalationCard key={idx} data={payload.data} isCompact={isCompactView} />;
-      case "page_navigation_links":
+      case "page_navigation_links": {
+        if (suppressPageNavigation) return null;
+        const filteredLinks = (payload.data?.links || [])
+          .filter((link) => {
+            const route = String(link?.route || "").toLowerCase();
+            const label = String(link?.label || "").toLowerCase();
+            if (route === "/check-cibil-score") return false;
+            if (route.startsWith("/lending-partners")) return false;
+            if (route.startsWith("/loan-tracker")) return false;
+            if (
+              label.includes("compare all partners") ||
+              label.includes("lending partners") ||
+              label.includes("loan tracker")
+            ) {
+              return false;
+            }
+            return true;
+          })
+          .map((link) =>
+            link?.route === "/download-cibil"
+              ? {
+                  ...link,
+                  label: "Download CIBIL Report (₹50)",
+                  subtitle: "Official Experian report (0% score impact) • ₹50",
+                }
+              : link
+          );
+        if (filteredLinks.length === 0) return null;
         return (
           <PageNavigationCard
             key={idx}
-            data={payload.data}
-            language={language}
+            data={{ ...payload.data, links: filteredLinks }}
             isCompact={isCompactView}
             onNavigate={handleNavigateToPage}
+          />
+        );
+      }
+      case "guided_options":
+        return (
+          <GuidedMenuCard
+            key={idx}
+            data={payload.data}
+            isCompact={isCompactView}
+            onSelectTopic={handleSelectCategory}
+            onSelectPrompt={sendMessageText}
+            onNavigate={handleNavigateToPage}
+            onSubmitFinancialHistory={handleFetchRecommendedLoans}
+            onSubmitSupportQuery={handleSubmitSupportQuery}
+          />
+        );
+      case "career_openings":
+        return (
+          <CareerOpeningsCard
+            key={idx}
+            data={payload.data}
+            isCompact={isCompactView}
+            onApplyJob={handleApplyCareerJob}
           />
         );
       default:
@@ -502,6 +1413,17 @@ export default function ChatbotWidget({ fullPage = false }) {
         overflow: "hidden",
         border: "1px solid rgba(50, 68, 230, 0.16)",
         bgcolor: "#ffffff",
+        ...(!isRouteFullPage && {
+          transformOrigin: isMobile ? "center bottom" : "bottom right",
+          "@keyframes chatbotWindowPopIn": {
+            "0%": { opacity: 0, transform: "translateY(16px) scale(0.92)" },
+            "100%": { opacity: 1, transform: "translateY(0) scale(1)" },
+          },
+          animation: "chatbotWindowPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both",
+          "@media (prefers-reduced-motion: reduce)": {
+            animation: "none",
+          },
+        }),
       }}
     >
       {/* Header */}
@@ -554,20 +1476,6 @@ export default function ChatbotWidget({ fullPage = false }) {
         </Stack>
 
         <Stack direction="row" spacing={0.5} alignItems="center" sx={{ flexShrink: 0 }}>
-          <Chip
-            size="small"
-            clickable
-            label={language === "en" ? "हिं" : "EN"}
-            onClick={() => handleLanguageSwitch(language === "en" ? "hi" : "en")}
-            sx={{
-              bgcolor: "rgba(255,255,255,0.2)",
-              color: "#ffffff",
-              fontWeight: 700,
-              height: 24,
-              "&:hover": { bgcolor: "rgba(255,255,255,0.3)" },
-            }}
-          />
-
           <Tooltip title="New Conversation">
             <IconButton
               size="small"
@@ -632,7 +1540,7 @@ export default function ChatbotWidget({ fullPage = false }) {
               },
             }}
           >
-            {(STEP_LABELS[language === "hi" ? "hi" : "en"]).map((label) => (
+            {STEP_LABELS.map((label) => (
               <Step key={label}>
                 <StepLabel>{label}</StepLabel>
               </Step>
@@ -644,6 +1552,12 @@ export default function ChatbotWidget({ fullPage = false }) {
       {/* Messages Area */}
       <Box
         ref={messagesContainerRef}
+        onWheel={() => {
+          pendingAnchorKeyRef.current = null;
+        }}
+        onTouchStart={() => {
+          pendingAnchorKeyRef.current = null;
+        }}
         sx={{
           flex: 1,
           minHeight: 0,
@@ -659,54 +1573,109 @@ export default function ChatbotWidget({ fullPage = false }) {
           </Alert>
         )}
 
-        {messages.length <= 1 && (
+        {messages.length === 0 && (
           <ChatWelcome
-            language={language}
-            loanCategories={loanCategories}
+            onSelectCategory={handleSelectCategory}
             onSelectPrompt={sendMessageText}
           />
         )}
 
         <Stack spacing={1.5}>
-          {messages.map((msg) => {
+          {messages.map((msg, msgIdx) => {
             const isUser = msg.from === "user";
+            if (!isUser && msg.isStreaming && !msg.text) {
+              return null;
+            }
+            const msgKey = msg.clientKey || msg.id;
+            const visibleText = !isUser && hasComparisonCardPayload(msg.uiPayloads) ? "" : msg.text;
+            const hasVisibleText = Boolean(String(visibleText || "").trim());
+            const showTextBubble = isUser || msg.isStreaming || hasVisibleText;
+            const prevMsg = msgIdx > 0 ? messages[msgIdx - 1] : null;
+            const suppressPageNavigation =
+              !isUser &&
+              (Boolean(msg.hidePageNavigation) ||
+                isLoanApplicationContext({
+                  userText: prevMsg?.from === "user" ? prevMsg.text : "",
+                  intent: msg.intent,
+                  uiPayloads: msg.uiPayloads,
+                }));
+            const renderedPayloads =
+              !isUser && Array.isArray(msg.uiPayloads)
+                ? msg.uiPayloads
+                    .map((p, idx) => renderUiPayload(p, idx, { suppressPageNavigation }))
+                    .filter(Boolean)
+                : [];
             return (
               <Box
-                key={msg.id}
+                key={msgKey}
+                ref={
+                  !isUser
+                    ? (el) => {
+                        if (el) botMsgRefs.current.set(msgKey, el);
+                        else botMsgRefs.current.delete(msgKey);
+                      }
+                    : undefined
+                }
                 sx={{
                   display: "flex",
                   flexDirection: "column",
                   alignItems: isUser ? "flex-end" : "flex-start",
                 }}
               >
-                <Box
-                  sx={{
-                    maxWidth: isUser ? "82%" : "98%",
-                    width: isUser ? "auto" : "100%",
-                    px: isUser ? 1.8 : 2,
-                    py: isUser ? 1.15 : 1.6,
-                    borderRadius: isUser ? "16px 16px 4px 16px" : "14px",
-                    bgcolor: isUser ? "#3244e6" : "#ffffff",
-                    color: isUser ? "#ffffff" : "#0f172a",
-                    border: isUser ? "none" : "1px solid #e2e8f0",
-                    boxShadow: isUser
-                      ? "0 4px 12px rgba(50, 68, 230, 0.2)"
-                      : "0 2px 10px rgba(15, 23, 42, 0.04)",
-                    wordBreak: "break-word",
-                    fontSize: "0.87rem",
-                    lineHeight: 1.55,
-                  }}
-                >
-                  {isUser ? msg.text : <ChatMessageContent text={msg.text} />}
-                </Box>
+                {showTextBubble && (
+                  <Box
+                    sx={{
+                      maxWidth: isUser ? "82%" : "98%",
+                      width: isUser ? "auto" : "100%",
+                      px: isUser ? 1.8 : 2,
+                      py: isUser ? 1.15 : 1.6,
+                      borderRadius: isUser ? "16px 16px 4px 16px" : "14px",
+                      bgcolor: isUser ? "#3244e6" : "#ffffff",
+                      color: isUser ? "#ffffff" : "#0f172a",
+                      border: isUser ? "none" : "1px solid #e2e8f0",
+                      boxShadow: isUser
+                        ? "0 4px 12px rgba(50, 68, 230, 0.2)"
+                        : "0 2px 10px rgba(15, 23, 42, 0.04)",
+                      wordBreak: "break-word",
+                      fontSize: "0.87rem",
+                      lineHeight: 1.55,
+                    }}
+                  >
+                    {isUser ? (
+                      msg.text
+                    ) : (
+                      <>
+                        <ChatMessageContent text={visibleText} />
+                        {msg.isStreaming && (
+                          <Box
+                            component="span"
+                            aria-hidden="true"
+                            sx={{
+                              display: "inline-block",
+                              width: 7,
+                              height: 14,
+                              ml: 0.5,
+                              verticalAlign: "text-bottom",
+                              borderRadius: "2px",
+                              bgcolor: "#3244e6",
+                              "@keyframes chatbotCursorBlink": {
+                                "0%, 49%": { opacity: 1 },
+                                "50%, 100%": { opacity: 0.15 },
+                              },
+                              animation: "chatbotCursorBlink 0.9s infinite",
+                            }}
+                          />
+                        )}
+                      </>
+                    )}
+                  </Box>
+                )}
 
-                {!isUser &&
-                  Array.isArray(msg.uiPayloads) &&
-                  msg.uiPayloads.length > 0 && (
-                    <Box sx={{ width: "100%", mt: 0.5 }}>
-                      {msg.uiPayloads.map((p, idx) => renderUiPayload(p, idx))}
-                    </Box>
-                  )}
+                {renderedPayloads.length > 0 && (
+                  <Box sx={{ width: "100%", mt: showTextBubble ? 0.5 : 0 }}>
+                    {renderedPayloads}
+                  </Box>
+                )}
 
                 {!isUser && typeof msg.id === "number" && (
                   <Stack direction="row" spacing={0.4} sx={{ mt: 0.4, ml: 0.5 }}>
@@ -738,13 +1707,11 @@ export default function ChatbotWidget({ fullPage = false }) {
             );
           })}
 
-          {isLoading && (
+          {isLoading && !hasActiveStreamingText && (
             <Stack direction="row" spacing={1} alignItems="center" sx={{ pl: 1 }}>
               <CircularProgress size={16} sx={{ color: "#3244e6" }} />
               <Typography variant="caption" color="#64748b" fontWeight={600}>
-                {language === "hi"
-                  ? "F2Fintech सत्यापित डेटा की जांच हो रही है..."
-                  : "Checking verified F2Fintech data..."}
+                {streamingStatus || "Checking verified F2Fintech data..."}
               </Typography>
             </Stack>
           )}
@@ -761,11 +1728,7 @@ export default function ChatbotWidget({ fullPage = false }) {
             multiline
             maxRows={3}
             size="small"
-            placeholder={
-              language === "hi"
-                ? "लोन, ब्याज दर, EMI या आवेदन से जुड़ा प्रश्न पूछें..."
-                : "Ask about F2Fintech loans, rates, EMI, status, or apply..."
-            }
+            placeholder="Ask about F2Fintech loans, rates, EMI, status, or apply..."
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => {
@@ -842,41 +1805,13 @@ export default function ChatbotWidget({ fullPage = false }) {
       {isOpen ? (
         chatWindowContent
       ) : (
-        <Tooltip title="F2Fintech AI Loan Advisor">
-          <Fab
-            aria-label="F2Fintech AI Loan Advisor"
-            onClick={() => {
-              setIsExpanded(true);
-              setIsOpen(true);
-            }}
-            sx={{
-              width: { xs: 55, sm: 60, md: 65 },
-              height: { xs: 55, sm: 60, md: 65 },
-              minHeight: "unset",
-              p: 0,
-              background: "linear-gradient(135deg, #1d2ebd 0%, #3244e6 55%, #384aff 100%)",
-              color: "#ffffff",
-              boxShadow: "0 8px 24px rgba(50, 68, 230, 0.4)",
-              "&:hover": {
-                background: "linear-gradient(135deg, #1e293b 0%, #1d2ebd 100%)",
-                transform: "scale(1.06) translateY(-2px)",
-              },
-              transition: "all 0.25s ease",
-            }}
-          >
-            <Avatar
-              src="/ai-loan-advisor-logo.webp"
-              alt="AI Loan Advisor"
-              sx={{
-                width: { xs: 42, sm: 46, md: 50 },
-                height: { xs: 42, sm: 46, md: 50 },
-                bgcolor: "#ffffff",
-                boxShadow: "0 2px 8px rgba(15, 23, 42, 0.2)",
-                "& img": { objectFit: "contain" },
-              }}
-            />
-          </Fab>
-        </Tooltip>
+        <ChatbotLauncher
+          onOpen={handleOpenLauncher}
+          onDismissTeaser={handleDismissTeaser}
+          showTeaser={showLauncherTeaser}
+          isTeaserClosing={isTeaserClosing}
+          isHomePage={isHomePage}
+        />
       )}
     </Box>
   );
