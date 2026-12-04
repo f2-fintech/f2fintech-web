@@ -53,10 +53,21 @@ function EBadgePurchaseForm({ selectedTier, onSelectTier }) {
 
   const handleChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
+  const isFormValid = Boolean(
+    form.firstname.trim() &&
+      form.email.trim() &&
+      form.phone.trim() &&
+      form.address.trim() &&
+      form.city.trim() &&
+      form.state.trim() &&
+      form.pincode.trim()
+  );
+  const isPayDisabled = loading || !isFormValid;
+
   const handlePayU = async (e) => {
     e.preventDefault();
-    if (!form.firstname || !form.email || !form.phone) {
-      toast.error("Please fill in your name, email, and phone number.");
+    if (!isFormValid) {
+      toast.error("Please fill in all required fields including delivery address.");
       return;
     }
     setLoading(true);
@@ -161,25 +172,47 @@ function EBadgePurchaseForm({ selectedTier, onSelectTier }) {
         ))}
       </div>
       <div style={{ marginBottom: 14 }}>
-        <label className="ebadge-form-label">Delivery Address</label>
-        <input className="ebadge-form-input" type="text" name="address" value={form.address} onChange={handleChange} placeholder="House / Flat / Street / Area" />
+        <label className="ebadge-form-label">Delivery Address *</label>
+        <input className="ebadge-form-input" type="text" name="address" value={form.address} onChange={handleChange} required placeholder="House / Flat / Street / Area" />
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14, marginBottom: 24 }}>
         {[
-          { label: "City", name: "city" }, { label: "State", name: "state" }, { label: "Pincode", name: "pincode" },
-        ].map(({ label, name }) => (
+          { label: "City *", name: "city", required: true },
+          { label: "State *", name: "state", required: true },
+          { label: "Pincode *", name: "pincode", required: true },
+        ].map(({ label, name, required }) => (
           <div key={name}>
             <label className="ebadge-form-label">{label}</label>
-            <input className="ebadge-form-input" type="text" name={name} value={form[name]} onChange={handleChange} placeholder={label} />
+            <input className="ebadge-form-input" type="text" name={name} value={form[name]} onChange={handleChange} required={required} placeholder={label.replace(" *", "")} />
           </div>
         ))}
       </div>
 
       <motion.button
         type="submit"
-        disabled={loading}
-        whileTap={{ scale: 0.97 }}
-        style={{ width: "100%", padding: "18px 32px", borderRadius: 999, border: "none", background: loading ? "#94A3B8" : "linear-gradient(135deg, #2962FF, #1D4ED8)", color: "#fff", fontFamily: "'Poppins', sans-serif", fontWeight: 700, fontSize: "1.02rem", letterSpacing: "0.06em", textTransform: "uppercase", cursor: loading ? "not-allowed" : "pointer", boxShadow: "0 10px 28px rgba(41,98,255,0.3)", display: "flex", alignItems: "center", justifyContent: "center", gap: 12 }}
+        disabled={isPayDisabled}
+        whileTap={isPayDisabled ? undefined : { scale: 0.97 }}
+        style={{
+          width: "100%",
+          padding: "18px 32px",
+          borderRadius: 999,
+          border: "none",
+          background: isPayDisabled ? "#94A3B8" : "linear-gradient(135deg, #2962FF, #1D4ED8)",
+          color: "#fff",
+          fontFamily: "'Poppins', sans-serif",
+          fontWeight: 700,
+          fontSize: "1.02rem",
+          letterSpacing: "0.06em",
+          textTransform: "uppercase",
+          cursor: isPayDisabled ? "not-allowed" : "pointer",
+          boxShadow: isPayDisabled ? "none" : "0 10px 28px rgba(41,98,255,0.3)",
+          opacity: isPayDisabled ? 0.75 : 1,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 12,
+          transition: "all 0.2s ease",
+        }}
       >
         {loading ? "Processing..." : (<><ShoppingCart size={20} /> Pay ₹{total.toLocaleString("en-IN")} via PayU</>)}
       </motion.button>

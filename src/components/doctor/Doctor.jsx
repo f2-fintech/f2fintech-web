@@ -34,7 +34,6 @@ import {
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import ButtonComp from "../common/button/Button";
 import LoanComparisonSection from "../offer/LoanComparisonSection";
-import LoanSwitcherTabs from "../offer/LoanSwitcherTabs";
 import LoanHeroBanner from "../common/LoanHeroBanner";
 
 const theme = createTheme({
@@ -398,12 +397,6 @@ const DoctorLoanPage = ({ onSwitchLoanType, isOfferView = false }) => {
         {/* Calculator Section */}
         <Box component="section" id="calculator-section" aria-labelledby="calculator-heading" sx={{ py: { xs: 4, md: 8 } }}>
           <Container maxWidth="lg">
-            <LoanSwitcherTabs
-              loanType="doctor-loan"
-              onLoanTypeChange={onSwitchLoanType}
-              scrollTargetId="calculator-section"
-              mb={{ xs: 3, md: 4 }}
-            />
             <Typography
               variant="h2"
               id="calculator-heading"
