@@ -12,6 +12,7 @@ export const MAIN_CATEGORIES = [
   { id: "channel_partner", label: "DSA Partner", color: "#7c3aed" },
   { id: "realtor", label: "Realtor", color: "#6d28d9" },
   { id: "cards", label: "Cards", color: "#0284c7" },
+  { id: "ebadge", label: "F2 eBadge", color: "#2962ff" },
   { id: "cibil", label: "CIBIL Score", color: "#d97706" },
   { id: "eligibility", label: "Eligibility Checker", color: "#0f766e" },
   { id: "about", label: "About F2Fintech", color: "#4f46e5" },
@@ -52,6 +53,8 @@ export const EMI_LOAN_CONFIGS = {
     catalogSlug: "personal-loan",
     defaultRatePercent: 11.5,
     tenureYears: [1, 2, 3, 4, 5, 6, 7],
+    route: "/personal-loan",
+    routeLabel: "Visit Personal Loan Page",
   },
   business_loan: {
     label: "Business Loan",
@@ -59,6 +62,8 @@ export const EMI_LOAN_CONFIGS = {
     catalogSlug: "business-loan",
     defaultRatePercent: 14.5,
     tenureYears: [1, 2, 3, 4, 5],
+    route: "/business-loan",
+    routeLabel: "Visit Business Loan Page",
   },
   doctor_loan: {
     label: "Doctor Loan",
@@ -66,6 +71,8 @@ export const EMI_LOAN_CONFIGS = {
     catalogSlug: "doctor-loan",
     defaultRatePercent: 11.5,
     tenureYears: [1, 2, 3, 4, 5, 6, 7],
+    route: "/doctor-loan",
+    routeLabel: "Visit Doctor Loan Page",
   },
   professional_loan: {
     label: "Professional Loan",
@@ -74,6 +81,8 @@ export const EMI_LOAN_CONFIGS = {
     fallbackCatalogSlug: "personal-loan",
     defaultRatePercent: 12.0,
     tenureYears: [1, 2, 3, 4, 5, 6, 7],
+    route: "/professional-loan",
+    routeLabel: "Visit Professional Loan Page",
   },
   education_loan: {
     label: "Education Loan",
@@ -81,6 +90,8 @@ export const EMI_LOAN_CONFIGS = {
     catalogSlug: "education-loan",
     defaultRatePercent: 10.5,
     tenureYears: [1, 2, 3, 5, 7, 8],
+    route: null,
+    routeLabel: null,
   },
   home_loan: {
     label: "Home Loan",
@@ -88,6 +99,8 @@ export const EMI_LOAN_CONFIGS = {
     catalogSlug: "home-loans",
     defaultRatePercent: 8.5,
     tenureYears: [5, 10, 15, 20, 25, 30],
+    route: "/home-loan",
+    routeLabel: "Visit Home Loan Page",
   },
   lap: {
     label: "Loan Against Property (LAP)",
@@ -95,6 +108,8 @@ export const EMI_LOAN_CONFIGS = {
     catalogSlug: "loan-against-property",
     defaultRatePercent: 9.5,
     tenureYears: [3, 5, 8, 10, 12, 15],
+    route: "/loan-against-property",
+    routeLabel: "Visit LAP Page",
   },
   auto_loan: {
     label: "Auto Loan",
@@ -102,6 +117,8 @@ export const EMI_LOAN_CONFIGS = {
     catalogSlug: "auto-loan",
     defaultRatePercent: 9.5,
     tenureYears: [1, 2, 3, 4, 5, 7],
+    route: null,
+    routeLabel: null,
   },
   machinery_loan: {
     label: "Machinery / Equipment Loan",
@@ -109,8 +126,62 @@ export const EMI_LOAN_CONFIGS = {
     catalogSlug: "machinery-loan",
     defaultRatePercent: 12.5,
     tenureYears: [1, 2, 3, 4, 5, 7],
+    route: null,
+    routeLabel: null,
   },
 };
+
+const LOAN_AMOUNT_PRESETS_BY_KEY = {
+  home_loan: [500000, 1000000, 2500000, 5000000, 10000000, 20000000, 50000000],
+  lap: [500000, 1000000, 2500000, 5000000, 10000000, 20000000, 50000000],
+  business_loan: [200000, 500000, 1000000, 2500000, 5000000, 10000000, 20000000],
+  doctor_loan: [200000, 500000, 1000000, 2500000, 5000000, 10000000, 20000000],
+  machinery_loan: [200000, 500000, 1000000, 2500000, 5000000, 10000000, 20000000],
+};
+
+const DEFAULT_LOAN_AMOUNT_PRESETS = [100000, 200000, 500000, 1000000, 2500000, 5000000];
+
+export function getLoanAmountPresets(loanKey) {
+  return LOAN_AMOUNT_PRESETS_BY_KEY[loanKey] || DEFAULT_LOAN_AMOUNT_PRESETS;
+}
+
+export const LOAN_EXISTING_OPTIONS = [
+  { key: "none", label: "No Existing Loans" },
+  { key: "one", label: "Yes, 1 Existing Loan" },
+  { key: "multi", label: "Yes, 2+ Existing Loans" },
+];
+
+export const LOAN_EXISTING_EMI_OPTIONS = [
+  { key: "5000", amount: 5000, label: "Under ₹10,000 / mo" },
+  { key: "17500", amount: 17500, label: "₹10,000 – ₹25,000 / mo" },
+  { key: "35000", amount: 35000, label: "₹25,000 – ₹50,000 / mo" },
+  { key: "75000", amount: 75000, label: "₹50,000 – ₹1 Lakh / mo" },
+  { key: "125000", amount: 125000, label: "Above ₹1 Lakh / mo" },
+];
+
+export const LOAN_EMPLOYMENT_OPTIONS = [
+  { key: "salaried", label: "Salaried" },
+  { key: "business", label: "Business" },
+  { key: "professional", label: "Professional" },
+  { key: "self_employed", label: "Self Employed" },
+];
+
+export const LOAN_INCOME_OPTIONS = [
+  { key: "20000", amount: 20000, label: "Below ₹25,000 / mo" },
+  { key: "40000", amount: 40000, label: "₹25,000 – ₹50,000 / mo" },
+  { key: "75000", amount: 75000, label: "₹50,000 – ₹1 Lakh / mo" },
+  { key: "150000", amount: 150000, label: "₹1 Lakh – ₹2 Lakh / mo" },
+  { key: "300000", amount: 300000, label: "₹2 Lakh – ₹5 Lakh / mo" },
+  { key: "550000", amount: 550000, label: "Above ₹5 Lakh / mo" },
+];
+
+export const LOAN_CIBIL_OPTIONS = [
+  { key: "750", label: "750+ (Excellent)" },
+  { key: "720", label: "700 – 749 (Good)" },
+  { key: "675", label: "650 – 699 (Fair)" },
+  { key: "600", label: "Below 650 / Building" },
+  { key: "unknown", label: "Not Known" },
+];
 
 export const SUPPORT_CATEGORIES = [
   { key: "loans", label: "Loans", hasLoanTypes: true },
@@ -610,7 +681,6 @@ export function buildLoanMenuOptions(loanCategories = []) {
         id: `dynamic_loan:${key}`,
         label,
         kind: "loan",
-        prompt: `Tell me about ${label} eligibility, documents, and lender rates`,
       });
     }
   }
@@ -631,7 +701,8 @@ const B2B_BACK_LINKS = [
 const MAIN_BACK_LINK = [{ id: "main_menu", label: "← Main Categories", isBack: true }];
 
 const buildEligibilityBackLinks = (loanId, loanLabel) => [
-  { id: loanId, label: `← ${loanLabel}`, isBack: true },
+  { id: loanId, label: `← Get ${loanLabel} Offers`, isBack: true },
+  { id: `${loanId}_info`, label: `← ${loanLabel} Overview`, isBack: true },
   { id: "loans", label: "← Other Loans", isBack: true },
   { id: "main_menu", label: "← Main Categories", isBack: true },
 ];
@@ -659,8 +730,8 @@ const TOPIC_FLOWS = {
     actions: [],
     backLinks: MAIN_BACK_LINK,
   },
-  home_loan: {
-    userLabel: "Home Loan",
+  home_loan_info: {
+    userLabel: "Home Loan Overview",
     botText: [
       "**Home Loan at F2Fintech (Secured)**",
       "- **Loan Amount:** ₹5 Lakh – ₹30 Crore across 26+ partner banks & NBFCs",
@@ -668,6 +739,7 @@ const TOPIC_FLOWS = {
       "- **Highlight:** ₹0 F2Fintech platform fee and digital application support via Sammaan Capital",
     ].join("\n"),
     actions: [
+      { type: "topic", label: "Find Best Home Loan", topicId: "home_loan" },
       { type: "prompt", label: "Compare Home Loan Rates", prompt: "Compare Home Loan interest rates and processing fees" },
       { type: "topic", label: "Eligibility & Documents", topicId: "home_loan_eligibility" },
       { type: "navigate", label: "Visit Home Loan Page", route: "/home-loan" },
@@ -688,8 +760,8 @@ const TOPIC_FLOWS = {
     ],
     backLinks: buildEligibilityBackLinks("home_loan", "Home Loan"),
   },
-  business_loan: {
-    userLabel: "Business Loan",
+  business_loan_info: {
+    userLabel: "Business Loan Overview",
     botText: [
       "**Business & MSME Loan at F2Fintech**",
       "- **Loan Amount:** ₹5 Lakh – ₹1 Crore unsecured (up to ₹5 Crore with collateral) across 29+ lenders",
@@ -697,6 +769,7 @@ const TOPIC_FLOWS = {
       "- **Tenure & Fee:** Up to 5–8 years | Processing fee: 2% – 4% + GST",
     ].join("\n"),
     actions: [
+      { type: "topic", label: "Find Best Business Loan", topicId: "business_loan" },
       { type: "prompt", label: "Compare Business Loan Rates", prompt: "Compare Business Loan interest rates and processing fees" },
       { type: "topic", label: "Eligibility & Documents", topicId: "business_loan_eligibility" },
       { type: "navigate", label: "Visit Business Loan Page", route: "/business-loan" },
@@ -717,8 +790,8 @@ const TOPIC_FLOWS = {
     ],
     backLinks: buildEligibilityBackLinks("business_loan", "Business Loan"),
   },
-  personal_loan: {
-    userLabel: "Personal Loan",
+  personal_loan_info: {
+    userLabel: "Personal Loan Overview",
     botText: [
       "**Personal Loan at F2Fintech (Unsecured)**",
       "- **Loan Amount:** ₹50,000 – ₹40 Lakh+ across 25+ banks & NBFCs",
@@ -726,6 +799,7 @@ const TOPIC_FLOWS = {
       "- **Highlight:** Instant pre-approved digital offers via BankKaro and ₹0 borrower platform fee",
     ].join("\n"),
     actions: [
+      { type: "topic", label: "Find Best Personal Loan", topicId: "personal_loan" },
       { type: "prompt", label: "Compare Personal Loan Rates", prompt: "Compare Personal Loan interest rates and processing fees" },
       { type: "topic", label: "Eligibility & Documents", topicId: "personal_loan_eligibility" },
       { type: "navigate", label: "Visit Personal Loan Page", route: "/personal-loan" },
@@ -746,8 +820,8 @@ const TOPIC_FLOWS = {
     ],
     backLinks: buildEligibilityBackLinks("personal_loan", "Personal Loan"),
   },
-  doctor_loan: {
-    userLabel: "Doctor Loan",
+  doctor_loan_info: {
+    userLabel: "Doctor Loan Overview",
     botText: [
       "**Doctor Loan at F2Fintech (Unsecured & OD)**",
       "- **Loan Amount:** ₹5 Lakh – ₹75 Lakh across 25+ doctor-loan partners (up to 7 years tenure)",
@@ -755,6 +829,7 @@ const TOPIC_FLOWS = {
       "- **Highlight:** Ideal for clinic setup, medical equipment & practice expansion with White Coat Club access",
     ].join("\n"),
     actions: [
+      { type: "topic", label: "Find Best Doctor Loan", topicId: "doctor_loan" },
       { type: "prompt", label: "Compare Doctor Loan Rates", prompt: "Compare Doctor Loan interest rates and processing fees" },
       { type: "topic", label: "Eligibility & Documents", topicId: "doctor_loan_eligibility" },
       { type: "navigate", label: "Visit Doctor Loan Page", route: "/doctor-loan" },
@@ -775,8 +850,8 @@ const TOPIC_FLOWS = {
     ],
     backLinks: buildEligibilityBackLinks("doctor_loan", "Doctor Loan"),
   },
-  professional_loan: {
-    userLabel: "Professional Loan",
+  professional_loan_info: {
+    userLabel: "Professional Loan Overview",
     botText: [
       "**Professional Loan at F2Fintech (Unsecured)**",
       "- **Designed For:** Chartered Accountants (CA), CS, CMA/CWA, Architects, Lawyers & Consultants",
@@ -784,6 +859,7 @@ const TOPIC_FLOWS = {
       "- **Documents:** PAN, Aadhaar, Bank Statements, Degree / Certificate of Practice (COP) & ITR",
     ].join("\n"),
     actions: [
+      { type: "topic", label: "Find Best Professional Loan", topicId: "professional_loan" },
       { type: "prompt", label: "Compare Professional Rates", prompt: "Compare Professional Loan interest rates and processing fees" },
       { type: "topic", label: "Eligibility & Documents", topicId: "professional_loan_eligibility" },
       { type: "navigate", label: "Visit Professional Loan Page", route: "/professional-loan" },
@@ -804,8 +880,8 @@ const TOPIC_FLOWS = {
     ],
     backLinks: buildEligibilityBackLinks("professional_loan", "Professional Loan"),
   },
-  lap: {
-    userLabel: "Loan Against Property (LAP)",
+  lap_info: {
+    userLabel: "LAP Overview",
     botText: [
       "**Loan Against Property (LAP) at F2Fintech (Secured)**",
       "- **Loan Amount:** ₹10 Lakh – ₹25 Crore across 25+ lending partners",
@@ -813,6 +889,7 @@ const TOPIC_FLOWS = {
       "- **Collateral:** Residential, commercial, or industrial property with low secured interest rates",
     ].join("\n"),
     actions: [
+      { type: "topic", label: "Find Best LAP Offer", topicId: "lap" },
       { type: "prompt", label: "Compare LAP Rates", prompt: "Compare Loan Against Property interest rates and processing fees" },
       { type: "topic", label: "Eligibility & Documents", topicId: "lap_eligibility" },
       { type: "navigate", label: "Visit LAP Page", route: "/loan-against-property" },
@@ -833,8 +910,8 @@ const TOPIC_FLOWS = {
     ],
     backLinks: buildEligibilityBackLinks("lap", "LAP"),
   },
-  education_loan: {
-    userLabel: "Education Loan",
+  education_loan_info: {
+    userLabel: "Education Loan Overview",
     botText: [
       "**Education Loan at F2Fintech (Unsecured)**",
       "- **Purpose:** Higher education funding for students with co-applicant support",
@@ -842,6 +919,7 @@ const TOPIC_FLOWS = {
       "- **Highlight:** Dedicated application & advisory support with ₹0 F2Fintech platform fee",
     ].join("\n"),
     actions: [
+      { type: "topic", label: "Find Best Education Loan", topicId: "education_loan" },
       { type: "topic", label: "Eligibility & Documents", topicId: "education_loan_eligibility" },
       { type: "navigate", label: "Open Application Form", route: "/application-form?loanType=education+loan" },
     ],
@@ -861,8 +939,8 @@ const TOPIC_FLOWS = {
     ],
     backLinks: buildEligibilityBackLinks("education_loan", "Education Loan"),
   },
-  auto_loan: {
-    userLabel: "Auto Loan",
+  auto_loan_info: {
+    userLabel: "Auto Loan Overview",
     botText: [
       "**Auto / Car Loan at F2Fintech (Secured)**",
       "- **Purpose:** Vehicle financing with flexible secured repayment tenures",
@@ -870,6 +948,7 @@ const TOPIC_FLOWS = {
       "- **Highlight:** Quick digital submission and transparent lender matching",
     ].join("\n"),
     actions: [
+      { type: "topic", label: "Find Best Auto Loan", topicId: "auto_loan" },
       { type: "topic", label: "Eligibility & Documents", topicId: "auto_loan_eligibility" },
       { type: "navigate", label: "Open Application Form", route: "/application-form?loanType=auto+loan" },
     ],
@@ -889,8 +968,8 @@ const TOPIC_FLOWS = {
     ],
     backLinks: buildEligibilityBackLinks("auto_loan", "Auto Loan"),
   },
-  machinery_loan: {
-    userLabel: "Machinery / Equipment Loan",
+  machinery_loan_info: {
+    userLabel: "Machinery Loan Overview",
     botText: [
       "**Machinery / Equipment Loan at F2Fintech (Secured)**",
       "- **Purpose:** Industrial, commercial, or medical equipment financing for growing businesses",
@@ -898,6 +977,7 @@ const TOPIC_FLOWS = {
       "- **Highlight:** Guided digital onboarding with minimal turnaround time",
     ].join("\n"),
     actions: [
+      { type: "topic", label: "Find Best Machinery Loan", topicId: "machinery_loan" },
       { type: "topic", label: "Eligibility & Documents", topicId: "machinery_loan_eligibility" },
       { type: "navigate", label: "Open Application Form", route: "/application-form?loanType=machinery+loan" },
     ],
@@ -1017,10 +1097,146 @@ const TOPIC_FLOWS = {
     ].join("\n"),
     actions: [
       { type: "navigate", label: "About Us Page", route: "/about-us" },
+      { type: "topic", label: "Explore F2 eBadge", topicId: "ebadge" },
       { type: "navigate", label: "Regulatory & Compliance", route: "/compliance" },
       { type: "navigate", label: "Explore SaaS Products", route: "/our-products" },
     ],
     backLinks: MAIN_BACK_LINK,
+  },
+  ebadge: {
+    userLabel: "F2 eBadge",
+    botText: [
+      "**Meet the F2-fintech eBadge — Display. Connect. Engage.**",
+      "- **What It Is:** Your Smart Identity in a Digital Badge — a **1.8-inch round IPS touchscreen** (`360 × 360 px`, **283 PPI**) inside an ultra-light **50g aluminum** silhouette.",
+      "- **Display & Battery:** Show custom **photos, videos, GIFs & text** with a **500mAh rechargeable battery** (**5–7 hours** continuous display) and tap-to-switch screen control.",
+      "- **App & Launch Price:** Pairs via **Bluetooth (iOS & Android)** using the QR code; special launch pricing starts from **₹2,650** (1 pc), **₹2,500/pc** (2 pcs), or **₹2,200/pc** (3+ pcs) + ₹100 Pan-India delivery.",
+    ].join("\n"),
+    getOptions: () => [
+      { id: "ebadge_specs", label: "Specs & Features" },
+      { id: "ebadge_pricing", label: "Pricing & Packs" },
+      { id: "ebadge_how_it_works", label: "How It Works & App" },
+      { id: "ebadge_delivery", label: "In the Box & Delivery" },
+      { id: "ebadge_bulk", label: "Bulk / Corporate Orders" },
+    ],
+    actions: [
+      { type: "navigate", label: "Explore eBadge Page", route: "/ebadge" },
+      { type: "navigate", label: "Buy eBadge Now", route: "/ebadge/buy" },
+    ],
+    backLinks: MAIN_BACK_LINK,
+  },
+  ebadge_specs: {
+    userLabel: "eBadge Specs & Features",
+    botText: [
+      "**F2-fintech eBadge — Specifications & 8 Core Features**",
+      "- **Display & Clarity:** **1.8-inch** full-colour round **IPS touchscreen**, **360 × 360 px** HD resolution (**283 PPI**)",
+      "- **Personalized Media:** Upload your favourite **photos, videos, GIFs & text**; tap right on the touchscreen to switch displays",
+      "- **Connectivity & App:** **Bluetooth (BLE)** seamless pairing with dedicated **iOS & Android** mobile app",
+      "- **Build & Battery:** Ultra-light **50g** aluminum silhouette with **500mAh rechargeable battery** (**5–7 hours** continuous runtime)",
+    ].join("\n"),
+    getOptions: () => [
+      { id: "ebadge_pricing", label: "Pricing & Packs" },
+      { id: "ebadge_how_it_works", label: "How It Works & App" },
+      { id: "ebadge_delivery", label: "In the Box & Delivery" },
+      { id: "ebadge_bulk", label: "Bulk / Corporate Orders" },
+    ],
+    actions: [
+      { type: "navigate", label: "Buy eBadge Now", route: "/ebadge/buy" },
+      { type: "navigate", label: "View eBadge Page", route: "/ebadge" },
+    ],
+    backLinks: [
+      { id: "ebadge", label: "← F2 eBadge Overview", isBack: true },
+      ...MAIN_BACK_LINK,
+    ],
+  },
+  ebadge_pricing: {
+    userLabel: "eBadge Pricing & Packs",
+    botText: [
+      "**F2-fintech eBadge — Special Launch Pricing**",
+      "- **1 Piece:** **₹2,650** *(Save ₹550 off ₹3,200)* — 1.8\" Round IPS, Bluetooth App Control, 500mAh / 50g",
+      "- **2 Pieces (Duo Saver):** **₹2,500 / piece** *(Save ₹150/pc vs single unit)*",
+      "- **3+ Pieces (Best Value):** **₹2,200 / piece** *(Lowest rate per badge for teams, events & group orders)*",
+      "- **Shipping & Checkout:** Flat **₹100 Pan-India delivery** with secure **PayU** checkout",
+    ].join("\n"),
+    getOptions: () => [
+      { id: "ebadge_bulk", label: "Bulk / Corporate Enquiry" },
+      { id: "ebadge_delivery", label: "In the Box & Delivery" },
+      { id: "ebadge_specs", label: "Specs & Features" },
+    ],
+    actions: [
+      { type: "navigate", label: "Order 1 Pc (₹2,650)", route: "/ebadge/buy?tier=single" },
+      { type: "navigate", label: "Order 2 Pcs (₹2,500/pc)", route: "/ebadge/buy?tier=duo" },
+      { type: "navigate", label: "Order 3+ Pcs (₹2,200/pc)", route: "/ebadge/buy?tier=bulk" },
+    ],
+    backLinks: [
+      { id: "ebadge", label: "← F2 eBadge Overview", isBack: true },
+      ...MAIN_BACK_LINK,
+    ],
+  },
+  ebadge_how_it_works: {
+    userLabel: "How eBadge Works",
+    botText: [
+      "**How F2-fintech eBadge Works — Up & Running in 3 Easy Steps**",
+      "- **Step 1 — Scan the QR Code:** Scan the QR code on your eBadge to launch mobile pairing in seconds.",
+      "- **Step 2 — Connect via Bluetooth:** Pair seamlessly with the dedicated **iOS or Android** mobile app.",
+      "- **Step 3 — Customize & Clip Anywhere:** Upload photos, videos, GIFs, or text (e.g., Identity, On Break, Moods) and clip it securely onto outfits, jackets, sweaters, or bags. Tap on-screen anytime to switch faces.",
+    ].join("\n"),
+    getOptions: () => [
+      { id: "ebadge_specs", label: "Specs & Features" },
+      { id: "ebadge_pricing", label: "Pricing & Packs" },
+      { id: "ebadge_delivery", label: "In the Box & Delivery" },
+    ],
+    actions: [
+      { type: "navigate", label: "Try Interactive 3D eBadge", route: "/ebadge" },
+      { type: "navigate", label: "Buy eBadge Now", route: "/ebadge/buy" },
+    ],
+    backLinks: [
+      { id: "ebadge", label: "← F2 eBadge Overview", isBack: true },
+      ...MAIN_BACK_LINK,
+    ],
+  },
+  ebadge_delivery: {
+    userLabel: "eBadge Box & Delivery",
+    botText: [
+      "**What's in the Box & Shipping Details**",
+      "- **In the Box:** F2-fintech eBadge (50g), Magnetic Pin & Loop Mount, USB Charging Cable & QR App Pairing Guide.",
+      "- **Fast Pan-India Dispatch:** Orders ship within **24–48 hours** with tracked Pan-India delivery at a flat **₹100 delivery charge**.",
+      "- **Payment:** Secure encrypted checkout powered by **PayU**.",
+    ].join("\n"),
+    getOptions: () => [
+      { id: "ebadge_pricing", label: "Pricing & Packs" },
+      { id: "ebadge_how_it_works", label: "How It Works & App" },
+      { id: "ebadge_bulk", label: "Bulk / Corporate Orders" },
+    ],
+    actions: [
+      { type: "navigate", label: "Order Now (PayU)", route: "/ebadge/buy" },
+      { type: "navigate", label: "Explore eBadge Page", route: "/ebadge" },
+    ],
+    backLinks: [
+      { id: "ebadge", label: "← F2 eBadge Overview", isBack: true },
+      ...MAIN_BACK_LINK,
+    ],
+  },
+  ebadge_bulk: {
+    userLabel: "eBadge Bulk & Corporate Orders",
+    botText: [
+      "**Bulk, Corporate & Custom Branding eBadge Enquiries**",
+      "- **Ideal For:** **Corporate / Teams**, **Events & Conferences**, **Resellers / Partners** & **Custom Personal Orders**.",
+      "- **Standard 3+ Pack Rate:** **₹2,200 / piece** (order 3–100 pieces directly online) or submit a custom branding/packaging enquiry for logos & event timelines.",
+      "- **How to Request:** Visit the eBadge checkout page and switch to the **Bulk / Custom Enquiry** tab to submit your organization, quantity & requirements.",
+    ].join("\n"),
+    getOptions: () => [
+      { id: "ebadge_pricing", label: "Pricing & Packs" },
+      { id: "ebadge_specs", label: "Specs & Features" },
+      { id: "ebadge_delivery", label: "In the Box & Delivery" },
+    ],
+    actions: [
+      { type: "navigate", label: "Open Bulk Enquiry / Order", route: "/ebadge/buy?tier=bulk" },
+      { type: "navigate", label: "Explore eBadge Page", route: "/ebadge" },
+    ],
+    backLinks: [
+      { id: "ebadge", label: "← F2 eBadge Overview", isBack: true },
+      ...MAIN_BACK_LINK,
+    ],
   },
   support: {
     userLabel: "Support & FAQs",
@@ -1126,7 +1342,7 @@ export function isCreditCardAdvisorQuery(userQuery) {
   const q = String(userQuery || "").toLowerCase().trim();
   if (!q) return false;
   if (
-    /\b(aadhaar|aadhar|pan\s*card|voter|ration|visiting|debit\s*card|ebadge|lead\s*status|track|cancel|block|lost|fraud|dispute|grievance|bill\s*payment)\b/i.test(
+    /\b(aadhaar|aadhar|pan\s*card|voter|ration|visiting|debit\s*card|e[\s-]*badge|lead\s*status|track|cancel|block|lost|fraud|dispute|grievance|bill\s*payment)\b/i.test(
       q
     )
   ) {
@@ -1146,6 +1362,282 @@ export function buildCreditCardWizardStart(userQuery = "") {
   return buildGuidedTopicMessage("card_start", { silentUserMessage: true });
 }
 
+export function isLoansMenuQuery(userQuery) {
+  const normalized = String(userQuery || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s']/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!normalized) return false;
+  return /^(?:loans?|i\s+want\s+(?:a\s+)?loans?|i\s+need\s+(?:a\s+)?loans?|need\s+(?:a\s+)?loans?|want\s+(?:a\s+)?loans?|looking\s+for\s+(?:a\s+)?loans?|explore\s+loans?|show\s+(?:me\s+)?loans?|loan\s+options?)$/.test(
+    normalized
+  );
+}
+
+export function resolveLoanWizardConfig(loanKey, loanCategories = []) {
+  const raw = String(loanKey || "").trim();
+  if (!raw) return null;
+  if (EMI_LOAN_CONFIGS[raw]) {
+    return {
+      loanKey: raw,
+      isCanonical: true,
+      ...EMI_LOAN_CONFIGS[raw],
+    };
+  }
+  if (raw.startsWith("dynamic_loan:")) {
+    const dynKey = raw.slice("dynamic_loan:".length).trim();
+    const matched = Array.isArray(loanCategories)
+      ? loanCategories.find((c) => String(c?.loanType || "").toLowerCase().trim() === dynKey)
+      : null;
+    const label =
+      String(matched?.displayName || "").trim() ||
+      dynKey.replace(/\b\w/g, (ch) => ch.toUpperCase());
+    return {
+      loanKey: raw,
+      isCanonical: false,
+      label,
+      formLoanType: dynKey,
+      catalogSlug: dynKey.replace(/\s+/g, "-"),
+      defaultRatePercent: 12.0,
+      tenureYears: [1, 2, 3, 4, 5, 7],
+      route: null,
+      routeLabel: null,
+    };
+  }
+  return null;
+}
+
+export function parseLoanWizardResultTopicId(topicId, loanCategories = []) {
+  const parts = String(topicId || "").split("|");
+  if (parts.length !== 10 || parts[0] !== "lw" || parts[1] !== "result") return null;
+  const [, , loanKey, rawAmount, rawTenureMonths, exCountKey, rawExistingEmi, empKey, rawIncome, cibilKey] = parts;
+  const cfg = resolveLoanWizardConfig(loanKey, loanCategories);
+  const amount = Number(rawAmount);
+  const tenureMonths = Number(rawTenureMonths);
+  const existingEmi = Number(rawExistingEmi);
+  const monthlyIncome = Number(rawIncome);
+  const existingOpt = LOAN_EXISTING_OPTIONS.find((o) => o.key === exCountKey);
+  const existingEmiOpt = LOAN_EXISTING_EMI_OPTIONS.find((o) => o.amount === existingEmi);
+  const empOpt = LOAN_EMPLOYMENT_OPTIONS.find((o) => o.key === empKey);
+  const incomeOpt = LOAN_INCOME_OPTIONS.find((o) => o.amount === monthlyIncome);
+  const cibilOpt = LOAN_CIBIL_OPTIONS.find((o) => o.key === cibilKey);
+
+  if (
+    !cfg ||
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
+    !Number.isFinite(tenureMonths) ||
+    tenureMonths <= 0 ||
+    !existingOpt ||
+    !empOpt ||
+    !cibilOpt
+  ) {
+    return null;
+  }
+
+  return {
+    loanKey,
+    cfg,
+    loanLabel: cfg.label,
+    amount,
+    amountLabel: formatEmiAmountLabel(amount),
+    tenureMonths,
+    tenureYears: Math.max(1, Math.round(tenureMonths / 12)),
+    exCountKey,
+    existingLabel: existingOpt.label,
+    existingEmi: Number.isFinite(existingEmi) && existingEmi >= 0 ? existingEmi : 0,
+    existingEmiLabel:
+      exCountKey === "none"
+        ? "No Existing Loans"
+        : existingEmiOpt?.label || `₹${Math.round(existingEmi).toLocaleString("en-IN")}/mo`,
+    empKey,
+    empLabel: empOpt.label,
+    monthlyIncome: Number.isFinite(monthlyIncome) && monthlyIncome > 0 ? monthlyIncome : null,
+    incomeLabel:
+      incomeOpt?.label ||
+      (Number.isFinite(monthlyIncome) && monthlyIncome > 0
+        ? `₹${Math.round(monthlyIncome).toLocaleString("en-IN")}/mo`
+        : "Not Specified"),
+    cibilKey,
+    cibilLabel: cibilOpt.label,
+  };
+}
+
+function parseIndianCurrencyText(text) {
+  const cleaned = String(text || "")
+    .toLowerCase()
+    .replace(/[₹,\s]+/g, " ")
+    .trim();
+  const match = cleaned.match(/^(\d+(?:\.\d+)?)\s*(cr|crore|crores|l|lac|lakh|lakhs|k|thousand)?$/i);
+  if (!match) return null;
+  const num = Number(match[1]);
+  if (!Number.isFinite(num) || num <= 0) return null;
+  const unit = (match[2] || "").toLowerCase();
+  if (unit === "cr" || unit === "crore" || unit === "crores") return Math.round(num * 10000000);
+  if (unit === "l" || unit === "lac" || unit === "lakh" || unit === "lakhs") return Math.round(num * 100000);
+  if (unit === "k" || unit === "thousand") return Math.round(num * 1000);
+  return Math.round(num);
+}
+
+export function matchGuidedWizardTextInput(lastBotMessage, userText, { loanCategories = [] } = {}) {
+  const clean = String(userText || "").trim();
+  if (!clean || !Array.isArray(lastBotMessage?.uiPayloads)) return null;
+  const guidedPayload = lastBotMessage.uiPayloads.find((p) => p?.type === "guided_options");
+  const topicId = String(guidedPayload?.data?.topicId || "");
+  if (!topicId) return null;
+
+  const q = clean.toLowerCase();
+
+  if (topicId === "loans" || topicId === "rec_start") {
+    const options = buildLoanMenuOptions(loanCategories);
+    const exact = options.find((o) => o.label.toLowerCase() === q);
+    if (exact) return exact.id;
+    const simpleLoanMatch = q.match(
+      /^(?:home|business|personal|doctor|professional|education|auto|car|machinery|equipment|lap|loan against property)(?:\s+loan)?$/
+    );
+    if (simpleLoanMatch) {
+      const matched = options.find((o) => {
+        const l = o.label.toLowerCase();
+        if (q.includes("car") && l.includes("auto")) return true;
+        if (q === "lap" && o.id === "lap") return true;
+        return l.includes(q.replace(/\s+loan$/, ""));
+      });
+      if (matched) return matched.id;
+    }
+    return null;
+  }
+
+  const parts = topicId.split("|");
+  if (parts[0] !== "lw") return null;
+
+  const step = parts[1];
+  if (step === "amt") {
+    const loanKey = parts[2];
+    const parsed = parseIndianCurrencyText(clean);
+    if (parsed && parsed >= 50000 && parsed <= 300000000) {
+      return `lw|tenure|${loanKey}|${parsed}`;
+    }
+    return null;
+  }
+
+  if (step === "tenure") {
+    const [, , loanKey, rawAmount] = parts;
+    const cfg = resolveLoanWizardConfig(loanKey, loanCategories);
+    if (!cfg) return null;
+    const m = q.match(/^(\d+(?:\.\d+)?)\s*(?:years?|yrs?|y|months?|mos?|m)?$/i);
+    if (!m) return null;
+    const num = Number(m[1]);
+    if (!Number.isFinite(num) || num <= 0) return null;
+    const yrs = /month|mo\b|m\b/i.test(q) ? Math.max(1, Math.round(num / 12)) : Math.round(num);
+    const closest = cfg.tenureYears.reduce((best, cand) =>
+      Math.abs(cand - yrs) < Math.abs(best - yrs) ? cand : best
+    , cfg.tenureYears[0]);
+    if (Math.abs(closest - yrs) <= 2 || cfg.tenureYears.includes(yrs)) {
+      return `lw|existing|${loanKey}|${rawAmount}|${closest * 12}`;
+    }
+    return null;
+  }
+
+  if (step === "existing") {
+    const [, , loanKey, rawAmount, rawTenure] = parts;
+    if (/^(?:no|none|nope|nah|0|no\s+existing(?:\s+loans?)?|no\s+loans?)$/i.test(q)) {
+      return `lw|emp|${loanKey}|${rawAmount}|${rawTenure}|none|0`;
+    }
+    if (/^(?:yes|yeah|yep|1|one|yes\s*,?\s*1(?:\s+existing\s+loan)?)$/i.test(q)) {
+      return `lw|ex_emi|${loanKey}|${rawAmount}|${rawTenure}|one`;
+    }
+    if (/^(?:2|two|multiple|many|2\+|more\s+than\s+1)$/i.test(q)) {
+      return `lw|ex_emi|${loanKey}|${rawAmount}|${rawTenure}|multi`;
+    }
+    return null;
+  }
+
+  if (step === "ex_emi") {
+    const [, , loanKey, rawAmount, rawTenure, exCountKey] = parts;
+    const parsed = parseIndianCurrencyText(clean);
+    if (parsed && parsed >= 1000 && parsed <= 10000000) {
+      const closest = LOAN_EXISTING_EMI_OPTIONS.reduce((best, cand) =>
+        Math.abs(cand.amount - parsed) < Math.abs(best.amount - parsed) ? cand : best
+      , LOAN_EXISTING_EMI_OPTIONS[0]);
+      return `lw|emp|${loanKey}|${rawAmount}|${rawTenure}|${exCountKey}|${closest.amount}`;
+    }
+    return null;
+  }
+
+  if (step === "emp") {
+    const [, , loanKey, rawAmount, rawTenure, exCountKey, rawEmi] = parts;
+    const matched = LOAN_EMPLOYMENT_OPTIONS.find(
+      (opt) => opt.label.toLowerCase() === q || opt.key.replace("_", " ") === q
+    );
+    if (matched) {
+      return `lw|income|${loanKey}|${rawAmount}|${rawTenure}|${exCountKey}|${rawEmi}|${matched.key}`;
+    }
+    return null;
+  }
+
+  if (step === "income") {
+    const [, , loanKey, rawAmount, rawTenure, exCountKey, rawEmi, empKey] = parts;
+    const parsed = parseIndianCurrencyText(clean);
+    if (parsed && parsed >= 5000 && parsed <= 100000000) {
+      const closest = LOAN_INCOME_OPTIONS.reduce((best, cand) =>
+        Math.abs(cand.amount - parsed) < Math.abs(best.amount - parsed) ? cand : best
+      , LOAN_INCOME_OPTIONS[0]);
+      return `lw|cibil|${loanKey}|${rawAmount}|${rawTenure}|${exCountKey}|${rawEmi}|${empKey}|${closest.amount}`;
+    }
+    return null;
+  }
+
+  if (step === "cibil") {
+    const [, , loanKey, rawAmount, rawTenure, exCountKey, rawEmi, empKey, rawIncome] = parts;
+    if (/^(?:not\s*known|unknown|don'?t\s*know|na|n\/a)$/i.test(q)) {
+      return `lw|result|${loanKey}|${rawAmount}|${rawTenure}|${exCountKey}|${rawEmi}|${empKey}|${rawIncome}|unknown`;
+    }
+    const scoreNum = Number(q.replace(/[^0-9]/g, ""));
+    if (Number.isFinite(scoreNum) && scoreNum >= 300 && scoreNum <= 900) {
+      const cibilKey =
+        scoreNum >= 750 ? "750" : scoreNum >= 700 ? "720" : scoreNum >= 650 ? "675" : "600";
+      return `lw|result|${loanKey}|${rawAmount}|${rawTenure}|${exCountKey}|${rawEmi}|${empKey}|${rawIncome}|${cibilKey}`;
+    }
+    return null;
+  }
+
+  return null;
+}
+
+export function matchEBadgeTopicQuery(userQuery, lastBotMessage = null) {
+  const q = String(userQuery || "").toLowerCase().trim();
+  if (!q) return null;
+
+  const guidedPayload = Array.isArray(lastBotMessage?.uiPayloads)
+    ? lastBotMessage.uiPayloads.find((p) => p?.type === "guided_options")
+    : null;
+  const isInEBadgeContext = String(guidedPayload?.data?.topicId || "").startsWith("ebadge");
+
+  const mentionsEBadge = /\b(?:e[\s-]*badges?|f2[\s-]*(?:fintech\s*)?(?:digital\s*)?badges?|digital\s*badges?|smart\s*badges?|wearable\s*badges?)\b/i.test(
+    q
+  );
+
+  if (!mentionsEBadge && !isInEBadgeContext) return null;
+
+  if (/\b(bulk|corporate|team|teams|event|events|conference|custom|branding|logo|reseller|enquiry|inquiry|wholesale)\b/i.test(q)) {
+    return "ebadge_bulk";
+  }
+  if (/\b(price|pricing|cost|rate|rates|tier|pack|packs|discount|offer|rupee|₹|buy|order|purchase|payu|checkout|single|duo|how\s+much)\b/i.test(q)) {
+    return "ebadge_pricing";
+  }
+  if (/\b(spec|specs|specification|specifications|feature|features|battery|mah|weight|50g|ips|screen|display|touch|touchscreen|pixel|ppi|360|1\.8|size|aluminum|aluminium|hardware)\b/i.test(q)) {
+    return "ebadge_specs";
+  }
+  if (/\b(how\s*(?:it\s*|does\s*(?:it|ebadge)\s*)?works?|connect|bluetooth|ble|pair|pairing|qr|app|ios|android|setup|use|customize|upload|gif|photo|video|mood|switch)\b/i.test(q)) {
+    return "ebadge_how_it_works";
+  }
+  if (/\b(box|include|included|package|accessory|accessories|cable|pin|mount|deliver|delivery|ship|shipping|dispatch|pan\s*india)\b/i.test(q)) {
+    return "ebadge_delivery";
+  }
+
+  return mentionsEBadge ? "ebadge" : null;
+}
+
 export function isCareerOpeningsQuery(userQuery) {
   const q = String(userQuery || "").toLowerCase();
   return /\b(job\s*openings?|active\s*(?:job|jobs|role|roles|opening|openings)|live\s*(?:job|jobs|opening|openings)|open\s*(?:job|jobs|role|roles|position|positions)|current\s*openings?|vacanc(?:y|ies))\b/i.test(
@@ -1158,13 +1650,13 @@ export function matchVerifiedLoanFallbackTopic(userQuery) {
   if (!q) return null;
   const asksEligOrDocs = /\b(eligib|document|doc|require|criteria|checklist)\b/.test(q);
   if (/\beducation\b/.test(q)) {
-    return asksEligOrDocs ? "education_loan_eligibility" : "education_loan";
+    return asksEligOrDocs ? "education_loan_eligibility" : "education_loan_info";
   }
   if (/\bauto\b|\bcar\s*loan\b|\bvehicle\b/.test(q)) {
-    return asksEligOrDocs ? "auto_loan_eligibility" : "auto_loan";
+    return asksEligOrDocs ? "auto_loan_eligibility" : "auto_loan_info";
   }
   if (/\bmachinery\b|\bequipment\b/.test(q)) {
-    return asksEligOrDocs ? "machinery_loan_eligibility" : "machinery_loan";
+    return asksEligOrDocs ? "machinery_loan_eligibility" : "machinery_loan_info";
   }
   return null;
 }
@@ -1549,10 +2041,7 @@ export function buildGuidedTopicMessage(
             type: "guided_options",
             data: {
               topicId: "rec_start",
-              options: Object.entries(EMI_LOAN_CONFIGS).map(([loanKey, cfg]) => ({
-                id: `rec_loan:${loanKey}`,
-                label: cfg.label,
-              })),
+              options: buildLoanMenuOptions(loanCategories),
               actions: [],
               backLinks: MAIN_BACK_LINK,
             },
@@ -1562,31 +2051,35 @@ export function buildGuidedTopicMessage(
     };
   }
 
-  const recLoanMatch = rawId.match(/^rec_loan:([a-z_]+)$/);
-  if (recLoanMatch) {
-    const loanKey = recLoanMatch[1];
-    const cfg = EMI_LOAN_CONFIGS[loanKey];
+  // Step 1 of Loan Wizard: Loan Type selected -> Ask Loan Amount
+  const isDirectLoanSelection =
+    Boolean(EMI_LOAN_CONFIGS[rawId]) || rawId.startsWith("dynamic_loan:");
+  const lwAmtParts = rawId.startsWith("lw|amt|") ? rawId.split("|") : null;
+  if (isDirectLoanSelection || (lwAmtParts && lwAmtParts.length === 3)) {
+    const loanKey = isDirectLoanSelection ? rawId : lwAmtParts[2];
+    const cfg = resolveLoanWizardConfig(loanKey, loanCategories);
     if (cfg) {
+      const presets = getLoanAmountPresets(loanKey);
       return {
-        userLabel: cfg.label,
+        userLabel: isDirectLoanSelection && !silentUserMessage ? cfg.label : null,
         botMessage: {
-          id: `guided-rec-amt-${Date.now()}`,
+          id: `guided-lw-amt-${Date.now()}`,
           from: "bot",
-          text: `Got it — **${cfg.label}**. How much loan do you want? Select an option below or enter your amount:`,
+          text: `Got it — **${cfg.label}**. How much loan do you want? Select an option below or enter your custom amount:`,
           uiPayloads: [
             {
               type: "guided_options",
               data: {
-                topicId: rawId,
+                topicId: `lw|amt|${loanKey}`,
                 allowCustomAmount: true,
-                customAmountTopicPrefix: `rec_amt:${loanKey}:`,
-                options: EMI_AMOUNT_PRESETS.map((p) => ({
-                  id: `rec_amt:${loanKey}:${p.amount}`,
-                  label: p.label,
+                customAmountTopicPrefix: `lw|tenure|${loanKey}|`,
+                options: presets.map((amt) => ({
+                  id: `lw|tenure|${loanKey}|${amt}`,
+                  label: formatEmiAmountLabel(amt),
                 })),
                 actions: [],
                 backLinks: [
-                  { id: "rec_start", label: "← Change Loan Type", isBack: true },
+                  { id: "loans", label: "← Change Loan Type", isBack: true },
                   ...MAIN_BACK_LINK,
                 ],
               },
@@ -1597,36 +2090,277 @@ export function buildGuidedTopicMessage(
     }
   }
 
-  const recAmtMatch = rawId.match(/^rec_amt:([a-z_]+):(\d+)$/);
-  if (recAmtMatch) {
-    const loanKey = recAmtMatch[1];
-    const amount = Number(recAmtMatch[2]);
-    const cfg = EMI_LOAN_CONFIGS[loanKey];
+  // Step 2 of Loan Wizard: Loan Amount selected -> Ask Tenure based on Loan Type
+  if (rawId.startsWith("lw|tenure|")) {
+    const parts = rawId.split("|");
+    const loanKey = parts[2];
+    const amount = Number(parts[3]);
+    const cfg = resolveLoanWizardConfig(loanKey, loanCategories);
     if (cfg && Number.isFinite(amount) && amount > 0) {
       const amtLabel = formatEmiAmountLabel(amount);
       return {
-        userLabel: amtLabel,
+        userLabel: silentUserMessage ? null : amtLabel,
         botMessage: {
-          id: `guided-rec-history-${Date.now()}`,
+          id: `guided-lw-tenure-${Date.now()}`,
           from: "bot",
-          text: `Great — **${amtLabel}** for a **${cfg.label}**. Please share your **financial history** below (if any) so we can find the best loan options for you, or skip to see top matches:`,
+          text: `Great — **${amtLabel}** for a **${cfg.label}**. What **repayment tenure** would you prefer?`,
           uiPayloads: [
             {
               type: "guided_options",
               data: {
-                topicId: rawId,
-                allowFinancialHistory: true,
-                financialContext: {
-                  loanKey,
-                  loanLabel: cfg.label,
-                  amount,
-                  amountLabel: amtLabel,
-                },
-                options: [],
+                topicId: `lw|tenure|${loanKey}|${amount}`,
+                options: cfg.tenureYears.map((yrs) => ({
+                  id: `lw|existing|${loanKey}|${amount}|${yrs * 12}`,
+                  label: `${yrs} ${yrs === 1 ? "Year" : "Years"}`,
+                })),
                 actions: [],
                 backLinks: [
-                  { id: `rec_loan:${loanKey}`, label: "← Change Amount", isBack: true },
-                  { id: "rec_start", label: "← Change Loan Type", isBack: true },
+                  { id: `lw|amt|${loanKey}`, label: "← Change Amount", isBack: true },
+                  { id: "loans", label: "← Change Loan Type", isBack: true },
+                  ...MAIN_BACK_LINK,
+                ],
+              },
+            },
+          ],
+        },
+      };
+    }
+  }
+
+  // Step 3 of Loan Wizard: Tenure selected -> Ask Is There Existing Loan
+  if (rawId.startsWith("lw|existing|")) {
+    const parts = rawId.split("|");
+    const loanKey = parts[2];
+    const amount = Number(parts[3]);
+    const tenureMonths = Number(parts[4]);
+    const cfg = resolveLoanWizardConfig(loanKey, loanCategories);
+    if (cfg && Number.isFinite(amount) && amount > 0 && Number.isFinite(tenureMonths) && tenureMonths > 0) {
+      const years = Math.max(1, Math.round(tenureMonths / 12));
+      const tenureLabel = `${years} ${years === 1 ? "Year" : "Years"}`;
+      return {
+        userLabel: silentUserMessage ? null : tenureLabel,
+        botMessage: {
+          id: `guided-lw-existing-${Date.now()}`,
+          from: "bot",
+          text: `Noted — **${tenureLabel}** tenure. Do you currently have any **existing active loans or EMIs**?`,
+          uiPayloads: [
+            {
+              type: "guided_options",
+              data: {
+                topicId: `lw|existing|${loanKey}|${amount}|${tenureMonths}`,
+                options: LOAN_EXISTING_OPTIONS.map((opt) => ({
+                  id:
+                    opt.key === "none"
+                      ? `lw|emp|${loanKey}|${amount}|${tenureMonths}|none|0`
+                      : `lw|ex_emi|${loanKey}|${amount}|${tenureMonths}|${opt.key}`,
+                  label: opt.label,
+                })),
+                actions: [],
+                backLinks: [
+                  { id: `lw|tenure|${loanKey}|${amount}`, label: "← Change Tenure", isBack: true },
+                  { id: `lw|amt|${loanKey}`, label: "← Change Amount", isBack: true },
+                  ...MAIN_BACK_LINK,
+                ],
+              },
+            },
+          ],
+        },
+      };
+    }
+  }
+
+  // Step 3b of Loan Wizard: Has Existing Loan -> Ask Total Existing Monthly EMI
+  if (rawId.startsWith("lw|ex_emi|")) {
+    const parts = rawId.split("|");
+    const loanKey = parts[2];
+    const amount = Number(parts[3]);
+    const tenureMonths = Number(parts[4]);
+    const exCountKey = parts[5];
+    const cfg = resolveLoanWizardConfig(loanKey, loanCategories);
+    const exOpt = LOAN_EXISTING_OPTIONS.find((o) => o.key === exCountKey);
+    if (cfg && exOpt && Number.isFinite(amount) && Number.isFinite(tenureMonths)) {
+      return {
+        userLabel: silentUserMessage ? null : exOpt.label,
+        botMessage: {
+          id: `guided-lw-ex-emi-${Date.now()}`,
+          from: "bot",
+          text: `Got it — **${exOpt.label}**. Roughly how much is your **total existing monthly EMI**?`,
+          uiPayloads: [
+            {
+              type: "guided_options",
+              data: {
+                topicId: `lw|ex_emi|${loanKey}|${amount}|${tenureMonths}|${exCountKey}`,
+                options: LOAN_EXISTING_EMI_OPTIONS.map((opt) => ({
+                  id: `lw|emp|${loanKey}|${amount}|${tenureMonths}|${exCountKey}|${opt.amount}`,
+                  label: opt.label,
+                })),
+                actions: [],
+                backLinks: [
+                  {
+                    id: `lw|existing|${loanKey}|${amount}|${tenureMonths}`,
+                    label: "← Change Existing Loan",
+                    isBack: true,
+                  },
+                  { id: `lw|tenure|${loanKey}|${amount}`, label: "← Change Tenure", isBack: true },
+                  ...MAIN_BACK_LINK,
+                ],
+              },
+            },
+          ],
+        },
+      };
+    }
+  }
+
+  // Step 4 of Loan Wizard: Existing Loan/EMI answered -> Ask Employment Type
+  if (rawId.startsWith("lw|emp|")) {
+    const parts = rawId.split("|");
+    const loanKey = parts[2];
+    const amount = Number(parts[3]);
+    const tenureMonths = Number(parts[4]);
+    const exCountKey = parts[5];
+    const existingEmi = Number(parts[6]);
+    const cfg = resolveLoanWizardConfig(loanKey, loanCategories);
+    const exOpt = LOAN_EXISTING_OPTIONS.find((o) => o.key === exCountKey);
+    const emiOpt = LOAN_EXISTING_EMI_OPTIONS.find((o) => o.amount === existingEmi);
+    if (cfg && exOpt && Number.isFinite(amount) && Number.isFinite(tenureMonths)) {
+      const userLabel =
+        exCountKey === "none"
+          ? exOpt.label
+          : emiOpt?.label || `₹${Math.round(existingEmi).toLocaleString("en-IN")} / mo`;
+      const prevBackLink =
+        exCountKey === "none"
+          ? {
+              id: `lw|existing|${loanKey}|${amount}|${tenureMonths}`,
+              label: "← Change Existing Loan",
+              isBack: true,
+            }
+          : {
+              id: `lw|ex_emi|${loanKey}|${amount}|${tenureMonths}|${exCountKey}`,
+              label: "← Change Existing EMI",
+              isBack: true,
+            };
+
+      return {
+        userLabel: silentUserMessage ? null : userLabel,
+        botMessage: {
+          id: `guided-lw-emp-${Date.now()}`,
+          from: "bot",
+          text: "What is your **employment / income profile**?",
+          uiPayloads: [
+            {
+              type: "guided_options",
+              data: {
+                topicId: `lw|emp|${loanKey}|${amount}|${tenureMonths}|${exCountKey}|${existingEmi}`,
+                options: LOAN_EMPLOYMENT_OPTIONS.map((opt) => ({
+                  id: `lw|income|${loanKey}|${amount}|${tenureMonths}|${exCountKey}|${existingEmi}|${opt.key}`,
+                  label: opt.label,
+                })),
+                actions: [],
+                backLinks: [
+                  prevBackLink,
+                  { id: `lw|tenure|${loanKey}|${amount}`, label: "← Change Tenure", isBack: true },
+                  ...MAIN_BACK_LINK,
+                ],
+              },
+            },
+          ],
+        },
+      };
+    }
+  }
+
+  // Step 5 of Loan Wizard: Employment selected -> Ask Monthly Income
+  if (rawId.startsWith("lw|income|")) {
+    const parts = rawId.split("|");
+    const loanKey = parts[2];
+    const amount = Number(parts[3]);
+    const tenureMonths = Number(parts[4]);
+    const exCountKey = parts[5];
+    const existingEmi = Number(parts[6]);
+    const empKey = parts[7];
+    const cfg = resolveLoanWizardConfig(loanKey, loanCategories);
+    const empOpt = LOAN_EMPLOYMENT_OPTIONS.find((o) => o.key === empKey);
+    if (cfg && empOpt && Number.isFinite(amount) && Number.isFinite(tenureMonths)) {
+      return {
+        userLabel: silentUserMessage ? null : empOpt.label,
+        botMessage: {
+          id: `guided-lw-income-${Date.now()}`,
+          from: "bot",
+          text: `Got it — **${empOpt.label}**. What is your approximate **monthly income**?`,
+          uiPayloads: [
+            {
+              type: "guided_options",
+              data: {
+                topicId: `lw|income|${loanKey}|${amount}|${tenureMonths}|${exCountKey}|${existingEmi}|${empKey}`,
+                options: LOAN_INCOME_OPTIONS.map((opt) => ({
+                  id: `lw|cibil|${loanKey}|${amount}|${tenureMonths}|${exCountKey}|${existingEmi}|${empKey}|${opt.amount}`,
+                  label: opt.label,
+                })),
+                actions: [],
+                backLinks: [
+                  {
+                    id: `lw|emp|${loanKey}|${amount}|${tenureMonths}|${exCountKey}|${existingEmi}`,
+                    label: "← Change Employment",
+                    isBack: true,
+                  },
+                  {
+                    id: `lw|existing|${loanKey}|${amount}|${tenureMonths}`,
+                    label: "← Change Existing Loan",
+                    isBack: true,
+                  },
+                  ...MAIN_BACK_LINK,
+                ],
+              },
+            },
+          ],
+        },
+      };
+    }
+  }
+
+  // Step 6 of Loan Wizard: Monthly Income selected -> Ask CIBIL / Credit Score
+  if (rawId.startsWith("lw|cibil|")) {
+    const parts = rawId.split("|");
+    const loanKey = parts[2];
+    const amount = Number(parts[3]);
+    const tenureMonths = Number(parts[4]);
+    const exCountKey = parts[5];
+    const existingEmi = Number(parts[6]);
+    const empKey = parts[7];
+    const monthlyIncome = Number(parts[8]);
+    const cfg = resolveLoanWizardConfig(loanKey, loanCategories);
+    const incomeOpt = LOAN_INCOME_OPTIONS.find((o) => o.amount === monthlyIncome);
+    if (cfg && Number.isFinite(amount) && Number.isFinite(tenureMonths) && Number.isFinite(monthlyIncome)) {
+      const incomeLabel =
+        incomeOpt?.label || `₹${Math.round(monthlyIncome).toLocaleString("en-IN")} / mo`;
+      return {
+        userLabel: silentUserMessage ? null : incomeLabel,
+        botMessage: {
+          id: `guided-lw-cibil-${Date.now()}`,
+          from: "bot",
+          text: "Almost done! What is your approximate **CIBIL / Credit Score**?",
+          uiPayloads: [
+            {
+              type: "guided_options",
+              data: {
+                topicId: `lw|cibil|${loanKey}|${amount}|${tenureMonths}|${exCountKey}|${existingEmi}|${empKey}|${monthlyIncome}`,
+                options: LOAN_CIBIL_OPTIONS.map((opt) => ({
+                  id: `lw|result|${loanKey}|${amount}|${tenureMonths}|${exCountKey}|${existingEmi}|${empKey}|${monthlyIncome}|${opt.key}`,
+                  label: opt.label,
+                })),
+                actions: [],
+                backLinks: [
+                  {
+                    id: `lw|income|${loanKey}|${amount}|${tenureMonths}|${exCountKey}|${existingEmi}|${empKey}`,
+                    label: "← Change Monthly Income",
+                    isBack: true,
+                  },
+                  {
+                    id: `lw|emp|${loanKey}|${amount}|${tenureMonths}|${exCountKey}|${existingEmi}`,
+                    label: "← Change Employment",
+                    isBack: true,
+                  },
                   ...MAIN_BACK_LINK,
                 ],
               },
