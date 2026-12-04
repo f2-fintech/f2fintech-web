@@ -11,6 +11,13 @@ import {
 
 const awards = [
   {
+    title: "Singapore FinTech Festival",
+    image: "/ai-badge-clean/SFF%20images/sff-img-4772.webp",
+    description: "Represented India at SFF powered by IIFL & UP Startup Mission, hosted Nexus networking events, and featured CEO Harpreet Singh on the global panel.",
+    objectFit: "cover",
+    objectPosition: "center 55%",
+  },
+  {
     title: "JoshTalk",
     image: "/joshtalk-mr-h.webp",
     description: "Featured on JoshTalk's Mr. Harpreet Singh, showcasing F2 Fintech's innovative journey and vision to democratize financial services across India.",
