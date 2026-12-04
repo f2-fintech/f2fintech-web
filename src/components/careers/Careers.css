@@ -1282,6 +1282,15 @@
   opacity: 1;
 }
 
+.job-card--highlighted {
+  border-color: #3244e6;
+  box-shadow: 0 18px 46px rgba(50, 68, 230, 0.22), 0 0 0 2px rgba(50, 68, 230, 0.3);
+}
+
+.job-card--highlighted::before {
+  opacity: 1;
+}
+
 /* Job card header */
 .job-card-top {
   display: flex;

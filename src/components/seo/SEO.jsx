@@ -214,6 +214,18 @@ const ROUTE_META = {
       "Compare 130+ credit cards across top banks in India. Check eligibility, calculate rewards, and apply for instant pre-approved credit card offers on F2 Fintech.",
     keywords: "credit cards India, best credit cards 2026, compare credit cards, instant credit card approval, lifetime free credit card, rewards credit card India",
   },
+  "/ebadge": {
+    title: "F2 AI eBadge | Display. Connect. Engage. | F2 Digital Badges",
+    description:
+      "Meet the F2 AI eBadge — a 50g smart wearable digital badge with a 1.8-inch 360x360 round IPS touchscreen, Bluetooth mobile app control, and 5-7 hours rechargeable battery.",
+    keywords: "F2 AI eBadge, F2 Digital Badges, smart digital badge India, round IPS wearable screen, Bluetooth customizable badge",
+  },
+  "/ebadge/buy": {
+    title: "Order F2 AI eBadge | PayU Checkout | F2 Digital Badges",
+    description:
+      "Order your F2-fintech eBadge online with secure PayU checkout or request bulk pricing for teams and events.",
+    keywords: "buy F2 AI eBadge, F2 Digital Badges order, PayU eBadge checkout",
+  },
 };
 
 // Default fallback metadata
@@ -391,25 +403,25 @@ const SEO = () => {
   const productSchemaData = FINANCIAL_PRODUCT_SCHEMAS[normalizedPath];
   const financialProductSchema = productSchemaData
     ? {
-        "@context": "https://schema.org",
-        "@type": "FinancialProduct",
-        name: productSchemaData.name,
-        description: productSchemaData.description,
-        category: "Loan",
-        provider: {
-          "@type": "FinancialService",
-          name: "F2 Fintech",
-          url: "https://f2fintech.com",
-        },
-        offers: {
-          "@type": "AggregateOffer",
-          priceCurrency: "INR",
-          lowPrice: productSchemaData.lowPrice,
-          highPrice: productSchemaData.highPrice,
-          offerCount: "50",
-        },
-        annualPercentageRate: `${productSchemaData.lowPrice}% - ${productSchemaData.highPrice}%`,
-      }
+      "@context": "https://schema.org",
+      "@type": "FinancialProduct",
+      name: productSchemaData.name,
+      description: productSchemaData.description,
+      category: "Loan",
+      provider: {
+        "@type": "FinancialService",
+        name: "F2 Fintech",
+        url: "https://f2fintech.com",
+      },
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "INR",
+        lowPrice: productSchemaData.lowPrice,
+        highPrice: productSchemaData.highPrice,
+        offerCount: "50",
+      },
+      annualPercentageRate: `${productSchemaData.lowPrice}% - ${productSchemaData.highPrice}%`,
+    }
     : null;
 
   // BreadcrumbList schema — per route where applicable

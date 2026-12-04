@@ -579,10 +579,14 @@ export default function ResponsiveAppBar() {
                   return (
                     <ListItem key={product.title} disablePadding>
                       <ListItemButton
-                        href={product.href}
+                        component={isExternal ? "a" : Link}
                         {...(isExternal
-                          ? { target: "_blank", rel: "noopener noreferrer" }
-                          : {})}
+                          ? { href: product.href, target: "_blank", rel: "noopener noreferrer" }
+                          : { to: product.href })}
+                        onClick={() => {
+                          setOpen(false);
+                          if (!isExternal) topFunction();
+                        }}
                       >
                         <ListItemText
                           primary={product.title}
@@ -1637,6 +1641,29 @@ export default function ResponsiveAppBar() {
                           }}
                         >
                           ⚡ CIBIL Admin Dashboard
+                        </MenuItem>
+                      )}
+                    {(currentUser?.role?.toLowerCase() === "admin" ||
+                      currentUser?.role?.toLowerCase() === "superadmin" ||
+                      currentUser?.is_admin === true ||
+                      currentUser?.isAdmin === true ||
+                      currentUser?.email?.toLowerCase()?.includes("admin")) && (
+                        <MenuItem
+                          sx={{
+                            color: "#FF2D78",
+                            fontWeight: 700,
+                            fontFamily: "Poppins",
+                            fontSize: isIpadPro ? "1.5vw" : "1vw",
+                            lineHeight: "2vw",
+                            background: "rgba(255, 45, 120, 0.08)",
+                            "&:hover": { background: "rgba(255, 45, 120, 0.16)" },
+                          }}
+                          onClick={() => {
+                            handleUserMenuClose();
+                            navigate("/admin/ebadge");
+                          }}
+                        >
+                          🛍️ eBadge Admin Dashboard
                         </MenuItem>
                       )}
                     <MenuItem

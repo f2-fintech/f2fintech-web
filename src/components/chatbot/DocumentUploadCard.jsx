@@ -24,7 +24,6 @@ function isDocUploaded(doc) {
 export default function DocumentUploadCard({
   data,
   sessionId,
-  language = "en",
   isCompact = false,
   onChecklistUpdated,
   onProceedToReview,
@@ -112,7 +111,7 @@ export default function DocumentUploadCard({
           <Description sx={{ color: "#7c3aed" }} fontSize="small" />
           <Box sx={{ minWidth: 0 }}>
             <Typography variant="subtitle2" fontWeight={700} color="#0f172a" sx={{ fontSize: "0.84rem" }}>
-              {language === "hi" ? "आवश्यक दस्तावेज़ अपलोड करें" : "Application Document Checklist"}
+              Application Document Checklist
             </Typography>
             <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.7rem" }}>
               {data?.loanType || "Loan"} • Mandatory uploaded: {mandatoryDone}/{mandatoryItems.length}
@@ -168,7 +167,7 @@ export default function DocumentUploadCard({
                       color="#0f172a"
                       sx={{ fontSize: "0.78rem", lineHeight: 1.3 }}
                     >
-                      {language === "hi" && doc.labelHi ? doc.labelHi : doc.label}
+                      {doc.label}
                     </Typography>
                     <Chip
                       size="small"
@@ -246,9 +245,7 @@ export default function DocumentUploadCard({
             borderRadius: 2,
           }}
         >
-          {language === "hi"
-            ? "आवेदन समीक्षा और सबमिट के लिए आगे बढ़ें"
-            : "Proceed to Application Review & Submit"}
+          Proceed to Application Review & Submit
         </Button>
       )}
     </Paper>
@@ -261,7 +258,6 @@ DocumentUploadCard.propTypes = {
     checklist: PropTypes.arrayOf(PropTypes.object),
   }),
   sessionId: PropTypes.string,
-  language: PropTypes.string,
   isCompact: PropTypes.bool,
   onChecklistUpdated: PropTypes.func,
   onProceedToReview: PropTypes.func,

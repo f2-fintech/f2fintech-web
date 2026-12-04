@@ -125,7 +125,7 @@ function LeadCaptureModal({ open, bank, lt, loanType, onClose, onSuccess }) {
             <Typography sx={{ fontFamily: "Poppins", fontWeight: 700, fontSize: "1.25rem", color: "#1e293b", textAlign: "center", mb: 3 }}>
               starting as low as{" "}
               <Box component="span" sx={{ color: "#3244e6" }}>
-                {lt?.negotiatedRate ? `${lt.negotiatedRate}%` : "7.10%"}
+                {lt?.negotiatedRate ? `${lt.negotiatedRate}%` : "7.35%"}
               </Box>
             </Typography>
 
@@ -524,7 +524,6 @@ export default function TopBanksSection() {
               mb: 4,
               boxShadow: "0 2px 12px rgba(0,0,0,0.03)",
               display: "grid",
-              gridTemplateColumns: { xs: "1fr 1fr", sm: "repeat(4, 1fr)" },
               gridTemplateColumns: {
                 xs: "1fr 1fr",
                 sm: commonTerms.ltv && commonTerms.ltv !== "N/A" ? "repeat(5, 1fr)" : "repeat(4, 1fr)",

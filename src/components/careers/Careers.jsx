@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { postCareer } from "../../apis/CareersAPI";
-import API from "../../apis";
-import axios from "axios";
+import { fetchAtsCareersData, resolveJobStatusLabel } from "../../apis/CareersAPI";
 import CareersModal from "./CareersModal";
 import JobDetailsModal from "./JobDetailsModal";
 import WaitlistModal from "./WaitlistModal";
@@ -736,6 +735,13 @@ const Careers = () => {
   const [applicationStatuses, setApplicationStatuses] = useState([]);
   const [apiJobs, setApiJobs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [highlightedJobId, setHighlightedJobId] = useState(null);
+
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const targetJobId = searchParams.get("jobId") || "";
+  const targetJobTitle = searchParams.get("jobTitle") || "";
+  const handledDeepLinkRef = useRef("");
 
   // ── Hero Carousel ──
   const [carouselIdx, setCarouselIdx] = useState(0);
@@ -767,72 +773,14 @@ const Careers = () => {
 
   /* ── Fetch ATS data ── */
   useEffect(() => {
-    const fetchATSData = async () => {
+    const loadATSData = async () => {
       try {
         setLoading(true);
-        const BASE_URL = "https://ats-web-7ysc.onrender.com";
-
-        const companyRes = await axios.get(
-          `${BASE_URL}/companies/companies/f2fintech`
-        );
-        const company = companyRes.data;
-        if (company) setCompanyInfo(company);
-
-        const companyId =
-          company?._id ||
-          company?.id ||
-          "572691c9-cc32-45be-b82b-13ee432b805b";
-
-        const [jobStatusesRes, appStatusesRes, jobsRes] = await Promise.all([
-          axios
-            .get(`${BASE_URL}/job-statuses/all-job-statuses`, {
-              headers: { Company_id: companyId },
-            })
-            .catch(() => ({ data: {} })),
-          axios
-            .get(
-              `${BASE_URL}/application-statuses/all-application-statuses?page=1&limit=100`,
-              { headers: { Company_id: companyId } }
-            )
-            .catch(() => ({ data: {} })),
-          axios.get(
-            `${BASE_URL}/jobs/all-jobs?page=1&limit=12&search=&status=Open,Filled,Applied`,
-            { headers: { Company_id: companyId } }
-          ),
-        ]);
-
-        if (
-          jobStatusesRes.data &&
-          (jobStatusesRes.data.jobStatuses || jobStatusesRes.data.data)
-        ) {
-          setJobStatuses(
-            jobStatusesRes.data.jobStatuses || jobStatusesRes.data.data
-          );
-        }
-        if (
-          appStatusesRes.data &&
-          (appStatusesRes.data.applicationStatuses || appStatusesRes.data.data)
-        ) {
-          setApplicationStatuses(
-            appStatusesRes.data.applicationStatuses || appStatusesRes.data.data
-          );
-        }
-
-        const fetchedJobs =
-          jobsRes.data?.jobs ||
-          jobsRes.data?.data ||
-          (Array.isArray(jobsRes.data) ? jobsRes.data : []);
-
-        const formattedJobs = (Array.isArray(fetchedJobs) ? fetchedJobs : []).map((job) => {
-          if (!job.title) return job;
-          const capitalizedTitle = job.title
-            .split(" ")
-            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(" ");
-          return { ...job, title: capitalizedTitle };
-        });
-
-        setApiJobs(formattedJobs);
+        const data = await fetchAtsCareersData({ limit: 30 });
+        if (data.companyInfo) setCompanyInfo(data.companyInfo);
+        setJobStatuses(data.jobStatuses);
+        setApplicationStatuses(data.applicationStatuses);
+        setApiJobs(data.jobs);
       } catch (err) {
         console.error("Error fetching ATS data:", err);
       } finally {
@@ -840,24 +788,53 @@ const Careers = () => {
       }
     };
 
-    fetchATSData();
+    loadATSData();
   }, []);
 
+  /* ── Deep-link to a specific job from chatbot Apply Now ── */
+  useEffect(() => {
+    if (loading || apiJobs.length === 0 || (!targetJobId && !targetJobTitle)) {
+      return;
+    }
+    const deepLinkKey = `${location.key || ""}::${targetJobId}::${targetJobTitle}`;
+    if (handledDeepLinkRef.current === deepLinkKey) {
+      return;
+    }
+
+    const normalizedTitle = targetJobTitle.toLowerCase().trim();
+    const matchedJob =
+      apiJobs.find(
+        (j) =>
+          targetJobId &&
+          String(j._id || j.id || j.jobID || "") === String(targetJobId)
+      ) ||
+      apiJobs.find(
+        (j) =>
+          normalizedTitle &&
+          String(j.title || "").toLowerCase().trim() === normalizedTitle
+      );
+
+    if (!matchedJob) return;
+
+    handledDeepLinkRef.current = deepLinkKey;
+    const matchedKey = String(matchedJob._id || matchedJob.id || matchedJob.jobID || "");
+    setSelectedCategory("all");
+    setSearchQuery("");
+    setHighlightedJobId(matchedKey);
+
+    setTimeout(() => {
+      document.querySelector(".openings-grid")?.classList.add("in");
+      const targetEl =
+        (matchedKey && document.getElementById(`job-card-${matchedKey}`)) ||
+        document.getElementById("openings");
+      targetEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setSelectedJob(matchedJob);
+      setModalOpen(true);
+    }, 200);
+  }, [loading, apiJobs, location.key, targetJobId, targetJobTitle]);
+
   /* ── Helpers ── */
-  const getJobStatusLabel = (statusId) => {
-    if (!statusId) return "Open";
-    const statusObj = jobStatuses.find(
-      (s) => s._id === statusId || s.id === statusId
-    );
-    if (statusObj) return statusObj.jobStatus;
-    if (
-      typeof statusId === "string" &&
-      !statusId.match(/^[0-9a-fA-F]{24}$/) &&
-      !statusId.match(/^[0-9a-fA-F-]{36}$/)
-    )
-      return statusId;
-    return "Open";
-  };
+  const getJobStatusLabel = (statusId) => resolveJobStatusLabel(statusId, jobStatuses);
 
   const getStatusClass = (label) => {
     const l = (label || "").toLowerCase();
@@ -1317,8 +1294,14 @@ const Careers = () => {
                   skillArr = job.skillsRequired ? [job.skillsRequired] : [];
                 }
 
+                const jobKey = String(job._id || job.id || job.jobID || "");
+                const isHighlighted = highlightedJobId && highlightedJobId === jobKey;
                 return (
-                  <div className="job-card" key={job._id || job.id}>
+                  <div
+                    id={jobKey ? `job-card-${jobKey}` : undefined}
+                    className={`job-card${isHighlighted ? " job-card--highlighted" : ""}`}
+                    key={jobKey || job.title}
+                  >
                     {/* Card top */}
                     <div className="job-card-top">
                       <div className="job-icon-box">

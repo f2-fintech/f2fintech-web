@@ -6,7 +6,7 @@ function formatMoney(v) {
   return `₹${Math.round(Number(v)).toLocaleString("en-IN")}`;
 }
 
-export default function RecommendationCard({ data, language = "en", onApplyProvider }) {
+export default function RecommendationCard({ data, onApplyProvider }) {
   const recommendations = data?.recommendations || [];
   if (recommendations.length === 0) return null;
 
@@ -25,7 +25,7 @@ export default function RecommendationCard({ data, language = "en", onApplyProvi
         <AutoAwesome sx={{ color: "#3244e6" }} fontSize="small" />
         <Box>
           <Typography variant="subtitle2" fontWeight={700} color="#0f172a">
-            {language === "hi" ? "आपके लिए अनुशंसित लोन विकल्प" : "Personalized Loan Matches"}
+            Personalized Loan Matches
           </Typography>
           <Typography variant="caption" color="#64748b">
             {data.inferredCategory} • Eligible: {data.eligibleCount} | Filtered Out: {data.filteredOutCount}
@@ -79,7 +79,7 @@ export default function RecommendationCard({ data, language = "en", onApplyProvi
                     fontSize: "0.74rem",
                   }}
                 >
-                  {language === "hi" ? "यह लोन चुनें" : "Apply Now"}
+                  Apply Now
                 </Button>
               )}
             </Stack>

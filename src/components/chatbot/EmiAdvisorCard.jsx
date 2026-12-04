@@ -31,6 +31,7 @@ import {
   TableChart,
 } from "@mui/icons-material";
 import { ChatbotAPI } from "../../apis/ChatbotAPI";
+import { calculateRepaymentLocal } from "./chatbotQuickFlows";
 
 function formatINR(n) {
   if (n === null || n === undefined || Number.isNaN(Number(n))) return "₹0";
@@ -188,7 +189,6 @@ SliderField.propTypes = {
 
 export default function EmiAdvisorCard({
   data,
-  language = "en",
   isCompact = false,
   onApplyWithTerms,
 }) {
@@ -250,7 +250,16 @@ export default function EmiAdvisorCard({
           setResult(nextResult);
         }
       } catch {
-        // Retain last verified result if backend throttle triggers
+        const localFallback = calculateRepaymentLocal({
+          principal,
+          annualRatePercent: rate,
+          tenureMonths,
+          extraMonthlyPayment: extraMonthly,
+          extraEmiPerYear,
+        });
+        if (localFallback?.summary) {
+          setResult(localFallback);
+        }
       } finally {
         setCalculating(false);
       }
@@ -264,7 +273,6 @@ export default function EmiAdvisorCard({
   const compact = Boolean(
     isCompact || isSmallScreen || (measuredWidth > 0 && measuredWidth < 500)
   );
-  const isHi = language === "hi";
 
   const summary = result?.summary || {};
   const prepayment = result?.prepaymentSummary;
@@ -294,13 +302,13 @@ export default function EmiAdvisorCard({
   const kpiCards = [
     {
       key: "emi",
-      label: isHi ? "मासिक EMI" : "Monthly EMI",
+      label: "Monthly EMI",
       value: formatINR(summary.monthlyEmi),
       hero: true,
     },
     {
       key: "principal",
-      label: isHi ? "मूलधन" : "Principal",
+      label: "Principal",
       value: formatINR(principalDisplayVal),
       bg: "#f8fafc",
       border: "#e2e8f0",
@@ -310,7 +318,7 @@ export default function EmiAdvisorCard({
     },
     {
       key: "interest",
-      label: isHi ? "कुल ब्याज" : "Total Interest",
+      label: "Total Interest",
       value: formatINR(interestDisplayVal),
       bg: "#fff7ed",
       border: "#fed7aa",
@@ -320,7 +328,7 @@ export default function EmiAdvisorCard({
     },
     {
       key: "total",
-      label: isHi ? "कुल भुगतान" : "Total Payable",
+      label: "Total Payable",
       value: formatINR(totalPayableDisplayVal),
       bg: "#ecfdf5",
       border: "#a7f3d0",
@@ -354,13 +362,7 @@ export default function EmiAdvisorCard({
         px: 1.5,
       }}
     >
-      {showSchedule
-        ? isHi
-          ? "शेड्यूल छुपाएं"
-          : "Hide Yearly Schedule"
-        : isHi
-          ? "वार्षिक शेड्यूल देखें"
-          : "View Yearly Schedule"}
+      {showSchedule ? "Hide Yearly Schedule" : "View Yearly Schedule"}
     </Button>
   );
 
@@ -394,7 +396,7 @@ export default function EmiAdvisorCard({
         ml: !compact && yearlySchedule.length === 0 ? "auto" : 0,
       }}
     >
-      {isHi ? "इस राशि के लिए आवेदन करें" : "Apply with These Terms"}
+      Apply with These Terms
     </Button>
   );
 
@@ -431,15 +433,15 @@ export default function EmiAdvisorCard({
         <Table size="small" stickyHeader>
           <TableHead>
             <TableRow>
-              <TableCell sx={tableHeadCellSx}>{isHi ? "वर्ष" : "Yr"}</TableCell>
+              <TableCell sx={tableHeadCellSx}>Yr</TableCell>
               <TableCell align="right" sx={tableHeadCellSx}>
-                {isHi ? "मूलधन" : "Principal"}
+                Principal
               </TableCell>
               <TableCell align="right" sx={tableHeadCellSx}>
-                {isHi ? "ब्याज" : "Interest"}
+                Interest
               </TableCell>
               <TableCell align="right" sx={tableHeadCellSx}>
-                {isHi ? "बकाया राशि" : "Closing Bal"}
+                Closing Bal
               </TableCell>
             </TableRow>
           </TableHead>
@@ -522,9 +524,7 @@ export default function EmiAdvisorCard({
               color="#0f172a"
               sx={{ fontSize: compact ? "0.82rem" : "0.9rem", lineHeight: 1.25 }}
             >
-              {isHi
-                ? "अनुमानित EMI और रीपेमेंट सलाहकार"
-                : "Estimated Repayment & EMI Advisor"}
+              Estimated Repayment & EMI Advisor
             </Typography>
             <Typography
               variant="caption"
@@ -533,10 +533,8 @@ export default function EmiAdvisorCard({
               noWrap
             >
               {loanTypeTag
-                ? `${loanTypeTag} • ${isHi ? "रिड्यूसिंग बैलेंस" : "Reducing Balance"}`
-                : isHi
-                  ? "रिड्यूसिंग-बैलेंस EMI और प्रीपेमेंट सिम्युलेटर"
-                  : "Interactive EMI & Prepayment Simulator"}
+                ? `${loanTypeTag} • Reducing Balance`
+                : "Interactive EMI & Prepayment Simulator"}
             </Typography>
           </Box>
         </Stack>
@@ -556,14 +554,14 @@ export default function EmiAdvisorCard({
           >
             <CircularProgress size={11} thickness={5} sx={{ color: "#1d2ebd" }} />
             <Typography variant="caption" color="#1d2ebd" fontWeight={700} sx={{ fontSize: "0.66rem" }}>
-              {isHi ? "अपडेट..." : "Updating..."}
+              Updating...
             </Typography>
           </Stack>
         ) : (
           !compact && (
             <Chip
               size="small"
-              label={isHi ? "लाइव सिम्युलेटर" : "Live Simulator"}
+              label="Live Simulator"
               sx={{
                 height: 22,
                 bgcolor: "#ffffff",
@@ -723,7 +721,7 @@ export default function EmiAdvisorCard({
                   fontWeight={600}
                   sx={{ fontSize: "0.68rem", fontVariantNumeric: "tabular-nums" }}
                 >
-                  {isHi ? `मूलधन (${principalPct}%)` : `Principal (${principalPct}%)`}
+                  {`Principal (${principalPct}%)`}
                 </Typography>
               </Stack>
               <Stack direction="row" spacing={0.6} alignItems="center">
@@ -734,7 +732,7 @@ export default function EmiAdvisorCard({
                   fontWeight={600}
                   sx={{ fontSize: "0.68rem", fontVariantNumeric: "tabular-nums" }}
                 >
-                  {isHi ? `ब्याज (${interestPct}%)` : `Interest (${interestPct}%)`}
+                  {`Interest (${interestPct}%)`}
                 </Typography>
               </Stack>
             </Stack>
@@ -775,7 +773,7 @@ export default function EmiAdvisorCard({
           }}
         >
           <SliderField
-            label={isHi ? "लोन राशि" : "Loan Amount"}
+            label="Loan Amount"
             valueDisplay={formatINR(principal)}
             value={principal}
             min={minPrincipal}
@@ -796,7 +794,7 @@ export default function EmiAdvisorCard({
             }}
           >
             <SliderField
-              label={isHi ? "ब्याज दर (% p.a.)" : "Interest Rate (% p.a.)"}
+              label="Interest Rate (% p.a.)"
               valueDisplay={`${rate}%`}
               value={rate}
               min={minRate}
@@ -809,18 +807,14 @@ export default function EmiAdvisorCard({
             />
 
             <SliderField
-              label={isHi ? "अवधि (महीने)" : "Tenure (Months)"}
-              valueDisplay={
-                isHi
-                  ? `${tenureMonths} माह • ${(tenureMonths / 12).toFixed(1)} वर्ष`
-                  : `${tenureMonths} mo • ${(tenureMonths / 12).toFixed(1)} yrs`
-              }
+              label="Tenure (Months)"
+              valueDisplay={`${tenureMonths} mo • ${(tenureMonths / 12).toFixed(1)} yrs`}
               value={tenureMonths}
               min={6}
               max={maxTenure}
               step={6}
-              minLabel={isHi ? "6 माह" : "6 mo"}
-              maxLabel={isHi ? `${Math.round(maxTenure / 12)} वर्ष` : `${Math.round(maxTenure / 12)} yrs`}
+              minLabel="6 mo"
+              maxLabel={`${Math.round(maxTenure / 12)} yrs`}
               onChange={setTenureMonths}
               compact={compact}
             />
@@ -845,7 +839,7 @@ export default function EmiAdvisorCard({
               color="#065f46"
               sx={{ fontSize: "0.72rem", letterSpacing: 0.2 }}
             >
-              {isHi ? "प्रीपेमेंट और ब्याज बचत विकल्प" : "Prepayment & Interest Saver"}
+              Prepayment & Interest Saver
             </Typography>
           </Stack>
 
@@ -858,10 +852,8 @@ export default function EmiAdvisorCard({
             }}
           >
             <SliderField
-              label={isHi ? "अतिरिक्त मासिक प्रीपेमेंट" : "Extra Monthly Prepayment"}
-              valueDisplay={
-                isHi ? `${formatINR(extraMonthly)}/माह` : `${formatINR(extraMonthly)}/mo`
-              }
+              label="Extra Monthly Prepayment"
+              valueDisplay={`${formatINR(extraMonthly)}/mo`}
               value={extraMonthly}
               min={0}
               max={maxExtraMonthly}
@@ -924,14 +916,14 @@ export default function EmiAdvisorCard({
                   color="#0f172a"
                   sx={{ display: "block", fontSize: "0.73rem", lineHeight: 1.25 }}
                 >
-                  {isHi ? "+1 अतिरिक्त EMI / वर्ष" : "+1 Extra EMI / Year"}
+                  +1 Extra EMI / Year
                 </Typography>
                 <Typography
                   variant="caption"
                   color="#475569"
                   sx={{ display: "block", fontSize: "0.64rem", lineHeight: 1.2 }}
                 >
-                  {isHi ? "हर साल 1 अतिरिक्त किश्त" : "Pay 13 EMIs/yr & save"}
+                  Pay 13 EMIs/yr & save
                 </Typography>
               </Box>
             </Box>
@@ -953,19 +945,9 @@ export default function EmiAdvisorCard({
               color: "#065f46",
             }}
           >
-            {isHi ? (
-              <>
-                <strong>प्रीपेमेंट बचत:</strong>{" "}
-                <strong>{formatINR(prepayment.interestSaved)}</strong> ब्याज बचाएं और लोन{" "}
-                <strong>{prepayment.monthsSaved} महीने पहले</strong> बंद करें!
-              </>
-            ) : (
-              <>
-                <strong>Prepayment Impact:</strong> Save{" "}
-                <strong>{formatINR(prepayment.interestSaved)}</strong> in interest & close loan{" "}
-                <strong>{prepayment.monthsSaved} months earlier</strong>!
-              </>
-            )}
+            <strong>Prepayment Impact:</strong> Save{" "}
+            <strong>{formatINR(prepayment.interestSaved)}</strong> in interest & close loan{" "}
+            <strong>{prepayment.monthsSaved} months earlier</strong>!
           </Alert>
         )}
 
@@ -975,7 +957,7 @@ export default function EmiAdvisorCard({
             severity={affordability.foirPercent > 60 ? "warning" : "info"}
             sx={{ mb: 1.5, borderRadius: 2, py: 0.5, fontSize: "0.77rem" }}
           >
-            {isHi ? "लोन के बाद FOIR:" : "Post-loan FOIR:"}{" "}
+            Post-loan FOIR:{" "}
             <strong>{affordability.foirPercent}%</strong> ({affordability.riskLevel})
           </Alert>
         )}
@@ -1060,7 +1042,6 @@ EmiAdvisorCard.propTypes = {
     ),
     disclaimer: PropTypes.string,
   }),
-  language: PropTypes.string,
   isCompact: PropTypes.bool,
   onApplyWithTerms: PropTypes.func,
 };

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { Link } from "react-router-dom";
 import {
   Box,
   Container,
@@ -10,15 +9,10 @@ import {
   Button,
   Grid,
   Card,
-  CardContent,
   TextField,
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
   Paper,
   Divider,
   Table,
@@ -35,16 +29,15 @@ import {
 } from "@mui/material";
 import {
   ExpandMore as ExpandMoreIcon,
-  CheckCircle as CheckCircleIcon,
-  Person as PersonIcon,
-  AccountBalance as AccountBalanceIcon,
   Calculate as CalculateIcon,
   Download as DownloadIcon,
-  Home as HomeIcon,
   ArrowDropDown as ArrowDropDownIcon,
 } from "@mui/icons-material";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import ButtonComp from "../common/button/Button";
+import LoanComparisonSection from "../offer/LoanComparisonSection";
+import LoanSwitcherTabs from "../offer/LoanSwitcherTabs";
+import LoanHeroBanner from "../common/LoanHeroBanner";
 
 const theme = createTheme({
   palette: {
@@ -61,11 +54,11 @@ const theme = createTheme({
 });
 
 const MIN_AMOUNT = 500000;
-const MAX_AMOUNT = 100000000; // 10 Crore
+const MAX_AMOUNT = 300000000; // 30 Crore
 const MIN_TENURE = 12;
 const MAX_TENURE = 360; // 30 years
-const MIN_RATE = 6.0;
-const MAX_RATE = 20.0;
+const MIN_RATE = 7.35;
+const MAX_RATE = 12.75;
 
 const PRIMARY = "#3244e6";
 const TEAL = "#3DC8BA";
@@ -215,10 +208,10 @@ function SliderRow({ label, value, min, max, step, minLabel, maxLabel, onChange,
   );
 }
 
-const HomeLoanPage = () => {
+const HomeLoanPage = ({ onSwitchLoanType, isOfferView = false }) => {
   const [loanAmount, setLoanAmount] = useState(2500000);
   const [tenure, setTenure] = useState(240);
-  const [interestRate, setInterestRate] = useState(8.5);
+  const [interestRate, setInterestRate] = useState(7.7);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -268,13 +261,13 @@ const HomeLoanPage = () => {
   const handleAmountInput = (e) => {
     const val = e.target.value.replace(/[^0-9]/g, "");
     const num = val === "" ? 0 : parseInt(val, 10);
-    setLoanAmount(Math.min(num, 100000000));
+    setLoanAmount(Math.min(num, MAX_AMOUNT));
   };
 
   const handleTenureInput = (e) => {
     const val = e.target.value.replace(/[^0-9]/g, "");
     const num = val === "" ? 0 : parseInt(val, 10);
-    setTenure(Math.min(num, 360));
+    setTenure(Math.min(num, MAX_TENURE));
   };
 
   const handleRateInput = (e) => {
@@ -289,7 +282,7 @@ const HomeLoanPage = () => {
     }
     const num = parseFloat(val);
     if (!isNaN(num)) {
-      setInterestRate(Math.min(num, 30));
+      setInterestRate(Math.min(num, MAX_RATE));
     }
   };
 
@@ -325,11 +318,11 @@ const HomeLoanPage = () => {
   };
 
   const lenders = [
-    { name: "SBI Home Loans", specialty: "Competitive salaried rates", logo: "/sbi_logo.webp" },
-    { name: "HDFC Home Loans", specialty: "Doorstep service", logo: "/hdfc.svg" },
-    { name: "LIC Housing", specialty: "Long tenure flexibility", logo: "/lic_housing.webp" },
-    { name: "PNB Housing", specialty: "Quick sanction TAT", logo: "/pnb_housing.webp" },
-    { name: "ICICI Home Loans", specialty: "Balance transfer specialists", logo: "/icici.svg" },
+    { name: "SBI Home Loans", specialty: "7.55% – 9.50% p.a., up to 90% LTV", logo: "/sbi_logo.webp" },
+    { name: "HDFC Home Loans", specialty: "7.70% – 9.45% p.a., doorstep service", logo: "/hdfc.svg" },
+    { name: "LIC Housing", specialty: "Long tenure up to 30 years", logo: "/lic_housing.webp" },
+    { name: "PNB Housing", specialty: "Quick sanction TAT, up to 30 yrs", logo: "/pnb_housing.webp" },
+    { name: "ICICI Home Loans", specialty: "7.75% – 9.75% p.a., balance transfer", logo: "/icici.svg" },
   ];
 
   const faqs = [
@@ -373,16 +366,16 @@ const HomeLoanPage = () => {
   return (
     <ThemeProvider theme={theme}>
       <Helmet>
-        <title>Home Loan | Low Interest Rates | Easy EMI | F2 Fintech</title>
+        <title>Home Loan | ₹5 Lakh – ₹30 Crore | Rates From 7.35% p.a. | F2 Fintech</title>
         <meta
           name="description"
-          content="Apply for a home loan with F2 Fintech and get the best interest rates from leading banks and NBFCs. Quick processing, minimal paperwork, and flexible tenure options."
+          content="Apply for a home loan from ₹5 Lakh to ₹30 Crore with F2 Fintech. Up to 90% LTV, tenures up to 30 years, and interest rates starting 7.35% p.a. across leading banks and NBFCs."
         />
         <meta name="keywords" content="home loan, housing loan, home loan india, low interest home loan, home loan EMI calculator" />
-        <link rel="canonical" href="https://f2fintech.com/home-loan" />
-        <meta property="og:title" content="Home Loan | Low Interest Rates | Easy EMI | F2 Fintech" />
-        <meta property="og:description" content="Apply for a home loan with F2 Fintech and get the best interest rates from leading banks and NBFCs. Quick processing, minimal paperwork, and flexible tenure options." />
-        <meta property="og:url" content="https://f2fintech.com/home-loan" />
+        {!isOfferView && <link rel="canonical" href="https://f2fintech.com/home-loan" />}
+        <meta property="og:title" content="Home Loan | ₹5 Lakh – ₹30 Crore | Rates From 7.35% p.a. | F2 Fintech" />
+        <meta property="og:description" content="Apply for a home loan from ₹5 Lakh to ₹30 Crore with F2 Fintech. Up to 90% LTV, tenures up to 30 years, and interest rates starting 7.35% p.a. across leading banks and NBFCs." />
+        {!isOfferView && <meta property="og:url" content="https://f2fintech.com/home-loan" />}
         <script type="application/ld+json">{JSON.stringify(homeLoanFaqSchema)}</script>
       </Helmet>
       <Box sx={{ minHeight: "100vh", backgroundColor: "#f8f9fa" }}>
@@ -404,355 +397,25 @@ const HomeLoanPage = () => {
         </Typography>
 
         {/* Hero Section */}
-        <Box
-          component="section"
-          sx={{
-            backgroundImage: {
-              xs: "url('/new/HomeLoan-mobile.webp')",
-              lg: "url('/new/HomeLoan1.webp')"
-            },
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            color: "white",
-            py: 0,
-            position: "relative",
-            overflow: "hidden",
-            display: "flex",
-            alignItems: "flex-end",
-            minHeight: { xs: "320px", sm: "500px", md: "580px", lg: "450px" },
-          }}
-        >
-          {/* Visually hidden text for SEO compliance inside Hero Section */}
-          <Box
-            sx={{
-              position: "absolute",
-              width: "1px",
-              height: "1px",
-              padding: 0,
-              margin: "-1px",
-              overflow: "hidden",
-              clip: "rect(0, 0, 0, 0)",
-              border: 0,
-            }}
-          >
-            <Typography variant="h2">Home Loans Made Affordable</Typography>
-            <Typography variant="body1">
-              Compare offers from leading banks and save on your EMI.
-            </Typography>
-          </Box>
+        <LoanHeroBanner
+          mobileImage="/new/home-loan-banner-mobile.webp"
+          desktopImage="/new/home-loan-banner.webp"
+          seoTitle="Home Loans Made Affordable - ₹5 Lakh to ₹30 Crore Across India"
+          seoDescription="Compare home loan offers from leading banks and NBFCs starting 7.35% p.a., up to 90% LTV, and tenures up to 30 years."
+        />
 
-          <Container maxWidth="lg" sx={{ pb: { xs: 1.5, sm: 1.5, md: 1.5 } }}>
-            <Grid container spacing={4}>
-              <Grid item xs={12} md={7}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "flex-start", // Left-align on mobile and desktop
-                    gap: { xs: 1, sm: 2 }, // Tighter gap on mobile
-                    flexWrap: "wrap",
-                    width: "100%",
-                    ml: { xs: 0, lg: -9 },
-                    mb: { xs: 0, sm: -1, md: 2 },
-                  }}
-                >
-                  <Button
-                    variant="contained"
-                    component={Link}
-                    to="/eligibility-checker"
-                    sx={{
-                      bgcolor: "rgba(255, 255, 255, 0.15)",
-                      color: "#FFFFFF",
-                      fontWeight: "500",
-                      "&:hover": { bgcolor: "rgba(255, 255, 255, 0.25)", color: "white", border: "1.5px solid white" },
-                      px: { xs: 1.2, sm: 3 },
-                      py: 1,
-                      fontSize: { xs: "0.65rem", sm: "0.9rem" },
-                      borderRadius: "30px",
-                      textTransform: "none",
-                      height: { xs: "28px", sm: "40px" },
-                      width: "auto",
-                      minWidth: { xs: "105px", sm: "180px" },
-                      boxShadow: "0px 4px 14px rgba(0, 0, 0, 0.2)",
-                      border: "1.5px solid white",
-                    }}
-                  >
-                    Check Eligibility
-                  </Button>
-
-                  <Button
-                    variant="outlined"
-                    component={Link}
-                    to="/application-form"
-                    sx={{
-                      border: "1.5px solid white",
-                      bgcolor: "rgba(255, 255, 255, 0.15)",
-                      backdropFilter: "blur(4px)",
-                      color: "#FFFFFF",
-                      fontWeight: "500",
-                      "&:hover": {
-                        bgcolor: "rgba(255, 255, 255, 0.25)",
-                        borderColor: "white",
-                        color: "white",
-                        border: "1.5px solid white",
-                      },
-                      px: { xs: 1.2, sm: 3 },
-                      py: 1,
-                      fontSize: { xs: "0.65rem", sm: "0.9rem" },
-                      borderRadius: "30px",
-                      textTransform: "none",
-                      height: { xs: "28px", sm: "40px" },
-                      width: "auto",
-                      minWidth: { xs: "80px", sm: "150px" },
-                      boxShadow: "0px 4px 14px rgba(0, 0, 0, 0.2)",
-                    }}
-                  >
-                    Apply Now
-                  </Button>
-                </Box>
-              </Grid>
-            </Grid>
-          </Container>
-        </Box>
-
-        {/* About Home Loans Section */}
-        <Container component="section" aria-labelledby="about-home-loans" maxWidth="lg" sx={{ py: { xs: 4, md: 8 } }}>
-          <Typography
-            variant="h2"
-            id="about-home-loans"
-            sx={{
-              fontSize: { xs: "2rem", md: "2.5rem" },
-              fontWeight: 650,
-              mb: 6,
-              textAlign: "center",
-              color: theme.palette.secondary.main,
-            }}
-          >
-            About Home Loans
-          </Typography>
-
-          <Grid container spacing={4}>
-            {/* Who it's for */}
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-                  borderRadius: "20px",
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <PersonIcon
-                    sx={{ fontSize: "3rem", color: "#3244e6", mb: 2 }}
-                  />
-                  <Typography variant="h3" sx={{ fontSize: "1.5rem", fontWeight: 600, mb: 2 }}>
-                    Who it's for
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Salaried and self-employed buying a new home" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Home construction or renovation projects" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Balance transfer to reduce EMI or top-up" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            {/* When to choose */}
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-                  borderRadius: "20px",
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <HomeIcon
-                    sx={{ fontSize: "3rem", color: "#3244e6", mb: 2 }}
-                  />
-                  <Typography variant="h3" sx={{ fontSize: "1.5rem", fontWeight: 600, mb: 2 }}>
-                    When to choose
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="You want lowest possible rate with long tenure" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="You're doing balance transfer to reduce EMI" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Need top-up for additional funding" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            {/* Key Features */}
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-                  borderRadius: "20px",
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <AccountBalanceIcon
-                    sx={{ fontSize: "3rem", color: "#3244e6", mb: 2 }}
-                  />
-                  <Typography variant="h3" sx={{ fontSize: "1.5rem", fontWeight: 600, mb: 2 }}>
-                    Key Features
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Ticket sizes from ₹10L to ₹5Cr+ (property value dependent)" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Tenure up to 30 years" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="BT + Top-up options available" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-          </Grid>
-
-          {/* Eligibility & Documents */}
-          <Grid container spacing={4} sx={{ mt: 4, height: "auto" }}>
-            <Grid item xs={12} md={6}>
-              <Paper
-                sx={{
-                  p: 3,
-                  boxShadow: 2,
-                  height: "100%",
-                  borderRadius: "20px",
-                  mb: { xs: 2, md: 5 },
-                }}
-              >
-                <Typography
-                  variant="h3"
-                  sx={{ fontSize: "1.25rem", fontWeight: 600, mb: 3, color: "#3244e6" }}
-                >
-                  Eligibility Snapshot
-                </Typography>
-                <List>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Income stability, FOIR norms (typically ≤ 40–50% of net income)" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Property legal and technical clearance" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Good credit Bureau history and score" />
-                  </ListItem>
-                </List>
-              </Paper>
-            </Grid>
-
-            <Grid item xs={12} md={6}>
-              <Paper
-                sx={{
-                  p: 3,
-                  boxShadow: 2,
-                  height: "100%",
-                  borderRadius: "20px",
-                }}
-              >
-                <Typography
-                  variant="h3"
-                  sx={{ fontSize: "1.25rem", fontWeight: 600, mb: 3, color: "#3244e6" }}
-                >
-                  Documents
-                </Typography>
-                <List>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="KYC, income docs (salary slips/ITR), bank statements" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Property documents: Agreement to sell, chain of title, NOC, etc." />
-                  </ListItem>
-                </List>
-              </Paper>
-            </Grid>
-          </Grid>
-        </Container>
+        {/* Loan Comparison Hub Section */}
+        <LoanComparisonSection loanType="home-loans" embedded onLoanTypeChange={onSwitchLoanType} />
 
         {/* Calculator Section */}
-        <Box component="section" aria-labelledby="calculator-heading" sx={{ py: { xs: 4, md: 8 } }}>
+        <Box component="section" id="calculator-section" aria-labelledby="calculator-heading" sx={{ py: { xs: 4, md: 8 } }}>
           <Container maxWidth="lg">
+            <LoanSwitcherTabs
+              loanType="home-loans"
+              onLoanTypeChange={onSwitchLoanType}
+              scrollTargetId="calculator-section"
+              mb={{ xs: 3, md: 4 }}
+            />
             <Typography
               variant="h2"
               id="calculator-heading"
@@ -783,10 +446,10 @@ const HomeLoanPage = () => {
                     value={loanAmount}
                     min={MIN_AMOUNT}
                     max={MAX_AMOUNT}
-                    step={100000}
+                    step={500000}
                     adornStart="₹"
                     minLabel="₹5 Lakh"
-                    maxLabel="₹10 Crore"
+                    maxLabel="₹30 Crore"
                     onChange={(_, v) => setLoanAmount(v)}
                     onInputChange={handleAmountInput}
                   />
@@ -811,8 +474,8 @@ const HomeLoanPage = () => {
                     max={MAX_RATE}
                     step={0.05}
                     adornEnd="% p.a."
-                    minLabel="6.0% p.a."
-                    maxLabel="20.0% p.a."
+                    minLabel="7.35% p.a."
+                    maxLabel="12.75% p.a."
                     onChange={(_, v) => setInterestRate(v)}
                     onInputChange={handleRateInput}
                   />

@@ -10,15 +10,10 @@ import {
   Button,
   Grid,
   Card,
-  CardContent,
   TextField,
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
   Paper,
   FormControl,
   InputLabel,
@@ -31,15 +26,14 @@ import {
 } from "@mui/material";
 import {
   ExpandMore as ExpandMoreIcon,
-  CheckCircle as CheckCircleIcon,
-  Business as BusinessIcon,
-  AccountBalance as AccountBalanceIcon,
   Calculate as CalculateIcon,
   Download as DownloadIcon,
-  MonetizationOn as MonetizationOnIcon,
 } from "@mui/icons-material";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import ButtonComp from "../common/button/Button";
+import LoanComparisonSection from "../offer/LoanComparisonSection";
+import LoanSwitcherTabs from "../offer/LoanSwitcherTabs";
+import LoanHeroBanner from "../common/LoanHeroBanner";
 
 const theme = createTheme({
   palette: {
@@ -56,11 +50,11 @@ const theme = createTheme({
 });
 
 const MIN_AMOUNT = 500000;
-const MAX_AMOUNT = 50000000; // 5 Crore
+const MAX_AMOUNT = 10000000; // 1 Crore
 const MIN_TENURE = 12;
-const MAX_TENURE = 84; // 7 years
-const MIN_RATE = 9.5;
-const MAX_RATE = 24.0;
+const MAX_TENURE = 60; // 5 years
+const MIN_RATE = 11.2;
+const MAX_RATE = 25.0;
 
 const PRIMARY = "#3244e6";
 const TEAL = "#3DC8BA";
@@ -213,11 +207,11 @@ function SliderRow({ label, value, min, max, step, minLabel, maxLabel, onChange,
 }
 
 
-const BusinessLoanPage = () => {
+const BusinessLoanPage = ({ onSwitchLoanType, isOfferView = false }) => {
   const [calculatorMode, setCalculatorMode] = useState("emi");
   const [loanAmount, setLoanAmount] = useState(1000000);
   const [tenure, setTenure] = useState(24);
-  const [interestRate, setInterestRate] = useState(12);
+  const [interestRate, setInterestRate] = useState(16.5);
   const [odLimit, setOdLimit] = useState(2000000);
   const [utilization, setUtilization] = useState(60);
   const [formData, setFormData] = useState({
@@ -255,13 +249,13 @@ const BusinessLoanPage = () => {
   const handleAmountInput = (e) => {
     const val = e.target.value.replace(/[^0-9]/g, "");
     const num = val === "" ? 0 : parseInt(val, 10);
-    setLoanAmount(Math.min(num, 100000000)); // Limit to 10 Crore
+    setLoanAmount(Math.min(num, MAX_AMOUNT)); // Limit to 1 Crore
   };
 
   const handleTenureInput = (e) => {
     const val = e.target.value.replace(/[^0-9]/g, "");
     const num = val === "" ? 0 : parseInt(val, 10);
-    setTenure(Math.min(num, 360)); // Limit to 360 months
+    setTenure(Math.min(num, MAX_TENURE)); // Limit to 60 months
   };
 
   const handleRateInput = (e) => {
@@ -276,14 +270,14 @@ const BusinessLoanPage = () => {
     }
     const num = parseFloat(val);
     if (!isNaN(num)) {
-      setInterestRate(Math.min(num, 50)); // Limit to 50%
+      setInterestRate(Math.min(num, MAX_RATE));
     }
   };
 
   const handleOdLimitInput = (e) => {
     const val = e.target.value.replace(/[^0-9]/g, "");
     const num = val === "" ? 0 : parseInt(val, 10);
-    setOdLimit(Math.min(num, 100000000)); // Limit to 10 Crore
+    setOdLimit(Math.min(num, MAX_AMOUNT)); // Limit to 1 Crore
   };
 
   const handleUtilizationInput = (e) => {
@@ -300,13 +294,13 @@ const BusinessLoanPage = () => {
   };
 
   const lenders = [
-    { name: "ICICI Bank", specialty: "WC + term loans, digital onboarding", logo: "/icici.svg" },
-    { name: "HDFC Bank", specialty: "Fast SME disbursal, collateral-free", logo: "/hdfc.svg" },
-    { name: "Axis Bank", specialty: "Supply chain finance, OD lines", logo: "/axis.svg" },
-    { name: "Kotak Bank", specialty: "Equipment finance, flexible terms", logo: "/kotak_bank.webp" },
-    { name: "Bajaj Finserv", specialty: "Quick documentation, higher limits", logo: "/bajaj.webp" },
-    { name: "Tata Capital", specialty: "MSME focused, competitive rates", logo: "/tata_capital.svg" },
-    { name: "L&T Finance", specialty: "Manufacturing, infrastructure loans", logo: "/eligibility_L&T.webp" },
+    { name: "ICICI Bank", specialty: "17.00% – 20.00% p.a., WC + term loans", logo: "/icici.svg" },
+    { name: "HDFC Bank", specialty: "16.50% – 20.00% p.a., fast SME disbursal", logo: "/hdfc.svg" },
+    { name: "Axis Bank", specialty: "11.55% – 15.10% p.a., supply chain & OD", logo: "/axis.svg" },
+    { name: "Kotak Bank", specialty: "11.35% – 14.90% p.a., flexible terms", logo: "/kotak_bank.webp" },
+    { name: "Bajaj Finserv", specialty: "18.00% – 22.00% p.a., quick limits", logo: "/bajaj.webp" },
+    { name: "Tata Capital", specialty: "18.00% – 22.00% p.a., MSME focused", logo: "/tata_capital.svg" },
+    { name: "L&T Finance", specialty: "18.00% – 20.00% p.a., expansion loans", logo: "/eligibility_L&T.webp" },
   ];
 
 
@@ -351,16 +345,16 @@ const BusinessLoanPage = () => {
   return (
     <ThemeProvider theme={theme}>
       <Helmet>
-        <title>Business Loan Without Collateral | MSME Loan Up to ₹50 Lakh India | F2 Fintech</title>
+        <title>Business Loan India | ₹5 Lakh to ₹1 Crore | Rates From 11.20% p.a. | F2 Fintech</title>
         <meta
           name="description"
-          content="Get collateral-free MSME and business loans up to ₹50 lakh across India. F2 Fintech connects you with ICICI, HDFC, Bajaj Finserv, Tata Capital for fast approval without pledging assets."
+          content="Get business & MSME loans from ₹5 Lakh to ₹1 Crore across India for up to 5 years. Rates starting 11.20% p.a. across 29 partner banks & NBFCs including HDFC, ICICI, SBI, and Bajaj Finserv."
         />
         <meta name="keywords" content="business loan without collateral India, MSME loan without collateral 50 lakh, collateral free business loan India, startup business loan 1 year old company, working capital loan vs term loan India, business loan GST return required" />
-        <link rel="canonical" href="https://f2fintech.com/business-loan" />
-        <meta property="og:title" content="Business Loan Without Collateral | MSME Loan Up to ₹50 Lakh India | F2 Fintech" />
-        <meta property="og:description" content="Get collateral-free MSME and business loans up to ₹50 lakh across India. F2 Fintech connects you with ICICI, HDFC, Bajaj Finserv, Tata Capital for fast approval without pledging assets." />
-        <meta property="og:url" content="https://f2fintech.com/business-loan" />
+        {!isOfferView && <link rel="canonical" href="https://f2fintech.com/business-loan" />}
+        <meta property="og:title" content="Business Loan India | ₹5 Lakh to ₹1 Crore | Rates From 11.20% p.a. | F2 Fintech" />
+        <meta property="og:description" content="Get business & MSME loans from ₹5 Lakh to ₹1 Crore across India for up to 5 years. Rates starting 11.20% p.a. across 29 partner banks & NBFCs including HDFC, ICICI, SBI, and Bajaj Finserv." />
+        {!isOfferView && <meta property="og:url" content="https://f2fintech.com/business-loan" />}
         <script type="application/ld+json">{JSON.stringify(businessLoanFaqSchema)}</script>
       </Helmet>
       <Box sx={{ minHeight: "100vh", backgroundColor: "#f8f9fa" }}>
@@ -382,382 +376,26 @@ const BusinessLoanPage = () => {
         </Typography>
 
         {/* Hero Section */}
-        <Box
-          component="section"
-          sx={{
-            backgroundImage: {
-              xs: "url('/new/BusinessLoan-mobile.webp')",
-              lg: "url('/new/BusinessLoan1.webp')"
-            },
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            color: "white",
-            py: 0,
-            position: "relative",
-            overflow: "hidden",
-            display: "flex",
-            alignItems: "flex-end",
-            minHeight: { xs: "320px", sm: "500px", md: "700px", lg: "450px" },
-          }}
-        >
-          {/* Visually hidden text for SEO compliance inside Hero Section */}
-          <Box
-            sx={{
-              position: "absolute",
-              width: "1px",
-              height: "1px",
-              padding: 0,
-              margin: "-1px",
-              overflow: "hidden",
-              clip: "rect(0, 0, 0, 0)",
-              border: 0,
-            }}
-          >
-            <Typography variant="h2">Business Loan Without Collateral - MSME &amp; Small Business Funding Up to ₹50 Lakh India</Typography>
-            <Typography variant="body1">
-              Working capital OD, term loans, equipment purchase &amp; expansion for MSMEs and small businesses across India. Collateral-free up to ₹50 lakh. ICICI, HDFC, Tata Capital, L&amp;T Finance.
-            </Typography>
-          </Box>
+        <LoanHeroBanner
+          mobileImage="/new/business-loan-banner-mobile.webp"
+          desktopImage="/new/business-loan-banner.webp"
+          seoTitle="Business Loan - MSME & Small Business Funding ₹5 Lakh to ₹1 Crore India"
+          seoDescription="Working capital OD, term loans & expansion financing from ₹5 Lakh to ₹1 Crore for up to 5 years. Rates starting 11.20% p.a. across HDFC, ICICI, SBI & Tata Capital."
+          mobileHeights={{ xs: "320px", sm: "500px", md: "700px" }}
+        />
 
-          <Container maxWidth="lg" sx={{ pb: { xs: 1.5, sm: 1.5, md: 1.5 } }}>
-            <Grid container spacing={4}>
-              <Grid item xs={12} md={7}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "flex-start", // Left-align on mobile and desktop
-                    gap: { xs: 1, sm: 2 }, // Tighter gap on mobile
-                    flexWrap: "wrap",
-                    width: "100%",
-                    ml: { xs: 0, lg: -9 },
-                    mb: { xs: 0, sm: -1, md: 2 },
-                  }}
-                >
-                  <Button
-                    variant="contained"
-                    component={Link}
-                    to="/eligibility-checker"
-                    sx={{
-                      bgcolor: "rgba(255, 255, 255, 0.15)",
-                      color: "#FFFFFF",
-                      fontWeight: "500",
-                      "&:hover": { bgcolor: "rgba(255, 255, 255, 0.25)", color: "white", border: "1.5px solid white" },
-                      px: { xs: 1.2, sm: 3 },
-                      py: 1,
-                      fontSize: { xs: "0.65rem", sm: "0.9rem" },
-                      borderRadius: "30px",
-                      textTransform: "none",
-                      height: { xs: "28px", sm: "40px" },
-                      width: "auto",
-                      minWidth: { xs: "105px", sm: "180px" },
-                      boxShadow: "0px 4px 14px rgba(0, 0, 0, 0.2)",
-                      border: "1.5px solid white",
-                    }}
-                  >
-                    Check Eligibility
-                  </Button>
-
-                  <Button
-                    variant="outlined"
-                    component={Link}
-                    to="/application-form"
-                    sx={{
-                      border: "1.5px solid white",
-                      bgcolor: "rgba(255, 255, 255, 0.15)",
-                      backdropFilter: "blur(4px)",
-                      color: "#FFFFFF",
-                      fontWeight: "500",
-                      "&:hover": {
-                        bgcolor: "rgba(255, 255, 255, 0.25)",
-                        borderColor: "white",
-                        color: "white",
-                        border: "1.5px solid white",
-                      },
-                      px: { xs: 1.2, sm: 3 },
-                      py: 1,
-                      fontSize: { xs: "0.65rem", sm: "0.9rem" },
-                      borderRadius: "30px",
-                      textTransform: "none",
-                      height: { xs: "28px", sm: "40px" },
-                      width: "auto",
-                      minWidth: { xs: "80px", sm: "150px" },
-                      boxShadow: "0px 4px 14px rgba(0, 0, 0, 0.2)",
-                    }}
-                  >
-                    Apply Now
-                  </Button>
-                </Box>
-              </Grid>
-            </Grid>
-          </Container>
-        </Box>
-
-        {/* About Business Loans Section */}
-        <Container component="section" aria-labelledby="about-business-loans" maxWidth="lg" sx={{ py: { xs: 4, md: 8 } }}>
-          <Typography
-            variant="h2"
-            id="about-business-loans"
-            sx={{
-              fontSize: { xs: "2rem", md: "2.5rem" },
-              fontWeight: 650,
-              mb: 6,
-              textAlign: "center",
-              color: theme.palette.secondary.main,
-            }}
-          >
-            About Our Business Loans - Collateral-Free MSME &amp; Small Business Loans India
-          </Typography>
-
-          <Grid container spacing={4}>
-            {/* Who it's for */}
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-                  borderRadius: "20px",
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <BusinessIcon
-                    sx={{ fontSize: "3rem", color: "#3244e6", mb: 2 }}
-                  />
-                  <Typography variant="h3" sx={{ fontSize: "1.5rem", fontWeight: 600, mb: 2 }}>
-                    Who it's for
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="MSMEs and small businesses with established operations" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Proprietorships, partnerships, companies" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Startups with business vintage" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            {/* When to choose */}
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-                  borderRadius: "20px",
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <MonetizationOnIcon
-                    sx={{ fontSize: "3rem", color: "#3244e6", mb: 2 }}
-                  />
-                  <Typography variant="h3" sx={{ fontSize: "1.5rem", fontWeight: 600, mb: 2 }}>
-                    When to choose
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Need working capital for operations" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Equipment, machinery, inventory funding" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Business expansion, new locations" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            {/* Key Features */}
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-                  borderRadius: "20px",
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <AccountBalanceIcon
-                    sx={{ fontSize: "3rem", color: "#3244e6", mb: 2 }}
-                  />
-                  <Typography variant="h3" sx={{ fontSize: "1.5rem", fontWeight: 600, mb: 2 }}>
-                    Key Features
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="₹5,00,000 to ₹5,00,00,000 (higher with collateral)" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Tenure: 12–84 months" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="OD/CC lines for flexible access" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="GST-linked fast processing" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-          </Grid>
-
-          {/* Eligibility & Documents */}
-          <Grid container spacing={4} sx={{ mt: 4, height: "auto" }}>
-            <Grid item xs={12} md={6}>
-              <Paper
-                sx={{
-                  p: 3,
-                  boxShadow: 2,
-                  height: "100%",
-                  borderRadius: "20px",
-                  mb: { xs: 2, md: 5 },
-                }}
-              >
-                <Typography
-                  variant="h3"
-                  sx={{ fontSize: "1.25rem", fontWeight: 600, mb: 3, color: "#3244e6" }}
-                >
-                  Eligibility Snapshot
-                </Typography>
-                <List>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Business vintage: 1-2 years minimum" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Annual turnover: ₹15-25L+" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Good credit bureau health" />
-                  </ListItem>
-                </List>
-              </Paper>
-            </Grid>
-
-            <Grid item xs={12} md={6}>
-              <Paper
-                sx={{
-                  p: 3,
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-                  borderRadius: "20px",
-                }}
-              >
-                <Typography
-                  variant="h3"
-                  sx={{ fontSize: "1.25rem", fontWeight: 600, mb: 3, color: "#3244e6" }}
-                >
-                  Required Documents
-                </Typography>
-                <List>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="PAN, Aadhaar, Address proof" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="GST returns / ITRs" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Bank statements (6–12 months)" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Financials (P&L, Balance Sheet)" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Equipment proforma (if applicable)" />
-                  </ListItem>
-                </List>
-              </Paper>
-            </Grid>
-          </Grid>
-        </Container>
+        {/* Loan Comparison Hub Section */}
+        <LoanComparisonSection loanType="business-loan" embedded onLoanTypeChange={onSwitchLoanType} />
 
         {/* Calculator Section */}
-        <Box component="section" aria-labelledby="calculator-heading" sx={{ py: { xs: 4, md: 8 } }}>
+        <Box component="section" id="calculator-section" aria-labelledby="calculator-heading" sx={{ py: { xs: 4, md: 8 } }}>
           <Container maxWidth="lg">
+            <LoanSwitcherTabs
+              loanType="business-loan"
+              onLoanTypeChange={onSwitchLoanType}
+              scrollTargetId="calculator-section"
+              mb={{ xs: 3, md: 4 }}
+            />
             <Typography
               variant="h2"
               id="calculator-heading"
@@ -808,7 +446,7 @@ const BusinessLoanPage = () => {
                       step={50000}
                       adornStart="₹"
                       minLabel="₹5 Lakh"
-                      maxLabel="₹5 Crore"
+                      maxLabel="₹1 Crore"
                       onChange={(_, v) => setLoanAmount(v)}
                       onInputChange={handleAmountInput}
                     />
@@ -821,7 +459,7 @@ const BusinessLoanPage = () => {
                       step={1}
                       adornEnd="months"
                       minLabel="12 months"
-                      maxLabel="84 months"
+                      maxLabel="60 months"
                       onChange={(_, v) => setTenure(v)}
                       onInputChange={handleTenureInput}
                     />
@@ -831,10 +469,10 @@ const BusinessLoanPage = () => {
                       value={interestRate}
                       min={MIN_RATE}
                       max={MAX_RATE}
-                      step={0.1}
+                      step={0.05}
                       adornEnd="% p.a."
-                      minLabel="9.5% p.a."
-                      maxLabel="24.0% p.a."
+                      minLabel="11.20% p.a."
+                      maxLabel="25.00% p.a."
                       onChange={(_, v) => setInterestRate(v)}
                       onInputChange={handleRateInput}
                     />
@@ -929,12 +567,12 @@ const BusinessLoanPage = () => {
                     <SliderRow
                       label="OD Limit"
                       value={odLimit}
-                      min={500000}
-                      max={50000000}
+                      min={MIN_AMOUNT}
+                      max={MAX_AMOUNT}
                       step={50000}
                       adornStart="₹"
                       minLabel="₹5 Lakh"
-                      maxLabel="₹5 Crore"
+                      maxLabel="₹1 Crore"
                       onChange={(_, v) => setOdLimit(v)}
                       onInputChange={handleOdLimitInput}
                     />
@@ -957,10 +595,10 @@ const BusinessLoanPage = () => {
                       value={interestRate}
                       min={MIN_RATE}
                       max={MAX_RATE}
-                      step={0.1}
+                      step={0.05}
                       adornEnd="% p.a."
-                      minLabel="9.5% p.a."
-                      maxLabel="24.0% p.a."
+                      minLabel="11.20% p.a."
+                      maxLabel="25.00% p.a."
                       onChange={(_, v) => setInterestRate(v)}
                       onInputChange={handleRateInput}
                     />

@@ -43,6 +43,28 @@ import jsPDF from "jspdf";
 import { LoanInquiryAPI } from "../../apis/LoanInquiryAPI";
 import { getBankBySlug, ALL_BANKS, LOAN_TYPE_META } from "../../data/banksData";
 
+const HIGHLIGHT_ICONS = [
+  { match: "interest", Icon: Percent },
+  { match: "tenure", Icon: Clock },
+  { match: "loan", Icon: IndianRupee },
+  { match: "fee", Icon: FileText },
+];
+
+function getHighlightIcon(label = "") {
+  const lower = label.toLowerCase();
+  const found = HIGHLIGHT_ICONS.find((entry) => lower.includes(entry.match));
+  return found ? found.Icon : ShieldCheck;
+}
+
+function splitHighlightValue(rawValue = "") {
+  const str = String(rawValue);
+  const gstMatch = str.match(/^(.*?)\s*(\+\s*GST)$/i);
+  if (gstMatch) {
+    return { main: gstMatch[1].trim(), suffix: gstMatch[2].replace(/\s+/, " ").trim() };
+  }
+  return { main: str, suffix: null };
+}
+
 /* ─── Bank Logo Component ─────────────────────────── */
 function BankLogo({ bank }) {
   const [err, setErr] = useState(false);
@@ -80,7 +102,7 @@ function BankLogo({ bank }) {
 }
 
 /* ─── Sticky Promo Banner ──────────────────────── */
-function StickyPromoBanner() {
+function StickyPromoBanner({ loanType }) {
   const [visible, setVisible] = useState(false);
   const navigate = useNavigate();
 
@@ -123,7 +145,7 @@ function StickyPromoBanner() {
             </Typography>
           </Box>
           <Button
-            onClick={() => navigate("/offer")}
+            onClick={() => navigate(`/offer?type=${loanType || "home-loans"}`)}
             size="small"
             endIcon={<ArrowRight size={14} />}
             sx={{
@@ -189,7 +211,7 @@ function MiniLeadForm({ bank, loanType }) {
           Our advisor will reach out within 30 minutes.
         </Typography>
         <Button
-          onClick={() => navigate("/offer")}
+          onClick={() => navigate(`/offer?type=${loanType || "home-loans"}`)}
           sx={{
             background: "#3244e6", color: "#fff",
             fontWeight: 700,
@@ -348,36 +370,28 @@ function getDetailedData(bank, lt, activeLoanType) {
     ]
   };
 
+  const rateSpan = Math.max(0, rateMax - rateMin);
+  const formatBoundRate = (val) => Math.min(rateMax, Math.max(rateMin, val)).toFixed(2);
+  const cibilTier = (f1, f2, unit = "%") => ({
+    rateLtv1: `${formatBoundRate(rateMin + rateSpan * f1)}${unit}`,
+    rateLtv2: `${formatBoundRate(rateMin + rateSpan * f2)}${unit}`,
+  });
+
   const interestRatesTable = [
     { type: `Standard ${label} (Floating Rate)`, range: `${rateMin.toFixed(2)}% – ${rateMax.toFixed(2)}% p.a.` },
-    { type: `Balance Transfer Option`, range: `${rateMin.toFixed(2)}% – ${(rateMin + 0.75).toFixed(2)}% p.a.` },
-    { type: `Special Scheme for Women Borrowers`, range: `${(rateMin - 0.05).toFixed(2)}% – ${(rateMax - 0.05).toFixed(2)}% p.a.` },
-    { type: `Defense & PSU Personnel Special`, range: `${rateMin.toFixed(2)}% – ${(rateMin + 0.50).toFixed(2)}% p.a.` },
-    { type: `Senior Citizen Special Pricing`, range: `${(rateMin - 0.05).toFixed(2)}% – ${(rateMin + 0.65).toFixed(2)}% p.a.` },
+    { type: `Balance Transfer Option`, range: `${rateMin.toFixed(2)}% – ${formatBoundRate(rateMin + rateSpan * 0.55)}% p.a.` },
+    { type: `Special Scheme for Women Borrowers`, range: `${rateMin.toFixed(2)}% – ${formatBoundRate(rateMax - Math.min(0.05, rateSpan * 0.1))}% p.a.` },
+    { type: `Defense & PSU Personnel Special`, range: `${rateMin.toFixed(2)}% – ${formatBoundRate(rateMin + rateSpan * 0.45)}% p.a.` },
+    { type: `Senior Citizen Special Pricing`, range: `${rateMin.toFixed(2)}% – ${formatBoundRate(rateMin + rateSpan * 0.5)}% p.a.` },
     { type: `High CIBIL (800+) Special Rate`, range: `${rateMin.toFixed(2)}% p.a.` },
   ];
 
-  const cibilRatesTable = isSecured
-    ? (activeLoanType === "loan-against-property"
-        ? [
-            { score: "800 and above", rateLtv1: `${rateMin.toFixed(2)}%`, rateLtv2: `${(rateMin + 0.25).toFixed(2)}%` },
-            { score: "750 – 799", rateLtv1: `${(rateMin + 0.15).toFixed(2)}%`, rateLtv2: `${(rateMin + 0.40).toFixed(2)}%` },
-            { score: "700 – 749", rateLtv1: `${(rateMin + 0.45).toFixed(2)}%`, rateLtv2: `${(rateMin + 0.75).toFixed(2)}%` },
-            { score: "650 – 699", rateLtv1: `${(rateMin + 1.10).toFixed(2)}%`, rateLtv2: `${(rateMin + 1.45).toFixed(2)}%` }
-          ]
-        : [
-            { score: "800 and above", rateLtv1: `${rateMin.toFixed(2)}%`, rateLtv2: `${(rateMin + 0.15).toFixed(2)}%` },
-            { score: "750 – 799", rateLtv1: `${(rateMin + 0.10).toFixed(2)}%`, rateLtv2: `${(rateMin + 0.25).toFixed(2)}%` },
-            { score: "700 – 749", rateLtv1: `${(rateMin + 0.35).toFixed(2)}%`, rateLtv2: `${(rateMin + 0.55).toFixed(2)}%` },
-            { score: "650 – 699", rateLtv1: `${(rateMin + 0.95).toFixed(2)}%`, rateLtv2: `${(rateMin + 1.25).toFixed(2)}%` }
-          ]
-      )
-    : [
-        { score: "800 and above", rateLtv1: `${rateMin.toFixed(2)}% p.a.`, rateLtv2: `${(rateMin + 0.50).toFixed(2)}% p.a.` },
-        { score: "750 – 799", rateLtv1: `${(rateMin + 0.40).toFixed(2)}% p.a.`, rateLtv2: `${(rateMin + 1.00).toFixed(2)}% p.a.` },
-        { score: "700 – 749", rateLtv1: `${(rateMin + 0.90).toFixed(2)}% p.a.`, rateLtv2: `${(rateMin + 1.60).toFixed(2)}% p.a.` },
-        { score: "650 – 699", rateLtv1: `${(rateMin + 1.50).toFixed(2)}% p.a.`, rateLtv2: `${(rateMin + 2.50).toFixed(2)}% p.a.` }
-      ];
+  const cibilRatesTable = [
+    { score: "800 and above", ...cibilTier(0, isSecured ? 0.2 : 0.2, isSecured ? "%" : "% p.a.") },
+    { score: "750 – 799", ...cibilTier(isSecured ? 0.15 : 0.2, 0.45, isSecured ? "%" : "% p.a.") },
+    { score: "700 – 749", ...cibilTier(isSecured ? 0.4 : 0.45, 0.75, isSecured ? "%" : "% p.a.") },
+    { score: "650 – 699", ...cibilTier(isSecured ? 0.7 : 0.75, 1, isSecured ? "%" : "% p.a.") },
+  ];
 
   // Dynamically resolve top competitors from verified central PDF data
   const otherBanksForType = ALL_BANKS.filter(
@@ -450,15 +464,17 @@ function getDetailedData(bank, lt, activeLoanType) {
 }
 
 /* ─── Local Compact EMI Calculator Component ──────────────── */
-function LocalEmiCalculator({ defaultRate, defaultTenure, minAmt, maxAmt, loanLabel }) {
+function LocalEmiCalculator({ defaultRate, defaultTenure, minAmt, maxAmt, minRate, maxRate, loanLabel }) {
   const isPersonal = loanLabel.toLowerCase().includes("personal") || loanLabel.toLowerCase().includes("business") || loanLabel.toLowerCase().includes("doctor");
   const initAmount = minAmt ? Math.max(minAmt, Math.min(2500000, maxAmt || 2500000)) : (isPersonal ? 500000 : 3000000);
   const maxLimit = maxAmt || (isPersonal ? 4000000 : 300000000);
   const minLimit = minAmt || (isPersonal ? 50000 : 500000);
   const maxTenure = defaultTenure || (isPersonal ? 5 : 30);
+  const sliderMinRate = typeof minRate === "number" ? minRate : 5;
+  const sliderMaxRate = typeof maxRate === "number" && maxRate > sliderMinRate ? maxRate : Math.max(sliderMinRate + 1, 25);
 
   const [amount, setAmount] = useState(initAmount);
-  const [rate, setRate] = useState(defaultRate || 8.5);
+  const [rate, setRate] = useState(defaultRate || sliderMinRate);
   const [tenure, setTenure] = useState(defaultTenure || (isPersonal ? 5 : 20));
 
   // EMI Formula: [P x R x (1+R)^N]/[(1+R)^N-1]
@@ -516,15 +532,15 @@ function LocalEmiCalculator({ defaultRate, defaultTenure, minAmt, maxAmt, loanLa
             </Box>
             <Slider
               value={rate}
-              min={5}
-              max={25}
+              min={sliderMinRate}
+              max={sliderMaxRate}
               step={0.05}
               onChange={(e, val) => setRate(val)}
               sx={{ color: "#384aff" }}
             />
             <Box sx={{ display: "flex", justifyContent: "space-between", mt: 0.5 }}>
-              <Typography sx={{ fontSize: "0.75rem", color: "#94a3b8" }}>Min: 5%</Typography>
-              <Typography sx={{ fontSize: "0.75rem", color: "#94a3b8" }}>Max: 25%</Typography>
+              <Typography sx={{ fontSize: "0.75rem", color: "#94a3b8" }}>Min: {sliderMinRate.toFixed(2)}%</Typography>
+              <Typography sx={{ fontSize: "0.75rem", color: "#94a3b8" }}>Max: {sliderMaxRate.toFixed(2)}%</Typography>
             </Box>
           </Box>
 
@@ -810,7 +826,7 @@ export default function BankDetailPage() {
 
   return (
     <Box sx={{ background: "transparent", minHeight: "100vh" }}>
-      <StickyPromoBanner />
+      <StickyPromoBanner loanType={activeLoanType} />
 
       {/* Hero */}
       <Box
@@ -872,7 +888,7 @@ export default function BankDetailPage() {
               </Button>
               <ChevronRight size={14} color="rgba(255,255,255,0.6)" />
               <Button
-                onClick={() => navigate("/", { state: { scrollToTopBanks: true } })}
+                onClick={() => navigate(loanMeta.route || "/home-loan")}
                 sx={{
                   background: "rgba(255,255,255,0.15)",
                   color: "#fff",
@@ -891,7 +907,7 @@ export default function BankDetailPage() {
               </Button>
               <ChevronRight size={14} color="rgba(255,255,255,0.6)" />
               <Button
-                onClick={() => navigate("/offer")}
+                onClick={() => navigate(`/offer?type=${activeLoanType || "home-loans"}`)}
                 sx={{
                   background: "rgba(255,255,255,0.15)",
                   color: "#fff",
@@ -914,7 +930,7 @@ export default function BankDetailPage() {
               </Typography>
             </Box>
 
-            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "1fr 340px" }, gap: { xs: 4, lg: 20 }, alignItems: "center" }}>
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1fr) 360px" }, gap: { xs: 4, lg: 6 }, alignItems: "center" }}>
               {/* Left Column */}
               <Box>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2.5 }}>
@@ -954,44 +970,124 @@ export default function BankDetailPage() {
                 </Typography>
 
                 {/* Key stats row */}
-                <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr 1fr", md: "1fr 1fr 1fr 1fr" }, gap: 2 }}>
-                  {lt.highlights?.map((h, i) => (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.1 + i * 0.1 }}
-                    >
-                      <Box
-                        sx={{
-                          background: "rgba(255, 255, 255, 0.1)",
-                          backdropFilter: "blur(16px)",
-                          border: "1px solid rgba(255, 255, 255, 0.15)",
-                          borderRadius: "16px", p: 2,
-                          textAlign: "center",
-                          height: "100%",
-                          transition: "all 0.3s ease",
-                          "&:hover": {
-                            transform: "translateY(-4px)",
-                            background: "rgba(255, 255, 255, 0.15)",
-                            borderColor: "rgba(255, 255, 255, 0.3)",
-                            boxShadow: "0 10px 20px rgba(0,0,0,0.1)",
-                          }
-                        }}
+                <Box
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(4, minmax(0, 1fr))" },
+                    gap: { xs: 1.5, md: 1.75 },
+                    alignItems: "stretch",
+                  }}
+                >
+                  {lt.highlights?.map((h, i) => {
+                    const StatIcon = getHighlightIcon(h.label);
+                    const { main, suffix } = splitHighlightValue(h.value);
+                    return (
+                      <motion.div
+                        key={h.label || i}
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.08 + i * 0.07 }}
+                        style={{ display: "flex" }}
                       >
-                        <Typography sx={{ fontWeight: 800, fontSize: "1.15rem", color: "#fef08a", lineHeight: 1.2 }}>
-                          {h.value}
-                        </Typography>
-                        <Typography sx={{ fontWeight: 600, fontSize: "0.75rem", color: "rgba(255,255,255,0.9)", mt: 0.5 }}>
-                          {h.label}
-                        </Typography>
-                      </Box>
-                    </motion.div>
-                  ))}
+                        <Box
+                          sx={{
+                            width: "100%",
+                            minHeight: { xs: 98, md: 106 },
+                            display: "flex",
+                            flexDirection: "column",
+                            justifyContent: "space-between",
+                            alignItems: "flex-start",
+                            textAlign: "left",
+                            background:
+                              "linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.08) 100%)",
+                            backdropFilter: "blur(16px)",
+                            border: "1px solid rgba(255, 255, 255, 0.22)",
+                            boxShadow:
+                              "0 10px 24px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.28)",
+                            borderRadius: "16px",
+                            px: { xs: 1.75, md: 2 },
+                            py: { xs: 1.6, md: 1.85 },
+                            transition:
+                              "transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease",
+                            "&:hover": {
+                              transform: "translateY(-4px)",
+                              background:
+                                "linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.12) 100%)",
+                              borderColor: "rgba(254, 240, 138, 0.55)",
+                              boxShadow: "0 14px 28px rgba(15, 23, 42, 0.22)",
+                            },
+                          }}
+                        >
+                          <Box sx={{ display: "flex", alignItems: "center", gap: 1, width: "100%" }}>
+                            <Box
+                              sx={{
+                                width: 26,
+                                height: 26,
+                                borderRadius: "8px",
+                                background: "rgba(255, 255, 255, 0.16)",
+                                border: "1px solid rgba(255, 255, 255, 0.2)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                color: "#fef08a",
+                                flexShrink: 0,
+                              }}
+                            >
+                              <StatIcon size={14} strokeWidth={2.2} />
+                            </Box>
+                            <Typography
+                              sx={{
+                                fontFamily: "Poppins",
+                                fontWeight: 600,
+                                fontSize: "0.72rem",
+                                letterSpacing: "0.04em",
+                                textTransform: "uppercase",
+                                color: "rgba(255, 255, 255, 0.86)",
+                                lineHeight: 1.2,
+                              }}
+                            >
+                              {h.label}
+                            </Typography>
+                          </Box>
+
+                          <Box sx={{ mt: 1.5, display: "flex", alignItems: "baseline", flexWrap: "wrap", columnGap: 0.6, rowGap: 0.2 }}>
+                            <Typography
+                              component="span"
+                              sx={{
+                                fontFamily: "Poppins",
+                                fontWeight: 800,
+                                fontSize: { xs: "0.96rem", sm: "1rem", lg: "1.06rem" },
+                                color: "#fef08a",
+                                lineHeight: 1.25,
+                                letterSpacing: "-0.01em",
+                                fontVariantNumeric: "tabular-nums",
+                              }}
+                            >
+                              {main}
+                            </Typography>
+                            {suffix && (
+                              <Typography
+                                component="span"
+                                sx={{
+                                  fontFamily: "Poppins",
+                                  fontWeight: 600,
+                                  fontSize: "0.74rem",
+                                  color: "rgba(255, 255, 255, 0.88)",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                {suffix}
+                              </Typography>
+                            )}
+                          </Box>
+                        </Box>
+                      </motion.div>
+                    );
+                  })}
                 </Box>
 
                 {/* Eligibility Button */}
-                <Box sx={{ mt: 5, display: "flex", gap: 3, flexWrap: "wrap", alignItems: "center" }}>
+                <Box sx={{ mt: 4, display: "flex", gap: 3, flexWrap: "wrap", alignItems: "center" }}>
                   <Button
                     variant="outlined"
                     endIcon={<ArrowRight size={20} strokeWidth={2.5} />}
@@ -1038,8 +1134,9 @@ export default function BankDetailPage() {
               >
                 <Box
                   sx={{
-                    width: 400,
-                    height: 300,
+                    width: "100%",
+                    maxWidth: 360,
+                    height: 280,
                     background: "#fff",
                     borderRadius: "24px",
                     display: "flex",
@@ -1477,10 +1574,13 @@ export default function BankDetailPage() {
         {/* EMI Calculator */}
         <Box sx={{ mt: { xs: 5, md: 8 } }}>
           <LocalEmiCalculator
+            key={`${activeLoanType}-${rawLt.slug}`}
             defaultRate={rawLt.rateMin}
             defaultTenure={rawLt.tenure}
             minAmt={rawLt.loanAmountMin}
             maxAmt={rawLt.loanAmountMax}
+            minRate={rawLt.rateMin}
+            maxRate={rawLt.rateMax}
             loanLabel={loanMeta.label}
           />
         </Box>

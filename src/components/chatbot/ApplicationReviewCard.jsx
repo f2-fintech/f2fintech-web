@@ -47,7 +47,6 @@ function isDocUploaded(doc) {
 export default function ApplicationReviewCard({
   data,
   sessionId,
-  language = "en",
   isCompact = false,
   onRequestEdit,
   onSubmitted,
@@ -100,9 +99,7 @@ export default function ApplicationReviewCard({
         <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.2 }}>
           <Verified sx={{ color: "#10b981" }} />
           <Typography variant="subtitle1" fontWeight={800} color="#065f46" sx={{ fontSize: "0.95rem" }}>
-            {language === "hi"
-              ? "लोन आवेदन सफलतापूर्वक सबमिट हुआ!"
-              : "Loan Application Submitted Successfully!"}
+            Loan Application Submitted Successfully!
           </Typography>
         </Stack>
 
@@ -184,7 +181,7 @@ export default function ApplicationReviewCard({
         <Stack direction="row" spacing={0.8} alignItems="center">
           <AssignmentTurnedIn sx={{ color: "#3244e6" }} fontSize="small" />
           <Typography variant="subtitle2" fontWeight={700} color="#0f172a">
-            {language === "hi" ? "आवेदन सारांश समीक्षा" : "Application Review Summary"}
+            Application Review Summary
           </Typography>
         </Stack>
         <Chip
@@ -305,7 +302,7 @@ export default function ApplicationReviewCard({
               fontWeight: 600,
             }}
           >
-            {language === "hi" ? "विवरण बदलें" : "Edit Details"}
+            Edit Details
           </Button>
         )}
         <Button
@@ -324,13 +321,7 @@ export default function ApplicationReviewCard({
             fontWeight: 700,
           }}
         >
-          {submitting
-            ? language === "hi"
-              ? "सबमिट हो रहा है..."
-              : "Submitting..."
-            : language === "hi"
-              ? "पुष्टि करें और आवेदन सबमिट करें"
-              : "Confirm & Submit Application"}
+          {submitting ? "Submitting..." : "Confirm & Submit Application"}
         </Button>
       </Stack>
     </Paper>
@@ -351,7 +342,6 @@ ApplicationReviewCard.propTypes = {
     missingDocuments: PropTypes.arrayOf(PropTypes.string),
   }),
   sessionId: PropTypes.string,
-  language: PropTypes.string,
   isCompact: PropTypes.bool,
   onRequestEdit: PropTypes.func,
   onSubmitted: PropTypes.func,

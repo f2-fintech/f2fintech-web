@@ -19,7 +19,6 @@ import SharkTankSection from "../intro/SharkTankSection";
 const OurValues = lazy(() => import("./OurValues"));
 const Clients = lazy(() => import("../clients/Clients"));
 const ProblemAndSolution = lazy(() => import("./ProblemAndSolution"));
-const TopBanksSection = lazy(() => import("./TopBanksSection"));
 const Calculator = lazy(() => import("../calculator/Calculator"));
 const Carousel = lazy(() => import("../../components/carousel/Carousel"));
 const Customers = lazy(() => import("../customers/Customers"));
@@ -121,28 +120,11 @@ const Home = () => {
       }, 0);
       // Clear state to avoid scrolling on subsequent re-renders
       window.history.replaceState({}, document.title);
-    } else if (location.state?.scrollToTopBanks) {
-      setTimeout(() => {
-        const topBanks = document.getElementById("top-banks-section");
-        if (topBanks) {
-          const yOffset = 50; // Scroll downwards to hide the 'Apply Now' button completely
-          const y = topBanks.getBoundingClientRect().top + window.scrollY + yOffset;
-          window.scrollTo({ top: y, behavior: 'smooth' });
-        }
-      }, 300); // Wait for forceRender sections to lay out
-      // Clear state to avoid scrolling on subsequent re-renders
-      window.history.replaceState({}, document.title);
     }
   }, [location]);
 
   return (
     <>
-      {/* Top Banks For Loan Section */}
-      {/* <div id="top-banks-section">
-        <LazySection minHeight={500} forceRender={!!location.state?.scrollToTopBanks}>
-          <TopBanksSection />
-        </LazySection>
-      </div> */}
       {/* ── Above-the-fold: always rendered immediately ────────────────── */}
       <SaaSStarterLanding />
       <HowItWorks />
@@ -155,17 +137,17 @@ const Home = () => {
       {/* No API calls, no image downloads until then.                       */}
 
       {/* Our Values */}
-      <LazySection minHeight={400} forceRender={!!location.state?.scrollToTopBanks}>
+      <LazySection minHeight={400}>
         <OurValues />
       </LazySection>
 
       {/* Clients / Stats */}
-      <LazySection minHeight={500} forceRender={!!location.state?.scrollToTopBanks}>
+      <LazySection minHeight={500}>
         <Clients />
       </LazySection>
 
       {/* Problem & Solution */}
-      <LazySection minHeight={400} forceRender={!!location.state?.scrollToTopBanks}>
+      <LazySection minHeight={400}>
         <ProblemAndSolution />
       </LazySection>
 
@@ -186,11 +168,10 @@ const Home = () => {
       <LazySection
         minHeight={600}
         forceRender={
-          !!location.state?.scrollToTopBanks ||
-          (typeof window !== "undefined" && (
+          typeof window !== "undefined" && (
             window.location.hash.includes("testimonial") ||
             window.location.search.includes("testimonial")
-          ))
+          )
         }
       >
         <Customers customersdata={customersdata} />

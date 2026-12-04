@@ -29,7 +29,9 @@ function handleApiResponse(res) {
     throw new Error("Empty server response.");
   }
   if (res.status === 404 || res.status >= 400 || res.data?.success === false) {
-    const err = new Error(res.data?.error || res.data?.message || `Request failed (${res.status})`);
+    const err = new Error(
+      res.data?.error || res.data?.message || res.data?.msg || `Request failed (${res.status})`
+    );
     err.status = res.status;
     err.data = res.data;
     throw err;
@@ -44,7 +46,11 @@ async function execApi(promise) {
   } catch (err) {
     if (err?.response) {
       const wrapped = new Error(
-        err.response.data?.error || err.response.data?.message || err.message || "Request failed"
+        err.response.data?.error ||
+          err.response.data?.message ||
+          err.response.data?.msg ||
+          err.message ||
+          "Request failed"
       );
       wrapped.status = err.response.status;
       wrapped.data = err.response.data;
@@ -84,7 +90,7 @@ export function clearStoredChatbotSession() {
 }
 
 export const ChatbotAPI = {
-  async initOrResumeSession({ sessionId, language, forceNew = false } = {}) {
+  async initOrResumeSession({ sessionId, forceNew = false } = {}) {
     const stored = forceNew ? {} : getStoredChatbotSession();
     const data = await execApi(
       axiosInstance.post(
@@ -92,7 +98,7 @@ export const ChatbotAPI = {
         {
           sessionId: forceNew ? undefined : sessionId || stored.sessionId,
           guestToken: stored.guestToken || undefined,
-          language,
+          language: "en",
         },
         { headers: getAuthHeaders() }
       )
@@ -101,14 +107,153 @@ export const ChatbotAPI = {
     return data;
   },
 
-  async sendMessage({ sessionId, message, language }) {
+  async sendMessage({ sessionId, message }) {
     return execApi(
       axiosInstance.post(
         "/chatbot/message",
-        { sessionId, message, language },
+        { sessionId, message, language: "en" },
         { headers: getAuthHeaders() }
       )
     );
+  },
+
+  async sendMessageStream({
+    sessionId,
+    message,
+    signal,
+    onMeta,
+    onStatus,
+    onToken,
+    onReset,
+  }) {
+    const baseUrl = String(axiosInstance.defaults.baseURL || "http://localhost:8080/api/v1").replace(/\/+$/, "");
+    const streamUrl = `${baseUrl}/chatbot/message/stream`;
+    const headers = getAuthHeaders({
+      "Content-Type": "application/json",
+      Accept: "text/event-stream",
+      companyid: String(axiosInstance.defaults.headers?.companyid || 101),
+    });
+
+    const response = await fetch(streamUrl, {
+      method: "POST",
+      headers,
+      credentials: "include",
+      body: JSON.stringify({ sessionId, message, language: "en" }),
+      signal,
+    });
+
+    if (response.status === 404 || !response.body) {
+      const fallbackData = await ChatbotAPI.sendMessage({ sessionId, message });
+      if (fallbackData?.reply && onToken) {
+        onToken(fallbackData.reply);
+      }
+      return fallbackData;
+    }
+
+    const contentType = response.headers.get("content-type") || "";
+    if (!response.ok || contentType.includes("application/json")) {
+      const jsonData = await response.json().catch(() => null);
+      if (!response.ok || jsonData?.success === false) {
+        const err = new Error(jsonData?.error || jsonData?.message || `Request failed (${response.status})`);
+        err.status = response.status;
+        err.data = jsonData;
+        throw err;
+      }
+      if (jsonData?.reply && onToken) {
+        onToken(jsonData.reply);
+      }
+      return jsonData;
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let lineBuffer = "";
+    let currentEvent = "message";
+    let dataLines = [];
+    let donePayload = null;
+
+    const dispatchEvent = () => {
+      if (dataLines.length === 0) {
+        currentEvent = "message";
+        return;
+      }
+      const rawData = dataLines.join("\n").trim();
+      const evtName = currentEvent;
+      currentEvent = "message";
+      dataLines = [];
+
+      if (!rawData || rawData === "[DONE]") return;
+      let payload;
+      try {
+        payload = JSON.parse(rawData);
+      } catch {
+        return;
+      }
+
+      if (evtName === "meta") {
+        storeChatbotSession({ sessionId: payload.sessionId, guestToken: payload.guestToken });
+        onMeta?.(payload);
+      } else if (evtName === "status") {
+        onStatus?.(payload);
+      } else if (evtName === "token") {
+        if (payload.delta) {
+          onToken?.(payload.delta);
+        }
+      } else if (evtName === "reset") {
+        onReset?.();
+      } else if (evtName === "done") {
+        storeChatbotSession({ sessionId: payload.sessionId, guestToken: payload.guestToken });
+        donePayload = payload;
+      } else if (evtName === "error") {
+        throw new Error(payload.error || "Unable to stream assistant response.");
+      }
+    };
+
+    let streamFinished = false;
+    try {
+      while (!streamFinished) {
+        const { value, done } = await reader.read();
+        if (done) {
+          streamFinished = true;
+          break;
+        }
+        lineBuffer += decoder.decode(value, { stream: true });
+        const lines = lineBuffer.split(/\r?\n/);
+        lineBuffer = lines.pop() ?? "";
+
+        for (const line of lines) {
+          if (line === "") {
+            dispatchEvent();
+          } else if (line.startsWith(":")) {
+            continue;
+          } else if (line.startsWith("event:")) {
+            currentEvent = line.slice(6).trim() || "message";
+          } else if (line.startsWith("data:")) {
+            dataLines.push(line.slice(5).trimStart());
+          }
+        }
+      }
+
+      lineBuffer += decoder.decode();
+      if (lineBuffer.startsWith("event:")) {
+        currentEvent = lineBuffer.slice(6).trim() || "message";
+      } else if (lineBuffer.startsWith("data:")) {
+        dataLines.push(lineBuffer.slice(5).trimStart());
+      }
+      dispatchEvent();
+    } catch (err) {
+      if (!streamFinished) {
+        reader.cancel().catch(() => {});
+      }
+      throw err;
+    } finally {
+      reader.releaseLock();
+    }
+
+    if (!donePayload) {
+      throw new Error("Connection closed before assistant response completed.");
+    }
+    return donePayload;
   },
 
   async submitFeedback({ sessionId, messageId, rating, comment }) {
@@ -256,12 +401,12 @@ export const ChatbotAPI = {
     );
   },
 
-  async uploadMissingApplicationDocument({ sessionId, applicationId, docType, file, language = "en" }) {
+  async uploadMissingApplicationDocument({ sessionId, applicationId, docType, file }) {
     const formData = new FormData();
     if (sessionId) formData.append("sessionId", sessionId);
     if (applicationId) formData.append("applicationId", String(applicationId));
     formData.append("docType", docType);
-    formData.append("language", language);
+    formData.append("language", "en");
     formData.append("document", file);
     return execApi(
       axiosInstance.post("/chatbot/application/upload-missing-document", formData, {
@@ -275,6 +420,25 @@ export const ChatbotAPI = {
       axiosInstance.post(
         "/chatbot/support/escalate",
         { sessionId, title, description, contactInfo },
+        { headers: getAuthHeaders() }
+      )
+    );
+  },
+
+  async submitSupportLead({ name, phone, email, product, loanCategory = null, query }) {
+    return execApi(
+      axiosInstance.post(
+        "/create-leads-info",
+        {
+          name,
+          phone,
+          email,
+          product,
+          ...(loanCategory ? { loan_category: loanCategory } : {}),
+          query,
+          persona: "customer_support",
+          source: "web-bot",
+        },
         { headers: getAuthHeaders() }
       )
     );

@@ -74,6 +74,14 @@ const YearButton = styled(Button)(({ theme }) => ({
 
 // Portfolio items for gallery
 const portfolioItems = [
+  { id: 50, year: "2026", image: "/ai-badge-clean/SFF%20images/sff-img-4772.webp", title: "Singapore FinTech Festival", position: "center 42%" },
+  { id: 49, year: "2026", image: "/ai-badge-clean/SFF%20images/sff-img-4997.webp", title: "SFF · Fintech Leadership", position: "center 28%" },
+  { id: 48, year: "2026", image: "/ai-badge-clean/SFF%20images/sff-abhi-sir.webp", title: "SFF India Pavilion", position: "center 28%" },
+  { id: 47, year: "2026", image: "/ai-badge-clean/SFF%20images/sff-img-3671.webp", title: "SFF Delegate Meet", position: "center 25%" },
+  { id: 46, year: "2026", image: "/ai-badge-clean/SFF%20images/sff-img-4490.webp", title: "F2 Fintech Booth · SFF", position: "center 30%" },
+  { id: 45, year: "2026", image: "/ai-badge-clean/SFF%20images/sff-img-4492.webp", title: "India Startup Pavilion · SFF", position: "center 32%" },
+  { id: 44, year: "2026", image: "/ai-badge-clean/SFF%20images/sff-img-4602.webp", title: "F2 Fintech Showcase · SFF", position: "center 35%" },
+  { id: 43, year: "2026", image: "/ai-badge-clean/SFF%20images/sff-img-3919.webp", title: "India Pavilion Delegation · SFF", position: "center 35%" },
   { id: 42, year: "2026", image: "/joshtalk-mr-h.webp", title: "JoshTalk", position: "top center" },
   { id: 41, year: "2026", image: "/about-us-2026.webp" },
   { id: 38, year: "2026", image: "/new/Ai Sales agent.webp" },
@@ -1021,6 +1029,17 @@ export default function AboutUsPage() {
                 ]
               },
               {
+                year: "2026",
+                title: "Global fintech stage milestone",
+                desc: "F2 Fintech represented India at the Singapore FinTech Festival while scaling to ₹7 Cr in annual revenue.",
+                featured: "Singapore FinTech Festival",
+                featuredIcon: "🌏",
+                stats: [
+                  { label: "Annual revenue", value: "₹7 Cr" },
+                  { label: "Global showcase", value: "SFF 2026" }
+                ]
+              },
+              {
                 year: "What's next",
                 title: "The next chapter",
                 desc: "Exciting milestones are in the pipeline. Stay tuned for what F2 Fintech is building next.",
@@ -1090,7 +1109,7 @@ export default function AboutUsPage() {
                       {milestone.stats && (
                         <Grid container spacing={1.5} sx={{ mt: 1 }}>
                           {milestone.stats.map((stat, sIdx) => (
-                            <Grid item xs={4} key={sIdx}>
+                            <Grid item xs={milestone.stats.length === 2 ? 6 : 4} key={sIdx}>
                               <Box
                                 sx={{
                                   bgcolor: "rgba(50, 68, 230, 0.05)",

@@ -35,6 +35,10 @@ const products = [
     href: "/secured-loan",
   },
   {
+    title: "eBadge",
+    href: "/ebadge",
+  },
+  {
     title: "Finheal",
     href: "https://finheal.netlify.app/login",
   },

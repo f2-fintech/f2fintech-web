@@ -1,12 +1,57 @@
+import PropTypes from "prop-types";
 import { Box, Divider, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
+import { buildGmailComposeUrl, buildWhatsAppSupportUrl } from "./chatbotQuickFlows";
+
+const F2_HELPLINE_REGEX = /^\+91[\s-]?(?:81300[\s-]?60135|88106[\s-]?00135|88606[\s-]?00555)$/;
+const EMAIL_TOKEN_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+function renderActionLink(label, href, key, { isBold = false } = {}) {
+  const isWhatsApp = /wa\.me/i.test(href);
+  const isGmail = /mail\.google\.com/i.test(href);
+  return (
+    <Box
+      component="a"
+      key={key}
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={isWhatsApp ? "Chat on WhatsApp" : isGmail ? "Open in Gmail" : href}
+      sx={{
+        display: "inline-flex",
+        alignItems: "center",
+        px: isWhatsApp || isGmail ? 0.75 : 0.2,
+        py: isWhatsApp || isGmail ? 0.1 : 0,
+        mx: 0.15,
+        borderRadius: 1.5,
+        textDecoration: "none",
+        fontWeight: isBold || isWhatsApp || isGmail ? 700 : 600,
+        fontSize: "0.82rem",
+        color: isWhatsApp ? "#15803d" : "#1d4ed8",
+        bgcolor: isWhatsApp ? "#f0fdf4" : isGmail ? "#eff6ff" : "transparent",
+        border: isWhatsApp
+          ? "1px solid #bbf7d0"
+          : isGmail
+            ? "1px solid #bfdbfe"
+            : "none",
+        "&:hover": {
+          bgcolor: isWhatsApp ? "#dcfce7" : isGmail ? "#dbeafe" : "transparent",
+          textDecoration: isWhatsApp || isGmail ? "none" : "underline",
+        },
+      }}
+    >
+      {label}
+    </Box>
+  );
+}
 
 /**
- * Render inline markdown (**bold**, *italic*, `code`) safely as React nodes (no HTML injection).
+ * Render inline markdown ([links](url), **bold**, *italic*, `code`) and helpline/email links safely as React nodes.
  */
 function renderInline(text, keyPrefix = "inl") {
   if (!text) return null;
   const tokens = [];
-  const regex = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g;
+  const regex =
+    /(\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*|\+91[\s-]?(?:81300[\s-]?60135|88106[\s-]?00135|88606[\s-]?00555)\b|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
   let lastIndex = 0;
   let match;
   let idx = 0;
@@ -17,38 +62,64 @@ function renderInline(text, keyPrefix = "inl") {
     }
     const token = match[0];
     const key = `${keyPrefix}-${idx++}`;
-    if (token.startsWith("**") && token.endsWith("**")) {
-      tokens.push(
-        <Box component="strong" key={key} sx={{ fontWeight: 700, color: "#0f172a" }}>
-          {token.slice(2, -2)}
-        </Box>
-      );
+
+    if (token.startsWith("[")) {
+      const linkMatch = token.match(/^\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)$/);
+      if (linkMatch) {
+        tokens.push(renderActionLink(linkMatch[1], linkMatch[2], key, { isBold: true }));
+      } else {
+        tokens.push(token);
+      }
+    } else if (token.startsWith("**") && token.endsWith("**")) {
+      const inner = token.slice(2, -2).trim();
+      if (F2_HELPLINE_REGEX.test(inner)) {
+        tokens.push(renderActionLink(inner, buildWhatsAppSupportUrl(inner), key, { isBold: true }));
+      } else if (EMAIL_TOKEN_REGEX.test(inner)) {
+        tokens.push(renderActionLink(inner, buildGmailComposeUrl({ to: inner }), key, { isBold: true }));
+      } else {
+        tokens.push(
+          <Box component="strong" key={key} sx={{ fontWeight: 700, color: "#0f172a" }}>
+            {token.slice(2, -2)}
+          </Box>
+        );
+      }
     } else if (token.startsWith("`") && token.endsWith("`")) {
-      tokens.push(
-        <Box
-          component="code"
-          key={key}
-          sx={{
-            px: 0.7,
-            py: 0.15,
-            mx: 0.2,
-            borderRadius: 1,
-            bgcolor: "#f1f5f9",
-            color: "#1e293b",
-            fontSize: "0.78rem",
-            fontFamily: "monospace",
-            border: "1px solid #e2e8f0",
-          }}
-        >
-          {token.slice(1, -1)}
-        </Box>
-      );
+      const inner = token.slice(1, -1).trim();
+      if (EMAIL_TOKEN_REGEX.test(inner)) {
+        tokens.push(renderActionLink(inner, buildGmailComposeUrl({ to: inner }), key));
+      } else if (F2_HELPLINE_REGEX.test(inner)) {
+        tokens.push(renderActionLink(inner, buildWhatsAppSupportUrl(inner), key));
+      } else {
+        tokens.push(
+          <Box
+            component="code"
+            key={key}
+            sx={{
+              px: 0.7,
+              py: 0.15,
+              mx: 0.2,
+              borderRadius: 1,
+              bgcolor: "#f1f5f9",
+              color: "#1e293b",
+              fontSize: "0.78rem",
+              fontFamily: "monospace",
+              border: "1px solid #e2e8f0",
+            }}
+          >
+            {token.slice(1, -1)}
+          </Box>
+        );
+      }
     } else if (token.startsWith("*") && token.endsWith("*")) {
       tokens.push(
         <Box component="em" key={key} sx={{ fontStyle: "italic", color: "#334155" }}>
           {token.slice(1, -1)}
         </Box>
       );
+    } else if (F2_HELPLINE_REGEX.test(token.trim())) {
+      tokens.push(renderActionLink(token, buildWhatsAppSupportUrl(token), key, { isBold: true }));
+    } else if (EMAIL_TOKEN_REGEX.test(token.trim())) {
+      tokens.push(renderActionLink(token, buildGmailComposeUrl({ to: token.trim() }), key));
     }
     lastIndex = regex.lastIndex;
   }
@@ -331,4 +402,8 @@ export default function ChatMessageContent({ text }) {
 
   return <Box sx={{ "& > *:last-child": { mb: 0 } }}>{elements}</Box>;
 }
+
+ChatMessageContent.propTypes = {
+  text: PropTypes.string,
+};
 

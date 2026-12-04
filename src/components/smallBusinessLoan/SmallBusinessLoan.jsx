@@ -10,15 +10,10 @@ import {
   Button,
   Grid,
   Card,
-  CardContent,
   TextField,
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
   Paper,
   Divider,
   Slider,
@@ -27,16 +22,15 @@ import {
 } from "@mui/material";
 import {
   ExpandMore as ExpandMoreIcon,
-  CheckCircle as CheckCircleIcon,
-  Person as PersonIcon,
-  AccountBalance as AccountBalanceIcon,
   Calculate as CalculateIcon,
   Download as DownloadIcon,
-  Home as HomeIcon,
   ArrowDropDown as ArrowDropDownIcon,
 } from "@mui/icons-material";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import ButtonComp from "../common/button/Button";
+import LoanComparisonSection from "../offer/LoanComparisonSection";
+import LoanSwitcherTabs from "../offer/LoanSwitcherTabs";
+import LoanHeroBanner from "../common/LoanHeroBanner";
 
 const theme = createTheme({
   palette: {
@@ -52,14 +46,14 @@ const theme = createTheme({
   },
 });
 
-const MIN_PROP_VALUE = 1000000;
-const MAX_PROP_VALUE = 200000000; // 20 Crore
-const MIN_LOAN_AMOUNT = 500000;
-const MAX_LOAN_AMOUNT = 100000000; // 10 Crore
+const MIN_PROP_VALUE = 1600000;
+const MAX_PROP_VALUE = 400000000; // 40 Crore
+const MIN_LOAN_AMOUNT = 1000000; // 10 Lakh
+const MAX_LOAN_AMOUNT = 250000000; // 25 Crore
 const MIN_TENURE = 12;
-const MAX_TENURE = 240; // 20 years
-const MIN_RATE = 7.0;
-const MAX_RATE = 18.0;
+const MAX_TENURE = 180; // 15 years
+const MIN_RATE = 8.45;
+const MAX_RATE = 13.45;
 
 const PRIMARY = "#3244e6";
 const TEAL = "#3DC8BA";
@@ -209,11 +203,12 @@ function SliderRow({ label, value, min, max, step, minLabel, maxLabel, onChange,
   );
 }
 
-const LAPPage = () => {
+const LAPPage = ({ onSwitchLoanType, isOfferView = false }) => {
   const [propertyValue, setPropertyValue] = useState(5000000);
   const [desiredLoanAmount, setDesiredLoanAmount] = useState(3000000);
   const [tenure, setTenure] = useState(180);
-  const [interestRate, setInterestRate] = useState(9.5);
+  const [interestRate, setInterestRate] = useState(8.45);
+  const maxLoanForProp = Math.min(MAX_LOAN_AMOUNT, Math.round(propertyValue * 0.65));
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -247,21 +242,22 @@ const LAPPage = () => {
     const num = val === "" ? 0 : parseInt(val, 10);
     const capped = Math.min(num, MAX_PROP_VALUE);
     setPropertyValue(capped);
-    if (desiredLoanAmount > capped) {
-      setDesiredLoanAmount(capped);
+    const maxForCap = Math.min(MAX_LOAN_AMOUNT, Math.round(capped * 0.65));
+    if (desiredLoanAmount > maxForCap) {
+      setDesiredLoanAmount(maxForCap);
     }
   };
 
   const handleAmountInput = (e) => {
     const val = e.target.value.replace(/[^0-9]/g, "");
     const num = val === "" ? 0 : parseInt(val, 10);
-    setDesiredLoanAmount(Math.min(num, propertyValue));
+    setDesiredLoanAmount(Math.min(num, maxLoanForProp));
   };
 
   const handleTenureInput = (e) => {
     const val = e.target.value.replace(/[^0-9]/g, "");
     const num = val === "" ? 0 : parseInt(val, 10);
-    setTenure(Math.min(num, 240));
+    setTenure(Math.min(num, MAX_TENURE));
   };
 
   const handleRateInput = (e) => {
@@ -276,7 +272,7 @@ const LAPPage = () => {
     }
     const num = parseFloat(val);
     if (!isNaN(num)) {
-      setInterestRate(Math.min(num, 30));
+      setInterestRate(Math.min(num, MAX_RATE));
     }
   };
 
@@ -288,18 +284,18 @@ const LAPPage = () => {
   };
 
   const lenders = [
-    { name: "HDFC Bank", specialty: "High LTV programs", logo: "/hdfc.svg" },
-    { name: "ICICI Bank", specialty: "Faster legal & technical check", logo: "/icici.svg" },
-    { name: "Axis Bank", specialty: "Flexible tenure", logo: "/axis.svg" },
-    { name: "SBI Mortgage", specialty: "Competitive rates for salaried", logo: "/sbi_logo.webp" },
-    { name: "Kotak Mahindra Bank", specialty: "Quick digital processing", logo: "/kotak_bank.webp" },
+    { name: "HDFC Bank", specialty: "8.45% – 10.15% p.a., up to 65% LTV", logo: "/hdfc.svg" },
+    { name: "ICICI Bank", specialty: "8.75% – 10.45% p.a., faster legal check", logo: "/icici.svg" },
+    { name: "Axis Bank", specialty: "8.85% – 10.55% p.a., up to 15 yrs tenure", logo: "/axis.svg" },
+    { name: "SBI Mortgage", specialty: "8.50% – 10.20% p.a., competitive rates", logo: "/sbi_logo.webp" },
+    { name: "Kotak Mahindra Bank", specialty: "8.65% – 10.35% p.a., quick digital processing", logo: "/kotak_bank.webp" },
   ];
 
   const faqs = [
     {
       question: "What is LTV and how is it decided?",
       answer:
-        "LTV (Loan to Value) is the percentage of your property value that you can borrow. Most lenders offer 50-70% LTV depending on property type, location, and your profile. Residential properties typically get higher LTV than commercial properties.",
+        "LTV (Loan to Value) is the percentage of your property value that you can borrow. Partner lenders offer up to 65% LTV depending on property type, location, and your profile.",
     },
     {
       question: "Can I get LAP on a rented/let-out property?",
@@ -319,7 +315,7 @@ const LAPPage = () => {
     {
       question: "How is my EMI affected by prepayment?",
       answer:
-        "Prepayments reduce your principal outstanding, which can either reduce EMI (keeping tenure same) or reduce tenure (keeping EMI same). Most lenders allow free prepayments for floating rate LAPs. Check prepayment charges for fixed rate loans.",
+        "Prepayments reduce your principal outstanding, which can either reduce EMI (keeping tenure same) or reduce tenure (keeping EMI same). Partner banks offer NIL foreclosure & prepayment charges after 6 months as per standard policy.",
     },
   ];
 
@@ -336,16 +332,16 @@ const LAPPage = () => {
   return (
     <ThemeProvider theme={theme}>
       <Helmet>
-        <title>Loan Against Property | Up to ₹10 Crore | F2 Fintech</title>
+        <title>Loan Against Property | ₹10 Lakh – ₹25 Crore | From 8.45% p.a. | F2 Fintech</title>
         <meta
           name="description"
-          content="Unlock the value of your property with a loan against property (LAP) from F2 Fintech. Get up to ₹10 crore at low interest rates with flexible repayment options."
+          content="Unlock the value of your property with a loan against property (LAP) from F2 Fintech. Get ₹10 Lakh to ₹25 Crore at rates starting 8.45% p.a., up to 65% LTV, and tenures up to 15 years."
         />
         <meta name="keywords" content="loan against property, LAP, property loan, mortgage loan india" />
-        <link rel="canonical" href="https://f2fintech.com/loan-against-property" />
-        <meta property="og:title" content="Loan Against Property | Up to ₹10 Crore | F2 Fintech" />
-        <meta property="og:description" content="Unlock the value of your property with a loan against property (LAP) from F2 Fintech. Get up to ₹10 crore at low interest rates with flexible repayment options." />
-        <meta property="og:url" content="https://f2fintech.com/loan-against-property" />
+        {!isOfferView && <link rel="canonical" href="https://f2fintech.com/loan-against-property" />}
+        <meta property="og:title" content="Loan Against Property | ₹10 Lakh – ₹25 Crore | From 8.45% p.a. | F2 Fintech" />
+        <meta property="og:description" content="Unlock the value of your property with a loan against property (LAP) from F2 Fintech. Get ₹10 Lakh to ₹25 Crore at rates starting 8.45% p.a., up to 65% LTV, and tenures up to 15 years." />
+        {!isOfferView && <meta property="og:url" content="https://f2fintech.com/loan-against-property" />}
         <script type="application/ld+json">{JSON.stringify(lapFaqSchema)}</script>
       </Helmet>
       <Box sx={{ minHeight: "100vh", backgroundColor: "#f8f9fa" }}>
@@ -367,333 +363,26 @@ const LAPPage = () => {
         </Typography>
 
         {/* Hero Section */}
-        <Box
-          component="section"
-          sx={{
-            backgroundImage: {
-              xs: "url('/new/LAP-mobile.webp')",
-              lg: "url('/new/LAP1.webp')"
-            },
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            color: "white",
-            py: 0,
-            position: "relative",
-            overflow: "hidden",
-            display: "flex",
-            alignItems: "flex-end",
-            minHeight: { xs: "320px", sm: "500px", md: "750px", lg: "450px" },
-          }}
-        >
-          {/* Visually hidden text for SEO compliance inside Hero Section */}
-          <Box
-            sx={{
-              position: "absolute",
-              width: "1px",
-              height: "1px",
-              padding: 0,
-              margin: "-1px",
-              overflow: "hidden",
-              clip: "rect(0, 0, 0, 0)",
-              border: 0,
-            }}
-          >
-            <Typography variant="h2">Loan Against Property - Unlock the Value of Your Asset</Typography>
-            <Typography variant="body1">
-              Raise funds for business, education, or consolidation at competitive rates.
-            </Typography>
-          </Box>
+        <LoanHeroBanner
+          mobileImage="/new/lap-banner-mobile.webp"
+          desktopImage="/new/lap-banner.webp"
+          seoTitle="Loan Against Property - Unlock the Value of Your Asset"
+          seoDescription="Raise funds for business, education, or consolidation at competitive rates."
+          mobileHeights={{ xs: "320px", sm: "500px", md: "750px" }}
+        />
 
-          <Container maxWidth="lg" sx={{ pb: { xs: 1.5, sm: 1.5, md: 1.5 } }}>
-            <Grid container spacing={4}>
-              <Grid item xs={12} md={7}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "flex-start", // Left-align on mobile and desktop
-                    gap: { xs: 1, sm: 2 }, // Tighter gap on mobile
-                    flexWrap: "wrap",
-                    width: "100%",
-                    ml: { xs: 0, lg: -10 },
-                    mb: { xs: 0, sm: -1, md: 2 },
-                  }}
-                >
-                  <Button
-                    variant="contained"
-                    component={Link}
-                    to="/eligibility-checker"
-                    sx={{
-                      bgcolor: "rgba(255, 255, 255, 0.15)",
-                      color: "#FFFFFF",
-                      fontWeight: "500",
-                      "&:hover": { bgcolor: "rgba(255, 255, 255, 0.25)", color: "white", border: "1.5px solid white" },
-                      px: { xs: 1.2, sm: 3 },
-                      py: 1,
-                      fontSize: { xs: "0.65rem", sm: "0.9rem" },
-                      borderRadius: "30px",
-                      textTransform: "none",
-                      height: { xs: "28px", sm: "40px" },
-                      width: "auto",
-                      minWidth: { xs: "105px", sm: "180px" },
-                      boxShadow: "0px 4px 14px rgba(0, 0, 0, 0.2)",
-                      border: "1.5px solid white",
-                    }}
-                  >
-                    Check Eligibility
-                  </Button>
-
-                  <Button
-                    variant="outlined"
-                    component={Link}
-                    to="/application-form"
-                    sx={{
-                      border: "1.5px solid white",
-                      bgcolor: "rgba(255, 255, 255, 0.15)",
-                      backdropFilter: "blur(4px)",
-                      color: "#FFFFFF",
-                      fontWeight: "500",
-                      "&:hover": {
-                        bgcolor: "rgba(255, 255, 255, 0.25)",
-                        borderColor: "white",
-                        color: "white",
-                        border: "1.5px solid white",
-                      },
-                      px: { xs: 1.2, sm: 3 },
-                      py: 1,
-                      fontSize: { xs: "0.65rem", sm: "0.9rem" },
-                      borderRadius: "30px",
-                      textTransform: "none",
-                      height: { xs: "28px", sm: "40px" },
-                      width: "auto",
-                      minWidth: { xs: "80px", sm: "150px" },
-                      boxShadow: "0px 4px 14px rgba(0, 0, 0, 0.2)",
-                    }}
-                  >
-                    Apply Now
-                  </Button>
-                </Box>
-              </Grid>
-            </Grid>
-          </Container>
-        </Box>
-
-        {/* About LAP Section */}
-        <Container component="section" aria-labelledby="about-lap" maxWidth="lg" sx={{ py: { xs: 4, md: 8 } }}>
-          <Typography
-            variant="h2"
-            id="about-lap"
-            sx={{
-              fontSize: { xs: "2rem", md: "2.5rem" },
-              fontWeight: 650,
-              mb: 6,
-              textAlign: "center",
-              color: theme.palette.secondary.main,
-            }}
-          >
-            About LAP
-          </Typography>
-
-          <Grid container spacing={4}>
-            {/* Who it's for */}
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-                  borderRadius: "20px",
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <PersonIcon
-                    sx={{ fontSize: "3rem", color: "#3244e6", mb: 2 }}
-                  />
-                  <Typography variant="h3" sx={{ fontSize: "1.5rem", fontWeight: 600, mb: 2 }}>
-                    Who it's for
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Property owners needing large funds without selling assets" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Businesses seeking working capital against collateral" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            {/* When to choose */}
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-                  borderRadius: "20px",
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <HomeIcon
-                    sx={{ fontSize: "3rem", color: "#3244e6", mb: 2 }}
-                  />
-                  <Typography variant="h3" sx={{ fontSize: "1.5rem", fontWeight: 600, mb: 2 }}>
-                    When to choose
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="You want lower rates than unsecured options" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="You require longer tenure and higher ticket loan sizes" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            {/* Key Features */}
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: "100%",
-                  boxShadow:
-                    "rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px",
-                  borderRadius: "20px",
-                }}
-              >
-                <CardContent sx={{ p: 3 }}>
-                  <AccountBalanceIcon
-                    sx={{ fontSize: "3rem", color: "#3244e6", mb: 2 }}
-                  />
-                  <Typography variant="h3" sx={{ fontSize: "1.5rem", fontWeight: 600, mb: 2 }}>
-                    Key Features
-                  </Typography>
-                  <List dense>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="LTV typically 50–70% of market property value" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Tenure up to 15–20 years" />
-                    </ListItem>
-                    <ListItem sx={{ px: 0 }}>
-                      <ListItemIcon sx={{ minWidth: 30 }}>
-                        <CheckCircleIcon
-                          sx={{ fontSize: "1rem", color: "green" }}
-                        />
-                      </ListItemIcon>
-                      <ListItemText primary="Residential/commercial properties accepted" />
-                    </ListItem>
-                  </List>
-                </CardContent>
-              </Card>
-            </Grid>
-          </Grid>
-
-          {/* Eligibility & Documents */}
-          <Grid container spacing={4} sx={{ mt: 4, height: "auto" }}>
-            <Grid item xs={12} md={6}>
-              <Paper
-                sx={{
-                  p: 3,
-                  boxShadow: 2,
-                  height: "100%",
-                  borderRadius: "20px",
-                  mb: { xs: 2, md: 5 },
-                }}
-              >
-                <Typography
-                  variant="h3"
-                  sx={{ fontSize: "1.25rem", fontWeight: 600, mb: 3, color: "#3244e6" }}
-                >
-                  Eligibility snapshot
-                </Typography>
-                <List>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Clear property title and technical clearance" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Stable repayment capacity (ITR, business/salaried income)" />
-                  </ListItem>
-                </List>
-              </Paper>
-            </Grid>
-
-            <Grid item xs={12} md={6}>
-              <Paper
-                sx={{
-                  p: 3,
-                  boxShadow: 2,
-                  height: "100%",
-                  borderRadius: "20px",
-                }}
-              >
-                <Typography
-                  variant="h3"
-                  sx={{ fontSize: "1.25rem", fontWeight: 600, mb: 3, color: "#3244e6" }}
-                >
-                  Documents
-                </Typography>
-                <List>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="KYC and standard income proofs" />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemIcon>
-                      <CheckCircleIcon sx={{ color: "green" }} />
-                    </ListItemIcon>
-                    <ListItemText primary="Property chain details, valuation checks, and tax receipts" />
-                  </ListItem>
-                </List>
-              </Paper>
-            </Grid>
-          </Grid>
-        </Container>
+        {/* Loan Comparison Hub Section */}
+        <LoanComparisonSection loanType="loan-against-property" embedded onLoanTypeChange={onSwitchLoanType} />
 
         {/* Calculator Section */}
-        <Box component="section" aria-labelledby="calculator-heading" sx={{ py: { xs: 4, md: 8 } }}>
+        <Box component="section" id="calculator-section" aria-labelledby="calculator-heading" sx={{ py: { xs: 4, md: 8 } }}>
           <Container maxWidth="lg">
+            <LoanSwitcherTabs
+              loanType="loan-against-property"
+              onLoanTypeChange={onSwitchLoanType}
+              scrollTargetId="calculator-section"
+              mb={{ xs: 3, md: 4 }}
+            />
             <Typography
               variant="h2"
               id="calculator-heading"
@@ -726,11 +415,12 @@ const LAPPage = () => {
                     max={MAX_PROP_VALUE}
                     step={500000}
                     adornStart="₹"
-                    minLabel="₹10 Lakh"
-                    maxLabel="₹20 Crore"
+                    minLabel="₹16 Lakh"
+                    maxLabel="₹40 Crore"
                     onChange={(_, v) => {
                       setPropertyValue(v);
-                      if (desiredLoanAmount > v) setDesiredLoanAmount(v);
+                      const nextMax = Math.min(MAX_LOAN_AMOUNT, Math.round(v * 0.65));
+                      if (desiredLoanAmount > nextMax) setDesiredLoanAmount(nextMax);
                     }}
                     onInputChange={handlePropValueInput}
                   />
@@ -739,12 +429,12 @@ const LAPPage = () => {
                     label="Desired Loan Amount"
                     value={desiredLoanAmount}
                     min={MIN_LOAN_AMOUNT}
-                    max={propertyValue}
+                    max={maxLoanForProp}
                     step={100000}
                     adornStart="₹"
-                    minLabel="₹5 Lakh"
-                    maxLabel={`Max (₹${(propertyValue / 10000000).toFixed(2)} Cr)`}
-                    onChange={(_, v) => setDesiredLoanAmount(Math.min(v, propertyValue))}
+                    minLabel="₹10 Lakh"
+                    maxLabel={`Up to 65% LTV (₹${(maxLoanForProp / 10000000).toFixed(2)} Cr)`}
+                    onChange={(_, v) => setDesiredLoanAmount(Math.min(v, maxLoanForProp))}
                     onInputChange={handleAmountInput}
                   />
 
@@ -756,7 +446,7 @@ const LAPPage = () => {
                     step={12}
                     adornEnd="months"
                     minLabel="12 months"
-                    maxLabel="240 months (20 Years)"
+                    maxLabel="180 months (15 Years)"
                     onChange={(_, v) => setTenure(v)}
                     onInputChange={handleTenureInput}
                   />
@@ -766,10 +456,10 @@ const LAPPage = () => {
                     value={interestRate}
                     min={MIN_RATE}
                     max={MAX_RATE}
-                    step={0.1}
+                    step={0.05}
                     adornEnd="% p.a."
-                    minLabel="7.0% p.a."
-                    maxLabel="18.0% p.a."
+                    minLabel="8.45% p.a."
+                    maxLabel="13.45% p.a."
                     onChange={(_, v) => setInterestRate(v)}
                     onInputChange={handleRateInput}
                   />
