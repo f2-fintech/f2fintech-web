@@ -58,10 +58,14 @@ import {
   isCareerOpeningsQuery,
   isCreditCardAdvisorQuery,
   isGreetingMessage,
+  isLoansMenuQuery,
+  matchEBadgeTopicQuery,
+  matchGuidedWizardTextInput,
   matchVerifiedLoanFallbackTopic,
   parseCardFetchTopicId,
   parseCompareRunTopicId,
   parseEmiCalcTopicId,
+  parseLoanWizardResultTopicId,
 } from "./chatbotQuickFlows";
 import {
   ApplicationStatusCard,
@@ -128,7 +132,7 @@ function isLoanApplicationContext({
   const text = String(userText || "");
   if (
     hasOpenApplicationDraft &&
-    !/\b(cibil|credit\s*card|career|job|realtor|dsa|channel|blog|plan|about|compare|emi|recommend)\b/i.test(
+    !/\b(cibil|credit\s*card|e[\s-]*badge|digital\s*badge|career|job|realtor|dsa|channel|blog|plan|about|compare|emi|recommend)\b/i.test(
       text
     )
   ) {
@@ -354,6 +358,37 @@ export default function ChatbotWidget({ fullPage = false }) {
           { ...cardWizardMsg.botMessage, id: `${cardWizardMsg.botMessage.id}-${seq}` },
         ]);
         setInputValue("");
+        return;
+      }
+    }
+
+    if (!hasOpenAppDraft && isLoansMenuQuery(clean)) {
+      setInputValue("");
+      handleSelectCategory("loans", {
+        customUserLabel: clean,
+        skipUserBubble,
+      });
+      return;
+    }
+
+    if (!hasOpenAppDraft) {
+      const latestBotMsg = [...messages].reverse().find((m) => m.from !== "user");
+      const ebadgeTopicId = matchEBadgeTopicQuery(clean, latestBotMsg);
+      if (ebadgeTopicId) {
+        setInputValue("");
+        handleSelectCategory(ebadgeTopicId, {
+          customUserLabel: clean,
+          skipUserBubble,
+        });
+        return;
+      }
+      const matchedTopicId = matchGuidedWizardTextInput(latestBotMsg, clean, { loanCategories });
+      if (matchedTopicId) {
+        setInputValue("");
+        handleSelectCategory(matchedTopicId, {
+          customUserLabel: clean,
+          skipUserBubble,
+        });
         return;
       }
     }
@@ -1135,10 +1170,216 @@ export default function ChatbotWidget({ fullPage = false }) {
     }
   };
 
-  const handleSelectCategory = (topicId) => {
+  const handleCompleteLoanWizard = async (
+    wizardData,
+    { customUserLabel = null, skipUserBubble = false } = {}
+  ) => {
+    if (isLoading || !wizardData) return;
+    const {
+      loanKey,
+      cfg,
+      loanLabel,
+      amount,
+      amountLabel,
+      tenureMonths,
+      tenureYears,
+      exCountKey,
+      existingEmi,
+      existingEmiLabel,
+      empKey,
+      empLabel,
+      monthlyIncome,
+      incomeLabel,
+      cibilKey,
+      cibilLabel,
+    } = wizardData;
+
+    guidedSeqRef.current += 1;
+    const seq = guidedSeqRef.current;
+    const tenureLabel = `${tenureYears} ${tenureYears === 1 ? "Year" : "Years"}`;
+    const userBubbleText = customUserLabel || cibilLabel;
+
+    if (!skipUserBubble && userBubbleText) {
+      setMessages((prev) => [
+        ...prev,
+        { id: `user-lw-${seq}-${Date.now()}`, from: "user", text: userBubbleText },
+      ]);
+    }
+    setIsLoading(true);
+    setStreamingStatus("Finding best matching F2Fintech lenders & EMI estimate...");
+
+    const parsedCibil =
+      cibilKey && cibilKey !== "unknown" && Number.isFinite(Number(cibilKey))
+        ? Number(cibilKey)
+        : undefined;
+
+    const requestPayload = {
+      sessionId: sessionId || undefined,
+      loanCategory: cfg.catalogSlug,
+      loanAmount: amount,
+      tenureMonths,
+      ...(empKey ? { employmentType: empKey } : {}),
+      ...(monthlyIncome ? { monthlyIncome: Number(monthlyIncome) } : {}),
+      ...(existingEmi !== null && existingEmi !== undefined ? { existingEmi: Number(existingEmi) } : {}),
+      ...(parsedCibil ? { cibilScore: parsedCibil } : {}),
+    };
+
+    let recData = null;
+    try {
+      let res = await ChatbotAPI.recommendLoans(requestPayload);
+      if ((!res?.recommendations || res.recommendations.length === 0) && cfg.fallbackCatalogSlug) {
+        res = await ChatbotAPI.recommendLoans({
+          ...requestPayload,
+          loanCategory: cfg.fallbackCatalogSlug,
+          purpose: cfg.label.toLowerCase(),
+        });
+      }
+      recData = res;
+    } catch {
+      recData = null;
+    }
+
+    const repaymentEstimate = calculateRepaymentLocal({
+      principal: amount,
+      annualRatePercent: cfg.defaultRatePercent,
+      tenureMonths,
+    });
+    const estEmiLabel = `₹${Math.round(repaymentEstimate.summary.monthlyEmi).toLocaleString("en-IN")}/mo`;
+
+    const summaryLines = [
+      `- **Loan:** ${loanLabel} • **Amount:** ${amountLabel} • **Tenure:** ${tenureLabel}`,
+      `- **Existing Loans:** ${existingEmiLabel} • **Profile:** ${empLabel} (${incomeLabel})`,
+      `- **CIBIL Score:** ${cibilLabel} • **Indicative EMI:** ~${estEmiLabel} (@ ${cfg.defaultRatePercent}% p.a.)`,
+    ];
+
+    const applyRoute = `/application-form?loanType=${encodeURIComponent(
+      cfg.formLoanType
+    )}&amount=${amount}&tenure=${encodeURIComponent(tenureLabel)}`;
+
+    const actions = [
+      ...(cfg.isCanonical
+        ? [
+            {
+              type: "topic",
+              label: "Adjust EMI & Prepayment",
+              topicId: `emi_calc:${amount}:${loanKey}:${tenureMonths}`,
+            },
+            {
+              type: "topic",
+              label: `Compare ${loanLabel} Rates`,
+              topicId: `cmp_run:${loanKey}:${amount}`,
+            },
+            {
+              type: "topic",
+              label: "Eligibility & Documents",
+              topicId: `${loanKey}_eligibility`,
+            },
+          ]
+        : []),
+      { type: "navigate", label: "Open Application Form", route: applyRoute },
+      { type: "navigate", label: "Open Eligibility Checker", route: "/eligibility-checker" },
+      ...(cfg.route && cfg.routeLabel
+        ? [{ type: "navigate", label: cfg.routeLabel, route: cfg.route }]
+        : []),
+    ];
+
+    const backLinks = [
+      {
+        id: `lw|cibil|${loanKey}|${amount}|${tenureMonths}|${exCountKey}|${existingEmi}|${empKey}|${monthlyIncome || 0}`,
+        label: "← Change CIBIL Score",
+        isBack: true,
+      },
+      { id: "loans", label: "← Explore Another Loan", isBack: true },
+      { id: "main_menu", label: "← Main Categories", isBack: true },
+    ];
+
+    const hasMatches = Array.isArray(recData?.recommendations) && recData.recommendations.length > 0;
+    const botMsgId = `guided-lw-result-${seq}-${Date.now()}`;
+
+    if (hasMatches) {
+      const normalizedRecData = {
+        ...recData,
+        profileUsed: {
+          ...(recData.profileUsed || {}),
+          loanAmount: amount,
+          tenureMonths,
+        },
+      };
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: botMsgId,
+          from: "bot",
+          text: [
+            `Here are the top **${recData.recommendations.length} recommended lender options** based on your inputs:`,
+            ...summaryLines,
+          ].join("\n"),
+          uiPayloads: [
+            { type: "recommendation_cards", data: normalizedRecData },
+            {
+              type: "guided_options",
+              data: {
+                topicId: "lw_result",
+                options: [],
+                actions,
+                backLinks,
+              },
+            },
+          ],
+        },
+      ]);
+    } else {
+      const filteredReasons = (recData?.filteredOutSample || [])
+        .slice(0, 3)
+        .map((item) => `- **${item.providerName}:** ${(item.reasons || []).join("; ")}`);
+
+      const introLine =
+        filteredReasons.length > 0
+          ? `Here is your **${loanLabel}** summary (no catalog lender matched every filter directly):`
+          : `Here is your tailored **${loanLabel}** summary across F2Fintech's 40+ lending partners:`;
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: botMsgId,
+          from: "bot",
+          text: [
+            introLine,
+            ...summaryLines,
+            ...(filteredReasons.length > 0 ? ["", "**Filter Notes:**", ...filteredReasons] : []),
+            "Use the quick actions below to calculate EMI, check eligibility, or apply with **₹0 F2Fintech platform fee**:",
+          ].join("\n"),
+          uiPayloads: [
+            {
+              type: "guided_options",
+              data: {
+                topicId: "lw_result",
+                options: [],
+                actions,
+                backLinks,
+              },
+            },
+          ],
+        },
+      ]);
+    }
+
+    setIsLoading(false);
+    setStreamingStatus(null);
+  };
+
+  const handleSelectCategory = (
+    topicId,
+    { customUserLabel = null, skipUserBubble = false } = {}
+  ) => {
     if (isLoading) return;
     if (topicId === "careers_openings") {
       handleLoadCareerOpenings();
+      return;
+    }
+    const loanWizardResult = parseLoanWizardResultTopicId(topicId, loanCategories);
+    if (loanWizardResult) {
+      handleCompleteLoanWizard(loanWizardResult, { customUserLabel, skipUserBubble });
       return;
     }
     const cmpRun = parseCompareRunTopicId(topicId);
@@ -1160,10 +1401,11 @@ export default function ChatbotWidget({ fullPage = false }) {
     if (!built) return;
     guidedSeqRef.current += 1;
     const seq = guidedSeqRef.current;
+    const resolvedUserLabel = skipUserBubble ? null : customUserLabel || built.userLabel;
     setMessages((prev) => [
       ...prev,
-      ...(built.userLabel
-        ? [{ id: `user-cat-${seq}-${Date.now()}`, from: "user", text: built.userLabel }]
+      ...(resolvedUserLabel
+        ? [{ id: `user-cat-${seq}-${Date.now()}`, from: "user", text: resolvedUserLabel }]
         : []),
       { ...built.botMessage, id: `${built.botMessage.id}-${seq}` },
     ]);
