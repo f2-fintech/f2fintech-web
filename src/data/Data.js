@@ -31,6 +31,10 @@ const products = [
     href: "/loan-against-property",
   },
   {
+    title: "Education Loan",
+    href: "/education-loan",
+  },
+  {
     title: "Secured Loan",
     href: "/secured-loan",
   },

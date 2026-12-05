@@ -88,10 +88,10 @@ export const EMI_LOAN_CONFIGS = {
     label: "Education Loan",
     formLoanType: "education loan",
     catalogSlug: "education-loan",
-    defaultRatePercent: 10.5,
-    tenureYears: [1, 2, 3, 5, 7, 8],
-    route: null,
-    routeLabel: null,
+    defaultRatePercent: 7.9,
+    tenureYears: [1, 2, 3, 5, 7, 8, 10, 15],
+    route: "/education-loan",
+    routeLabel: "Visit Education Loan Page",
   },
   home_loan: {
     label: "Home Loan",
@@ -921,7 +921,7 @@ const TOPIC_FLOWS = {
     actions: [
       { type: "topic", label: "Find Best Education Loan", topicId: "education_loan" },
       { type: "topic", label: "Eligibility & Documents", topicId: "education_loan_eligibility" },
-      { type: "navigate", label: "Open Application Form", route: "/application-form?loanType=education+loan" },
+      { type: "navigate", label: "Visit Education Loan Page", route: "/education-loan" },
     ],
     backLinks: LOAN_BACK_LINKS,
   },
@@ -935,7 +935,7 @@ const TOPIC_FLOWS = {
     ].join("\n"),
     actions: [
       { type: "navigate", label: "Open Eligibility Checker", route: "/eligibility-checker" },
-      { type: "navigate", label: "Open Application Form", route: "/application-form?loanType=education+loan" },
+      { type: "navigate", label: "Visit Education Loan Page", route: "/education-loan" },
     ],
     backLinks: buildEligibilityBackLinks("education_loan", "Education Loan"),
   },

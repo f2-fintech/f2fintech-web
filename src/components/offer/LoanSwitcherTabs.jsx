@@ -11,6 +11,7 @@ const LOAN_SWITCH_TABS = [
   { key: "doctor-loan", label: "Doctor Loan" },
   { key: "home-loans", label: "Home Loan" },
   { key: "loan-against-property", label: "Loan Against Property" },
+  { key: "education-loan", label: "Education Loan" },
 ];
 
 /**

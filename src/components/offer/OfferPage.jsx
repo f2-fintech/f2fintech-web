@@ -4,6 +4,7 @@ import BusinessLoanPage from "../businessloan/Businessloan";
 import DoctorLoanPage from "../doctor/Doctor";
 import HomeLoanPage from "../msmeLoan/MsmeLoan";
 import LAPPage from "../smallBusinessLoan/SmallBusinessLoan";
+import EducationLoanPage from "../educationLoan/EducationLoan";
 
 const LOAN_PAGE_BY_TYPE = {
   "home-loans": HomeLoanPage,
@@ -11,6 +12,7 @@ const LOAN_PAGE_BY_TYPE = {
   "doctor-loan": DoctorLoanPage,
   "personal-loan": PersonalLoanPage,
   "business-loan": BusinessLoanPage,
+  "education-loan": EducationLoanPage,
 };
 
 function normalizeLoanType(rawType) {

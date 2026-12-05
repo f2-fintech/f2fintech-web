@@ -88,6 +88,7 @@ const ProfessionalLoan = lazy(() =>
   import("./components/professionalLoan/ProfessionalLoan.jsx")
 );
 const Personal = lazy(() => import("./components/personal/Personal"));
+const EducationLoan = lazy(() => import("./components/educationLoan/EducationLoan"));
 const Loan = lazy(() => import("./components/loantracking/loantracking"));
 const NotFoundPage = lazy(() =>
   import("./components/notfoundpage/notfoundpage")
@@ -279,6 +280,7 @@ function App() {
                           element={<ProfessionalLoan />}
                         />
                         <Route exact path="/personal-loan" element={<Personal />} />
+                        <Route exact path="/education-loan" element={<EducationLoan />} />
                         <Route exact path="/brochures" element={<BrochureSection />} />
                         <Route exact path="/loan-presentations" element={<LoanPresentations />} />
                         <Route exact path="/company-loan-presentations" element={<LoanPresentations />} />

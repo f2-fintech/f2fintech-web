@@ -35,13 +35,14 @@ import {
   getTopBanksForSection,
 } from "../../data/banksData";
 
-/* ─── Top Bank Section Tabs (Strictly 5 Categories as per request) ─── */
+/* ─── Top Bank Section Tabs ─── */
 const TOP_BANKS_TABS = [
   { key: "home-loans", label: "Home Loan", color: "#3244e6" },
   { key: "loan-against-property", label: "Loan Against Property", color: "#10b981" },
   { key: "doctor-loan", label: "Doctor Loan", color: "#ec4899" },
   { key: "personal-loan", label: "Personal Loan", color: "#7c3aed" },
   { key: "business-loan", label: "Business", color: "#06b6d4" },
+  { key: "education-loan", label: "Education Loan", color: "#0284c7" },
 ];
 
 /* ─── Lead Capture Modal ──────────────────────────────── */

@@ -14,6 +14,7 @@ import {
   Briefcase,
   Home as HomeIcon,
   Building,
+  GraduationCap,
   TrendingUp,
   Zap,
   BadgeCheck,
@@ -67,6 +68,15 @@ const SEGMENTS = [
     icon: Building,
     color: "#6366f1", // Indigo
     bgLight: "rgba(99, 102, 241, 0.08)"
+  },
+  {
+    title: "Education Loan",
+    subtitle: "Students & Study Abroad",
+    description: "Fund university tuition, hostel, and study expenses in India and abroad with flexible repayment tenures.",
+    route: "/education-loan",
+    icon: GraduationCap,
+    color: "#0284c7", // Sky Blue
+    bgLight: "rgba(2, 132, 199, 0.08)"
   }
 ];
 
