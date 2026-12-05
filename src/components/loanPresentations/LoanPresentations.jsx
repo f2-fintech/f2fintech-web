@@ -130,7 +130,7 @@ export const LOAN_DECKS = [
     folder: "3_cold_lead",
     fileName: "F2 FINTECH Cold lead.pdf",
     fileUrl: "/PPT/F2%20FINTECH%20Cold%20lead.pdf",
-    title: "F2 Fintech: Doctor Introduction Deck (Cold Lead)",
+    title: "F2 Fintech Doctor Introduction Deck (Cold Lead)",
     tagline: "Specifically Built for Doctors - Loans, Investments & The White Coat Club",
     category: "Doctors & Healthcare",
     audience: "MBBS, MD, MS, BDS, clinic owners, specialists, and hospital consultants",
