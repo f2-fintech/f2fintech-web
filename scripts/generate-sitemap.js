@@ -37,6 +37,7 @@ const staticRoutes = [
   { path: '/doctor-loan', priority: '0.9', changefreq: 'weekly' },
   { path: '/professional-loan', priority: '0.9', changefreq: 'weekly' },
   { path: '/loan-against-property', priority: '0.9', changefreq: 'weekly' },
+  { path: '/education-loan', priority: '0.9', changefreq: 'weekly' },
   { path: '/secured-loan', priority: '0.8', changefreq: 'weekly' },
   { path: '/unsecured-business-loan', priority: '0.8', changefreq: 'weekly' },
   { path: '/business-loan-for-women', priority: '0.8', changefreq: 'weekly' },

@@ -384,8 +384,8 @@ const DoctorLoanPage = ({ onSwitchLoanType, isOfferView = false }) => {
 
         {/* Hero Section */}
         <LoanHeroBanner
-          mobileImage="/new/doctor-loan-banner-mobile.webp"
-          desktopImage="/new/doctor-loan-banner.webp"
+          mobileImage="/new/doctor-loan-hero-mobile.webp"
+          desktopImage="/new/doctor-loan-hero-desktop.webp"
           seoTitle="Doctor Loan India - Clinic Setup & Equipment Funding for MBBS, Dental & Medical Professionals"
           seoDescription="Doctor loans ₹5 Lakh to ₹75 Lakh for dental clinic setup, MBBS practice expansion & equipment purchase — tenures up to 7 years and rates starting 9.75% p.a."
           mobileHeights={{ xs: "350px", sm: "700px", md: "850px" }}

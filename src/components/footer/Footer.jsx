@@ -245,6 +245,7 @@ const Footer = () => {
                   "Business Loan",
                   "Personal Loan",
                   "Loan Against Property",
+                  "Education Loan",
                   "Doctors and Professionals",
                   // "Check Cibil Score",
                   "Download Cibil Report",

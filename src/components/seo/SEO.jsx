@@ -46,6 +46,12 @@ const ROUTE_META = {
       "Unlock the value of your property with a loan against property (LAP) from F2 Fintech. Get up to ₹10 crore at low interest rates with flexible repayment options across India.",
     keywords: "loan against property India, LAP low interest rate India, property loan without income proof India, mortgage loan India 2026, loan against residential property India, LAP up to 10 crore",
   },
+  "/education-loan": {
+    title: "Education Loan India | Study in India & Abroad from 7.90% p.a. | F2 Fintech",
+    description:
+      "Get an education loan in India for domestic and overseas higher studies. Compare rates starting 7.90% p.a. across SBI, Bank of Baroda, Axis, ICICI & top lenders.",
+    keywords: "education loan India, study abroad education loan, student loan interest rate India, SBI education loan, MBBS education loan India, F2 Fintech education loan",
+  },
   "/unsecured-business-loan": {
     title: "Unsecured Business Loan India | No Collateral MSME Loan | F2 Fintech",
     description:

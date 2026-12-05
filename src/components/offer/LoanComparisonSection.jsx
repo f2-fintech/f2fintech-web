@@ -46,6 +46,7 @@ const PRODUCT_TYPE_MAP = {
   "Doctor Loan": "doctor-loan",
   "Personal Loan": "personal-loan",
   "Business Loan": "business-loan",
+  "Education Loan": "education-loan",
 };
 
 const PRODUCT_TYPE_GROUPS = [
@@ -55,7 +56,7 @@ const PRODUCT_TYPE_GROUPS = [
   },
   {
     heading: "Unsecured Loans",
-    options: ["Doctor Loan", "Personal Loan", "Business Loan"],
+    options: ["Doctor Loan", "Personal Loan", "Business Loan", "Education Loan"],
   },
 ];
 
@@ -162,6 +163,16 @@ const LOAN_DESCRIPTIONS = {
       "Fuel your business growth only with F2 Fintech. Compare collateral-free business loan interest rates, tenure options, and processing fees offered by leading banks and NBFCs in 2026.",
     expandedText:
       " Find the right working capital loan, machinery loan, or MSME loan scheme to take your business to the next level with customized repayment structures.",
+  },
+  "education-loan": {
+    titleHighlight: "Education Loan Interest Rates",
+    titleRest: " & Study Abroad Offers Across Banks - 2026",
+    updatedText:
+      "Updated on 16-6-2026 Written by Ramandeep Sadana, Credit Expert with over 10 years of experience",
+    introText:
+      "Invest in your future with F2 Fintech. Compare education loan interest rates starting at 7.90% p.a., moratorium benefits, and processing fees across SBI, Bank of Baroda, Axis, ICICI, and leading NBFCs in 2026.",
+    expandedText:
+      " Cover tuition fees, hostel accommodation, and essential study expenses for domestic and international programs with flexible repayment tenures up to 15 years.",
   },
 };
 
