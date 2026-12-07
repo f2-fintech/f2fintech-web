@@ -25,7 +25,7 @@ function renderActionLink(label, href, key, { isBold = false } = {}) {
         borderRadius: 1.5,
         textDecoration: "none",
         fontWeight: isBold || isWhatsApp || isGmail ? 700 : 600,
-        fontSize: "0.82rem",
+        fontSize: "0.73rem",
         color: isWhatsApp ? "#15803d" : "#1d4ed8",
         bgcolor: isWhatsApp ? "#f0fdf4" : isGmail ? "#eff6ff" : "transparent",
         border: isWhatsApp
@@ -101,7 +101,7 @@ function renderInline(text, keyPrefix = "inl") {
               borderRadius: 1,
               bgcolor: "#f1f5f9",
               color: "#1e293b",
-              fontSize: "0.78rem",
+              fontSize: "0.69rem",
               fontFamily: "monospace",
               border: "1px solid #e2e8f0",
             }}
@@ -139,7 +139,7 @@ function renderBulletBody(rawContent, keyPrefix) {
     const label = kvMatch[1].replace(/:\s*$/, "").trim();
     const rest = kvMatch[2].trim();
     return (
-      <Typography variant="body2" sx={{ color: "#334155", fontSize: "0.84rem", lineHeight: 1.55 }}>
+      <Typography variant="body2" sx={{ color: "#334155", fontSize: "0.74rem", lineHeight: 1.48 }}>
         <Box component="span" sx={{ fontWeight: 700, color: "#0f172a" }}>
           {label}:
         </Box>{" "}
@@ -148,7 +148,7 @@ function renderBulletBody(rawContent, keyPrefix) {
     );
   }
   return (
-    <Typography variant="body2" sx={{ color: "#334155", fontSize: "0.84rem", lineHeight: 1.55 }}>
+    <Typography variant="body2" sx={{ color: "#334155", fontSize: "0.74rem", lineHeight: 1.48 }}>
       {renderInline(rawContent, keyPrefix)}
     </Typography>
   );
@@ -222,7 +222,7 @@ export default function ChatMessageContent({ text }) {
             sx={{
               fontWeight: 700,
               color: "#0f172a",
-              fontSize: level <= 2 ? "0.94rem" : "0.87rem",
+              fontSize: level <= 2 ? "0.81rem" : "0.76rem",
               lineHeight: 1.35,
             }}
           >
@@ -249,7 +249,7 @@ export default function ChatMessageContent({ text }) {
               <TableHead sx={{ bgcolor: "#f1f5f9" }}>
                 <TableRow>
                   {block.headers.map((h, hIdx) => (
-                    <TableCell key={hIdx} sx={{ fontWeight: 700, fontSize: "0.76rem", color: "#0f172a", py: 0.8 }}>
+                    <TableCell key={hIdx} sx={{ fontWeight: 700, fontSize: "0.69rem", color: "#0f172a", py: 0.65 }}>
                       {renderInline(h, `th-${i}-${hIdx}`)}
                     </TableCell>
                   ))}
@@ -259,7 +259,7 @@ export default function ChatMessageContent({ text }) {
                 {block.bodyRows.map((row, rIdx) => (
                   <TableRow key={rIdx} hover>
                     {row.map((cell, cIdx) => (
-                      <TableCell key={cIdx} sx={{ fontSize: "0.76rem", color: "#334155", py: 0.75 }}>
+                      <TableCell key={cIdx} sx={{ fontSize: "0.69rem", color: "#334155", py: 0.6 }}>
                         {renderInline(cell, `td-${i}-${rIdx}-${cIdx}`)}
                       </TableCell>
                     ))}
@@ -355,12 +355,12 @@ export default function ChatMessageContent({ text }) {
             >
               <Box
                 sx={{
-                  width: 20,
-                  height: 20,
+                  width: 18,
+                  height: 18,
                   borderRadius: "50%",
                   bgcolor: "#eef2ff",
                   color: "#3244e6",
-                  fontSize: "0.72rem",
+                  fontSize: "0.65rem",
                   fontWeight: 800,
                   display: "flex",
                   alignItems: "center",
@@ -388,9 +388,9 @@ export default function ChatMessageContent({ text }) {
         variant="body2"
         sx={{
           color: "#1e293b",
-          fontSize: "0.855rem",
-          lineHeight: 1.6,
-          mb: 0.8,
+          fontSize: "0.75rem",
+          lineHeight: 1.5,
+          mb: 0.7,
           "&:last-child": { mb: 0 },
         }}
       >

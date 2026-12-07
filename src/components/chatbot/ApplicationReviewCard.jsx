@@ -16,14 +16,14 @@ import { ChatbotAPI } from "../../apis/ChatbotAPI";
 function FieldItem({ label, value }) {
   return (
     <Box sx={{ minWidth: 0 }}>
-      <Typography variant="caption" color="#64748b" display="block" sx={{ fontSize: "0.68rem" }}>
+      <Typography variant="caption" color="#64748b" display="block" sx={{ fontSize: "0.59rem" }}>
         {label}
       </Typography>
       <Typography
         variant="caption"
         fontWeight={700}
         color="#0f172a"
-        sx={{ fontSize: "0.75rem", wordBreak: "break-word" }}
+        sx={{ fontSize: "0.65rem", wordBreak: "break-word" }}
       >
         {value || "Not Provided"}
       </Typography>
@@ -98,7 +98,7 @@ export default function ApplicationReviewCard({
       >
         <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.2 }}>
           <Verified sx={{ color: "#10b981" }} />
-          <Typography variant="subtitle1" fontWeight={800} color="#065f46" sx={{ fontSize: "0.95rem" }}>
+          <Typography variant="subtitle1" fontWeight={800} color="#065f46" sx={{ fontSize: "0.83rem" }}>
             Loan Application Submitted Successfully!
           </Typography>
         </Stack>
@@ -111,14 +111,14 @@ export default function ApplicationReviewCard({
               sx={{ p: 1.2, borderRadius: 2, border: "1px solid #bbf7d0", bgcolor: "#ffffff" }}
             >
               <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={0.5}>
-                <Typography variant="body2" fontWeight={700} color="#0f172a" sx={{ fontSize: "0.82rem" }}>
+                <Typography variant="body2" fontWeight={700} color="#0f172a" sx={{ fontSize: "0.71rem" }}>
                   App #{app.applicationNo} • {app.provider}
                 </Typography>
                 <Chip
                   size="small"
                   label={app.status || app.trackingStatus || "submitted"}
                   color="success"
-                  sx={{ fontWeight: 700, height: 20, fontSize: "0.66rem" }}
+                  sx={{ fontWeight: 700, height: 20, fontSize: "0.58rem" }}
                 />
               </Stack>
               <Typography variant="caption" color="#475569">
@@ -188,7 +188,7 @@ export default function ApplicationReviewCard({
           size="small"
           label={canSubmit ? "Ready to Submit" : "Missing Required Details"}
           color={canSubmit ? "success" : "warning"}
-          sx={{ fontWeight: 700, fontSize: "0.68rem", height: 22 }}
+          sx={{ fontWeight: 700, fontSize: "0.59rem", height: 22 }}
         />
       </Stack>
 
@@ -256,14 +256,14 @@ export default function ApplicationReviewCard({
               label={`${d.label}: ${uploaded ? "Uploaded" : d.required ? "Missing" : "Optional"}`}
               color={uploaded ? "success" : d.required ? "error" : "default"}
               variant="outlined"
-              sx={{ fontSize: "0.66rem" }}
+              sx={{ fontSize: "0.58rem" }}
             />
           );
         })}
       </Box>
 
       {!canSubmit && (
-        <Alert severity="warning" sx={{ mb: 1.2, py: 0.4, fontSize: "0.74rem" }}>
+        <Alert severity="warning" sx={{ mb: 1.2, py: 0.4, fontSize: "0.64rem" }}>
           Missing items:{" "}
           {[
             ...(data.missingPersonal || []),
@@ -275,7 +275,7 @@ export default function ApplicationReviewCard({
       )}
 
       {submitError && (
-        <Alert severity="error" sx={{ mb: 1.2, py: 0.4, fontSize: "0.74rem" }}>
+        <Alert severity="error" sx={{ mb: 1.2, py: 0.4, fontSize: "0.64rem" }}>
           {submitError}
         </Alert>
       )}

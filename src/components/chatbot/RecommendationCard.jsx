@@ -51,7 +51,7 @@ export default function RecommendationCard({ data, onApplyProvider }) {
                   size="small"
                   label={`#${idx + 1} Match`}
                   color={idx === 0 ? "success" : "primary"}
-                  sx={{ fontWeight: 700, height: 22, fontSize: "0.7rem" }}
+                  sx={{ fontWeight: 700, height: 22, fontSize: "0.61rem" }}
                 />
                 <Typography variant="body2" fontWeight={700} color="#0f172a">
                   {rec.providerName}
@@ -76,7 +76,7 @@ export default function RecommendationCard({ data, onApplyProvider }) {
                     textTransform: "none",
                     borderRadius: 2,
                     fontWeight: 600,
-                    fontSize: "0.74rem",
+                    fontSize: "0.64rem",
                   }}
                 >
                   Apply Now
@@ -129,7 +129,7 @@ export default function RecommendationCard({ data, onApplyProvider }) {
       <Alert
         icon={<VerifiedUser fontSize="small" />}
         severity="info"
-        sx={{ mt: 1.5, borderRadius: 2, py: 0.5, fontSize: "0.74rem" }}
+        sx={{ mt: 1.5, borderRadius: 2, py: 0.5, fontSize: "0.64rem" }}
       >
         {data.approvalDisclaimer}
       </Alert>

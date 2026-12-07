@@ -80,13 +80,13 @@ const inputSx = {
   "& .MuiOutlinedInput-root": {
     borderRadius: 2,
     bgcolor: "#ffffff",
-    fontSize: "0.84rem",
+    fontSize: "0.73rem",
     "& fieldset": { borderColor: "#cbd5e1" },
     "&:hover fieldset": { borderColor: "#3244e6" },
     "&.Mui-focused fieldset": { borderColor: "#3244e6", borderWidth: "1.5px" },
   },
   "& .MuiInputLabel-root": {
-    fontSize: "0.82rem",
+    fontSize: "0.71rem",
     color: "#475569",
     "&.Mui-focused": { color: "#3244e6" },
   },
@@ -140,7 +140,7 @@ function CheckboxChoiceCard({
             variant="caption"
             fontWeight={checked ? 700 : 600}
             color="#0f172a"
-            sx={{ fontSize: compact ? "0.75rem" : "0.78rem", lineHeight: 1.25 }}
+            sx={{ fontSize: compact ? "0.65rem" : "0.68rem", lineHeight: 1.25 }}
           >
             {label}
           </Typography>
@@ -163,7 +163,7 @@ function CheckboxChoiceCard({
           <Typography
             variant="caption"
             color="#64748b"
-            sx={{ display: "block", fontSize: "0.66rem", lineHeight: 1.2 }}
+            sx={{ display: "block", fontSize: "0.58rem", lineHeight: 1.2 }}
           >
             {sublabel}
           </Typography>
@@ -927,14 +927,14 @@ export default function GuidedApplicationCard({
               variant="subtitle2"
               fontWeight={700}
               color="#0f172a"
-              sx={{ fontSize: compact ? "0.82rem" : "0.9rem", lineHeight: 1.25 }}
+              sx={{ fontSize: compact ? "0.71rem" : "0.78rem", lineHeight: 1.25 }}
             >
               {currentMeta.title}
             </Typography>
             <Typography
               variant="caption"
               color="#64748b"
-              sx={{ display: "block", fontSize: "0.66rem", lineHeight: 1.2 }}
+              sx={{ display: "block", fontSize: "0.58rem", lineHeight: 1.2 }}
               noWrap
             >
               {`Step ${stepIndex + 1} of ${STEPS_META.length} • Official Loan Application`}
@@ -951,7 +951,7 @@ export default function GuidedApplicationCard({
             border: submitDone ? "1px solid #86efac" : "1px solid #c7d2fe",
             color: submitDone ? "#047857" : "#1d2ebd",
             fontWeight: 700,
-            fontSize: "0.68rem",
+            fontSize: "0.59rem",
             flexShrink: 0,
           }}
         />
@@ -989,7 +989,7 @@ export default function GuidedApplicationCard({
               label={formatINR(amount)}
               sx={{
                 height: 22,
-                fontSize: "0.68rem",
+                fontSize: "0.59rem",
                 fontWeight: 700,
                 bgcolor: "#eef2ff",
                 color: "#1d2ebd",
@@ -1004,7 +1004,7 @@ export default function GuidedApplicationCard({
               label={`${getLoanTypeLabel(loanType)} (${loanCategory === "secured" ? "Secured" : "Unsecured"})`}
               sx={{
                 height: 22,
-                fontSize: "0.68rem",
+                fontSize: "0.59rem",
                 fontWeight: 600,
                 bgcolor: "#ffffff",
                 border: "1px solid #cbd5e1",
@@ -1020,7 +1020,7 @@ export default function GuidedApplicationCard({
               label={tenure}
               sx={{
                 height: 22,
-                fontSize: "0.68rem",
+                fontSize: "0.59rem",
                 fontWeight: 600,
                 bgcolor: "#ffffff",
                 border: "1px solid #cbd5e1",
@@ -1042,7 +1042,7 @@ export default function GuidedApplicationCard({
               }
               sx={{
                 height: 22,
-                fontSize: "0.68rem",
+                fontSize: "0.59rem",
                 fontWeight: 600,
                 bgcolor: "#ecfdf5",
                 border: "1px solid #a7f3d0",
@@ -1055,13 +1055,13 @@ export default function GuidedApplicationCard({
 
       <Box sx={{ p: compact ? 1.5 : 2 }}>
         {duplicateWarning && (
-          <Alert severity="warning" sx={{ mb: 1.5, borderRadius: 2, py: 0.5, fontSize: "0.76rem" }}>
+          <Alert severity="warning" sx={{ mb: 1.5, borderRadius: 2, py: 0.5, fontSize: "0.66rem" }}>
             {duplicateWarning.message}
           </Alert>
         )}
 
         {serverError && (
-          <Alert severity="error" sx={{ mb: 1.5, borderRadius: 2, py: 0.5, fontSize: "0.76rem" }}>
+          <Alert severity="error" sx={{ mb: 1.5, borderRadius: 2, py: 0.5, fontSize: "0.66rem" }}>
             {serverError}
           </Alert>
         )}
@@ -1069,7 +1069,7 @@ export default function GuidedApplicationCard({
         {/* STEP 1: LOAN AMOUNT */}
         {currentMeta.key === "amount" && (
           <Stack spacing={1.5}>
-            <Typography variant="body2" fontWeight={600} color="#1e293b" sx={{ fontSize: "0.84rem" }}>
+            <Typography variant="body2" fontWeight={600} color="#1e293b" sx={{ fontSize: "0.73rem" }}>
               How much loan amount do you require?
             </Typography>
 
@@ -1130,7 +1130,7 @@ export default function GuidedApplicationCard({
                         borderRadius: 99,
                         textTransform: "none",
                         fontWeight: 700,
-                        fontSize: "0.73rem",
+                        fontSize: "0.64rem",
                         bgcolor: selected ? "#3244e6" : "#f1f5f9",
                         color: selected ? "#ffffff" : "#1e293b",
                         borderColor: selected ? "#1d2ebd" : "#cbd5e1",
@@ -1155,7 +1155,7 @@ export default function GuidedApplicationCard({
         {/* STEP 2: LOAN TYPE (SECURED & UNSECURED CHECKBOXES) */}
         {currentMeta.key === "loan_type" && (
           <Stack spacing={1.5}>
-            <Typography variant="body2" fontWeight={600} color="#1e293b" sx={{ fontSize: "0.84rem" }}>
+            <Typography variant="body2" fontWeight={600} color="#1e293b" sx={{ fontSize: "0.73rem" }}>
               Select your Loan Type (categorized by Unsecured & Secured loans):
             </Typography>
 
@@ -1164,9 +1164,9 @@ export default function GuidedApplicationCard({
                 <Chip
                   size="small"
                   label="Unsecured Loans"
-                  sx={{ height: 20, fontSize: "0.68rem", fontWeight: 700, bgcolor: "#eef2ff", color: "#1d2ebd" }}
+                  sx={{ height: 20, fontSize: "0.59rem", fontWeight: 700, bgcolor: "#eef2ff", color: "#1d2ebd" }}
                 />
-                <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.68rem" }}>
+                <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.59rem" }}>
                   No collateral • 1–8 yrs
                 </Typography>
               </Stack>
@@ -1194,9 +1194,9 @@ export default function GuidedApplicationCard({
                 <Chip
                   size="small"
                   label="Secured Loans"
-                  sx={{ height: 20, fontSize: "0.68rem", fontWeight: 700, bgcolor: "#ecfdf5", color: "#047857" }}
+                  sx={{ height: 20, fontSize: "0.59rem", fontWeight: 700, bgcolor: "#ecfdf5", color: "#047857" }}
                 />
-                <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.68rem" }}>
+                <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.59rem" }}>
                   Asset-backed • 5–30 yrs
                 </Typography>
               </Stack>
@@ -1231,7 +1231,7 @@ export default function GuidedApplicationCard({
         {currentMeta.key === "tenure" && (
           <Stack spacing={1.4}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={0.8}>
-              <Typography variant="body2" fontWeight={600} color="#1e293b" sx={{ fontSize: "0.84rem" }}>
+              <Typography variant="body2" fontWeight={600} color="#1e293b" sx={{ fontSize: "0.73rem" }}>
                 {`Select a comfortable tenure for your ${getLoanTypeLabel(loanType)}:`}
               </Typography>
               <Chip
@@ -1243,7 +1243,7 @@ export default function GuidedApplicationCard({
                 }
                 sx={{
                   height: 20,
-                  fontSize: "0.66rem",
+                  fontSize: "0.58rem",
                   fontWeight: 700,
                   bgcolor: loanCategory === "secured" ? "#ecfdf5" : "#eef2ff",
                   color: loanCategory === "secured" ? "#047857" : "#1d2ebd",
@@ -1286,14 +1286,14 @@ export default function GuidedApplicationCard({
         {currentMeta.key === "providers" && (
           <Stack spacing={1.25}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={0.5}>
-              <Typography variant="body2" fontWeight={600} color="#1e293b" sx={{ fontSize: "0.84rem" }}>
+              <Typography variant="body2" fontWeight={600} color="#1e293b" sx={{ fontSize: "0.73rem" }}>
                 Select Lending Partners (Check one or multiple):
               </Typography>
               {selectedProviders.length > 0 && (
                 <Chip
                   size="small"
                   label={`${selectedProviders.length} selected`}
-                  sx={{ height: 20, fontSize: "0.66rem", fontWeight: 700, bgcolor: "#eef2ff", color: "#1d2ebd" }}
+                  sx={{ height: 20, fontSize: "0.58rem", fontWeight: 700, bgcolor: "#eef2ff", color: "#1d2ebd" }}
                 />
               )}
             </Stack>
@@ -1406,7 +1406,7 @@ export default function GuidedApplicationCard({
                           sx={{
                             ...inputSx,
                             width: compact ? "100%" : 155,
-                            "& input": { py: 0.6, fontSize: "0.78rem", fontWeight: 700 },
+                            "& input": { py: 0.6, fontSize: "0.68rem", fontWeight: 700 },
                           }}
                         />
                       </Stack>
@@ -1466,10 +1466,10 @@ export default function GuidedApplicationCard({
                       setLeadType(e.target.value);
                       clearError("lead_type");
                     }}
-                    sx={{ borderRadius: 2, bgcolor: "#ffffff", fontSize: "0.84rem" }}
+                    sx={{ borderRadius: 2, bgcolor: "#ffffff", fontSize: "0.73rem" }}
                   >
                     {LEAD_TYPE_OPTIONS.map((lt) => (
-                      <MenuItem key={lt.value} value={lt.value} sx={{ fontSize: "0.84rem" }}>
+                      <MenuItem key={lt.value} value={lt.value} sx={{ fontSize: "0.73rem" }}>
                         {lt.label}
                       </MenuItem>
                     ))}
@@ -1519,7 +1519,7 @@ export default function GuidedApplicationCard({
                       <Chip
                         size="small"
                         label={`LOAN RECORD #${idx + 1}`}
-                        sx={{ height: 20, fontSize: "0.65rem", fontWeight: 700, bgcolor: "#eef2ff", color: "#1d2ebd" }}
+                        sx={{ height: 20, fontSize: "0.58rem", fontWeight: 700, bgcolor: "#eef2ff", color: "#1d2ebd" }}
                       />
                       {existingLoans.length > 1 && (
                         <IconButton
@@ -1546,28 +1546,28 @@ export default function GuidedApplicationCard({
                         fullWidth
                         error={Boolean(fieldErrors[`existing_${idx}_which_loan`])}
                       >
-                        <InputLabel sx={{ fontSize: "0.8rem" }}>Loan Type*</InputLabel>
+                        <InputLabel sx={{ fontSize: "0.7rem" }}>Loan Type*</InputLabel>
                         <Select
                           label="Loan Type*"
                           value={loan.which_loan}
                           onChange={(e) =>
                             handleExistingLoanRowChange(idx, "which_loan", e.target.value)
                           }
-                          sx={{ borderRadius: 2, bgcolor: "#ffffff", fontSize: "0.8rem" }}
+                          sx={{ borderRadius: 2, bgcolor: "#ffffff", fontSize: "0.7rem" }}
                         >
-                          <MenuItem disabled sx={{ fontWeight: 700, bgcolor: "#f1f5f9", fontSize: "0.75rem" }}>
+                          <MenuItem disabled sx={{ fontWeight: 700, bgcolor: "#f1f5f9", fontSize: "0.65rem" }}>
                             Unsecured
                           </MenuItem>
                           {LOAN_TYPES_BY_CATEGORY.unsecured.map((l) => (
-                            <MenuItem key={l.value} value={l.value} sx={{ fontSize: "0.8rem" }}>
+                            <MenuItem key={l.value} value={l.value} sx={{ fontSize: "0.7rem" }}>
                               {l.label}
                             </MenuItem>
                           ))}
-                          <MenuItem disabled sx={{ fontWeight: 700, bgcolor: "#f1f5f9", fontSize: "0.75rem" }}>
+                          <MenuItem disabled sx={{ fontWeight: 700, bgcolor: "#f1f5f9", fontSize: "0.65rem" }}>
                             Secured
                           </MenuItem>
                           {LOAN_TYPES_BY_CATEGORY.secured.map((l) => (
-                            <MenuItem key={l.value} value={l.value} sx={{ fontSize: "0.8rem" }}>
+                            <MenuItem key={l.value} value={l.value} sx={{ fontSize: "0.7rem" }}>
                               {l.label}
                             </MenuItem>
                           ))}
@@ -1622,7 +1622,7 @@ export default function GuidedApplicationCard({
                     textTransform: "none",
                     borderRadius: 2,
                     fontWeight: 600,
-                    fontSize: "0.76rem",
+                    fontSize: "0.66rem",
                   }}
                 >
                   Add Additional Loan
@@ -1912,7 +1912,7 @@ export default function GuidedApplicationCard({
               />
 
               <FormControl size="small" fullWidth error={Boolean(fieldErrors.state)}>
-                <InputLabel sx={{ fontSize: "0.82rem" }}>State*</InputLabel>
+                <InputLabel sx={{ fontSize: "0.71rem" }}>State*</InputLabel>
                 <Select
                   label="State*"
                   value={stateName}
@@ -1920,10 +1920,10 @@ export default function GuidedApplicationCard({
                     setStateName(e.target.value);
                     clearError("state");
                   }}
-                  sx={{ borderRadius: 2, bgcolor: "#ffffff", fontSize: "0.84rem" }}
+                  sx={{ borderRadius: 2, bgcolor: "#ffffff", fontSize: "0.73rem" }}
                 >
                   {INDIAN_STATES.map((st) => (
-                    <MenuItem key={st} value={st} sx={{ fontSize: "0.82rem" }}>
+                    <MenuItem key={st} value={st} sx={{ fontSize: "0.71rem" }}>
                       {st}
                     </MenuItem>
                   ))}
@@ -1985,7 +1985,7 @@ export default function GuidedApplicationCard({
                   />
                 }
                 label={
-                  <Typography variant="caption" color="#475569" sx={{ fontSize: "0.72rem", lineHeight: 1.4 }}>
+                  <Typography variant="caption" color="#475569" sx={{ fontSize: "0.63rem", lineHeight: 1.4 }}>
                     I agree to opt for the products and services of <strong>F2 Fintech</strong> and consent to the T&C, Privacy Policy & Credit Terms.
                   </Typography>
                 }
@@ -2001,7 +2001,7 @@ export default function GuidedApplicationCard({
                   />
                 }
                 label={
-                  <Typography variant="caption" color="#475569" sx={{ fontSize: "0.72rem" }}>
+                  <Typography variant="caption" color="#475569" sx={{ fontSize: "0.63rem" }}>
                     Enable WhatsApp updates for loan status and offers
                   </Typography>
                 }
@@ -2019,7 +2019,7 @@ export default function GuidedApplicationCard({
         {/* STEP 8: FINANCIAL & CATEGORY SPECIFIC DETAILS */}
         {currentMeta.key === "financial" && (
           <Stack spacing={1.25}>
-            <Typography variant="body2" fontWeight={600} color="#1e293b" sx={{ fontSize: "0.84rem" }}>
+            <Typography variant="body2" fontWeight={600} color="#1e293b" sx={{ fontSize: "0.73rem" }}>
               Enter your annual income & existing financial obligations:
             </Typography>
 
@@ -2115,15 +2115,15 @@ export default function GuidedApplicationCard({
                     sx={inputSx}
                   />
                   <FormControl size="small" fullWidth>
-                    <InputLabel sx={{ fontSize: "0.82rem" }}>Business Entity Type</InputLabel>
+                    <InputLabel sx={{ fontSize: "0.71rem" }}>Business Entity Type</InputLabel>
                     <Select
                       label="Business Entity Type"
                       value={businessEntityType}
                       onChange={(e) => setBusinessEntityType(e.target.value)}
-                      sx={{ borderRadius: 2, bgcolor: "#ffffff", fontSize: "0.84rem" }}
+                      sx={{ borderRadius: 2, bgcolor: "#ffffff", fontSize: "0.73rem" }}
                     >
                       {BUSINESS_ENTITY_OPTIONS.map((b) => (
-                        <MenuItem key={b.value} value={b.value} sx={{ fontSize: "0.82rem" }}>
+                        <MenuItem key={b.value} value={b.value} sx={{ fontSize: "0.71rem" }}>
                           {b.label}
                         </MenuItem>
                       ))}
@@ -2264,7 +2264,7 @@ export default function GuidedApplicationCard({
                 textTransform: "none",
                 borderRadius: 2,
                 fontWeight: 600,
-                fontSize: "0.78rem",
+                fontSize: "0.68rem",
                 "&:hover": { borderColor: "#3244e6", color: "#1d2ebd", bgcolor: "#f8faff" },
                 "&.Mui-disabled": { color: "#cbd5e1", borderColor: "#f1f5f9" },
               }}
@@ -2292,7 +2292,7 @@ export default function GuidedApplicationCard({
                   textTransform: "none",
                   borderRadius: 2,
                   fontWeight: 700,
-                  fontSize: "0.8rem",
+                  fontSize: "0.7rem",
                   px: 2.2,
                   py: 0.75,
                   "&:hover": {
@@ -2318,7 +2318,7 @@ export default function GuidedApplicationCard({
           sx={{ mt: 1.2, pt: 0.8, borderTop: "1px dashed #e2e8f0" }}
         >
           <Security sx={{ fontSize: 13, color: "#64748b" }} />
-          <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.66rem" }}>
+          <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.58rem" }}>
             256-bit encrypted draft • Matches F2Fintech official application intake
           </Typography>
         </Stack>

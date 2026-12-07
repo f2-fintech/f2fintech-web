@@ -64,7 +64,7 @@ export default function CareerOpeningsCard({
                 variant="subtitle2"
                 fontWeight={700}
                 color="#0f172a"
-                sx={{ fontSize: isCompact ? "0.86rem" : "0.92rem", lineHeight: 1.3 }}
+                sx={{ fontSize: isCompact ? "0.75rem" : "0.8rem", lineHeight: 1.3 }}
               >
                 {job.title}
               </Typography>
@@ -73,7 +73,7 @@ export default function CareerOpeningsCard({
                 label={statusLabel}
                 sx={{
                   height: 22,
-                  fontSize: "0.7rem",
+                  fontSize: "0.61rem",
                   fontWeight: 700,
                   flexShrink: 0,
                   ...getStatusChipColors(statusLabel),
@@ -123,14 +123,14 @@ export default function CareerOpeningsCard({
                 size="small"
                 variant="contained"
                 disableElevation
-                endIcon={<ArrowForward sx={{ fontSize: "0.85rem !important" }} />}
+                endIcon={<ArrowForward sx={{ fontSize: "0.74rem !important" }} />}
                 onClick={() => onApplyJob?.(job)}
                 sx={{
                   bgcolor: "#3244e6",
                   color: "#ffffff",
                   textTransform: "none",
                   fontWeight: 700,
-                  fontSize: isCompact ? "0.75rem" : "0.78rem",
+                  fontSize: isCompact ? "0.65rem" : "0.68rem",
                   borderRadius: 2,
                   px: 1.5,
                   py: 0.45,

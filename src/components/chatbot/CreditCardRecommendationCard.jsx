@@ -68,7 +68,7 @@ export default function CreditCardRecommendationCard({
               label={pill}
               sx={{
                 fontWeight: 600,
-                fontSize: "0.7rem",
+                fontSize: "0.61rem",
                 height: 22,
                 bgcolor: "#eff6ff",
                 color: "#1e3a8a",
@@ -86,7 +86,7 @@ export default function CreditCardRecommendationCard({
             mb: 1.25,
             py: 0.4,
             borderRadius: 2,
-            fontSize: "0.73rem",
+            fontSize: "0.64rem",
             "& .MuiAlert-message": { py: 0.3 },
           }}
         >
@@ -147,7 +147,7 @@ export default function CreditCardRecommendationCard({
                       size="small"
                       label={isBest ? "#1 Best Fit" : `#${idx + 1} Match`}
                       color={isBest ? "success" : "primary"}
-                      sx={{ fontWeight: 700, height: 20, fontSize: "0.66rem" }}
+                      sx={{ fontWeight: 700, height: 20, fontSize: "0.58rem" }}
                     />
                     {card.bankName && (
                       <Typography variant="caption" fontWeight={700} color="#475569">
@@ -155,7 +155,7 @@ export default function CreditCardRecommendationCard({
                       </Typography>
                     )}
                     {card.network && (
-                      <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.68rem" }}>
+                      <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.59rem" }}>
                         • {card.network}
                       </Typography>
                     )}
@@ -165,7 +165,7 @@ export default function CreditCardRecommendationCard({
                     variant="body2"
                     fontWeight={700}
                     color="#0f172a"
-                    sx={{ fontSize: isCompact ? "0.82rem" : "0.88rem", lineHeight: 1.3 }}
+                    sx={{ fontSize: isCompact ? "0.71rem" : "0.77rem", lineHeight: 1.3 }}
                   >
                     {card.name}
                   </Typography>
@@ -181,7 +181,7 @@ export default function CreditCardRecommendationCard({
                 }}
               >
                 <Box>
-                  <Typography variant="caption" color="#64748b" display="block" sx={{ fontSize: "0.68rem" }}>
+                  <Typography variant="caption" color="#64748b" display="block" sx={{ fontSize: "0.59rem" }}>
                     Joining Fee
                   </Typography>
                   <Typography
@@ -194,7 +194,7 @@ export default function CreditCardRecommendationCard({
                 </Box>
 
                 <Box>
-                  <Typography variant="caption" color="#64748b" display="block" sx={{ fontSize: "0.68rem" }}>
+                  <Typography variant="caption" color="#64748b" display="block" sx={{ fontSize: "0.59rem" }}>
                     Annual Fee
                   </Typography>
                   <Typography
@@ -208,7 +208,7 @@ export default function CreditCardRecommendationCard({
 
                 {card.estimatedSaving && (
                   <Box>
-                    <Typography variant="caption" color="#64748b" display="block" sx={{ fontSize: "0.68rem" }}>
+                    <Typography variant="caption" color="#64748b" display="block" sx={{ fontSize: "0.59rem" }}>
                       Est. Annual Savings
                     </Typography>
                     <Typography variant="caption" fontWeight={700} color="#1d2ebd">
@@ -225,7 +225,7 @@ export default function CreditCardRecommendationCard({
                     {card.reasons.slice(0, 3).map((reason, rIdx) => (
                       <Stack key={rIdx} direction="row" spacing={0.6} alignItems="flex-start">
                         <CheckCircle sx={{ color: "#10b981", fontSize: 13, mt: 0.25, flexShrink: 0 }} />
-                        <Typography variant="caption" color="#334155" sx={{ lineHeight: 1.35, fontSize: "0.73rem" }}>
+                        <Typography variant="caption" color="#334155" sx={{ lineHeight: 1.35, fontSize: "0.64rem" }}>
                           {reason}
                         </Typography>
                       </Stack>
@@ -239,7 +239,7 @@ export default function CreditCardRecommendationCard({
                   size="small"
                   variant="contained"
                   disableElevation
-                  endIcon={<ArrowForward sx={{ fontSize: "0.82rem !important" }} />}
+                  endIcon={<ArrowForward sx={{ fontSize: "0.71rem !important" }} />}
                   onClick={() => onNavigate?.(cardRoute)}
                   sx={{
                     bgcolor: "#3244e6",
@@ -247,7 +247,7 @@ export default function CreditCardRecommendationCard({
                     textTransform: "none",
                     borderRadius: 2,
                     fontWeight: 700,
-                    fontSize: "0.73rem",
+                    fontSize: "0.64rem",
                     px: 1.4,
                     py: 0.45,
                     "&:hover": { bgcolor: "#1d2ebd" },
@@ -271,7 +271,7 @@ export default function CreditCardRecommendationCard({
       >
         <Stack direction="row" spacing={0.5} alignItems="center">
           <VerifiedUser sx={{ color: "#64748b", fontSize: 14 }} />
-          <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.7rem" }}>
+          <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.61rem" }}>
             Final card approval depends on issuer KYC & policy checks.
           </Typography>
         </Stack>
@@ -279,7 +279,7 @@ export default function CreditCardRecommendationCard({
         <Button
           size="small"
           variant="outlined"
-          endIcon={<OpenInNew sx={{ fontSize: "0.8rem !important" }} />}
+          endIcon={<OpenInNew sx={{ fontSize: "0.7rem !important" }} />}
           onClick={() => onNavigate?.("/cards")}
           sx={{
             textTransform: "none",
@@ -287,7 +287,7 @@ export default function CreditCardRecommendationCard({
             borderColor: "#bfdbfe",
             color: "#1e3a8a",
             fontWeight: 700,
-            fontSize: "0.72rem",
+            fontSize: "0.63rem",
             py: 0.35,
             "&:hover": {
               bgcolor: "#1d2ebd",

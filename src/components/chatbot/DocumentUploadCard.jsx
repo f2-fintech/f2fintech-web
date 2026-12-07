@@ -110,10 +110,10 @@ export default function DocumentUploadCard({
         <Stack direction="row" spacing={0.9} alignItems="center" sx={{ minWidth: 0 }}>
           <Description sx={{ color: "#7c3aed" }} fontSize="small" />
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="subtitle2" fontWeight={700} color="#0f172a" sx={{ fontSize: "0.84rem" }}>
+            <Typography variant="subtitle2" fontWeight={700} color="#0f172a" sx={{ fontSize: "0.73rem" }}>
               Application Document Checklist
             </Typography>
-            <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.7rem" }}>
+            <Typography variant="caption" color="#64748b" sx={{ fontSize: "0.61rem" }}>
               {data?.loanType || "Loan"} • Mandatory uploaded: {mandatoryDone}/{mandatoryItems.length}
             </Typography>
           </Box>
@@ -122,11 +122,11 @@ export default function DocumentUploadCard({
           size="small"
           label={allMandatoryUploaded ? "All Mandatory Ready" : "Pending Upload"}
           color={allMandatoryUploaded ? "success" : "warning"}
-          sx={{ fontWeight: 700, fontSize: "0.68rem", height: 22 }}
+          sx={{ fontWeight: 700, fontSize: "0.59rem", height: 22 }}
         />
       </Stack>
 
-      <Typography variant="caption" color="#64748b" sx={{ display: "block", mb: 1.2, fontSize: "0.7rem" }}>
+      <Typography variant="caption" color="#64748b" sx={{ display: "block", mb: 1.2, fontSize: "0.61rem" }}>
         Accepted formats: PDF, JPG, JPEG, PNG, WEBP, DOC, DOCX (max 10MB per file).
       </Typography>
 
@@ -165,7 +165,7 @@ export default function DocumentUploadCard({
                       variant="body2"
                       fontWeight={600}
                       color="#0f172a"
-                      sx={{ fontSize: "0.78rem", lineHeight: 1.3 }}
+                      sx={{ fontSize: "0.68rem", lineHeight: 1.3 }}
                     >
                       {doc.label}
                     </Typography>
@@ -182,7 +182,7 @@ export default function DocumentUploadCard({
                     <Typography
                       variant="caption"
                       color="#15803d"
-                      sx={{ display: "block", ml: 2.8, mt: 0.3, fontSize: "0.68rem", wordBreak: "break-word" }}
+                      sx={{ display: "block", ml: 2.8, mt: 0.3, fontSize: "0.59rem", wordBreak: "break-word" }}
                     >
                       Uploaded: {doc.files.map((f) => f.fileName).join(", ")}
                     </Typography>
@@ -199,7 +199,7 @@ export default function DocumentUploadCard({
                     textTransform: "none",
                     borderRadius: 2,
                     fontWeight: 600,
-                    fontSize: "0.74rem",
+                    fontSize: "0.64rem",
                     flexShrink: 0,
                     ...(uploaded
                       ? { borderColor: "#16a34a", color: "#15803d", bgcolor: "#ffffff" }
@@ -221,7 +221,7 @@ export default function DocumentUploadCard({
                 />
               )}
               {err && (
-                <Alert severity="error" sx={{ mt: 1, py: 0, fontSize: "0.72rem" }}>
+                <Alert severity="error" sx={{ mt: 1, py: 0, fontSize: "0.63rem" }}>
                   {err}
                 </Alert>
               )}

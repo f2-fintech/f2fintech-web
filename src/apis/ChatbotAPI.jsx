@@ -266,6 +266,14 @@ export const ChatbotAPI = {
     );
   },
 
+  async saveChatbotSearchLead(payload) {
+    return execApi(
+      axiosInstance.post("/chatbot/search-lead", payload, {
+        headers: getAuthHeaders(),
+      })
+    );
+  },
+
   async getFormConfig(loanType = "all") {
     return execApi(
       axiosInstance.get(`/chatbot/form-config/${encodeURIComponent(loanType)}`, {
