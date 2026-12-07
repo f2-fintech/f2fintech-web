@@ -141,7 +141,7 @@ export default function ComparisonCard({ data, onApplyProvider }) {
                           size="small"
                           color={badge.includes("Lowest") ? "success" : "primary"}
                           variant="outlined"
-                          sx={{ height: 20, fontSize: "0.66rem", fontWeight: 600 }}
+                          sx={{ height: 20, fontSize: "0.58rem", fontWeight: 600 }}
                         />
                       ))}
                     </Stack>
@@ -159,7 +159,7 @@ export default function ComparisonCard({ data, onApplyProvider }) {
                         textTransform: "none",
                         borderRadius: 2,
                         fontWeight: 600,
-                        fontSize: "0.74rem",
+                        fontSize: "0.64rem",
                       }}
                     >
                       Apply
@@ -233,42 +233,42 @@ export default function ComparisonCard({ data, onApplyProvider }) {
           <Table size="small" stickyHeader>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700, fontSize: "0.74rem" }}>Lender</TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: "0.74rem" }}>Rate</TableCell>
+                <TableCell sx={{ fontWeight: 700, fontSize: "0.64rem" }}>Lender</TableCell>
+                <TableCell sx={{ fontWeight: 700, fontSize: "0.64rem" }}>Rate</TableCell>
                 {!isWithoutAmount && (
                   <>
-                    <TableCell sx={{ fontWeight: 700, fontSize: "0.74rem" }}>Est. EMI</TableCell>
-                    <TableCell sx={{ fontWeight: 700, fontSize: "0.74rem" }}>Total Repay</TableCell>
+                    <TableCell sx={{ fontWeight: 700, fontSize: "0.64rem" }}>Est. EMI</TableCell>
+                    <TableCell sx={{ fontWeight: 700, fontSize: "0.64rem" }}>Total Repay</TableCell>
                   </>
                 )}
-                <TableCell sx={{ fontWeight: 700, fontSize: "0.74rem" }}>Fee</TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: "0.74rem" }}>APR</TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: "0.74rem" }}>Prepay / Foreclosure</TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: "0.74rem" }}>Docs</TableCell>
+                <TableCell sx={{ fontWeight: 700, fontSize: "0.64rem" }}>Fee</TableCell>
+                <TableCell sx={{ fontWeight: 700, fontSize: "0.64rem" }}>APR</TableCell>
+                <TableCell sx={{ fontWeight: 700, fontSize: "0.64rem" }}>Prepay / Foreclosure</TableCell>
+                <TableCell sx={{ fontWeight: 700, fontSize: "0.64rem" }}>Docs</TableCell>
                 {onApplyProvider && (
-                  <TableCell sx={{ fontWeight: 700, fontSize: "0.74rem" }} align="right">Action</TableCell>
+                  <TableCell sx={{ fontWeight: 700, fontSize: "0.64rem" }} align="right">Action</TableCell>
                 )}
               </TableRow>
             </TableHead>
             <TableBody>
               {items.map((item) => (
                 <TableRow key={item.productSlug || item.providerName} hover>
-                  <TableCell sx={{ fontWeight: 700, fontSize: "0.74rem" }}>{item.providerName}</TableCell>
-                  <TableCell sx={{ fontSize: "0.74rem" }}>{item.interestRateDisplay}</TableCell>
+                  <TableCell sx={{ fontWeight: 700, fontSize: "0.64rem" }}>{item.providerName}</TableCell>
+                  <TableCell sx={{ fontSize: "0.64rem" }}>{item.interestRateDisplay}</TableCell>
                   {!isWithoutAmount && (
                     <>
-                      <TableCell sx={{ fontSize: "0.74rem", fontWeight: 700, color: "#1d2ebd" }}>
+                      <TableCell sx={{ fontSize: "0.64rem", fontWeight: 700, color: "#1d2ebd" }}>
                         {formatMoney(item.estimatedMonthlyEmi)}
                       </TableCell>
-                      <TableCell sx={{ fontSize: "0.74rem" }}>{formatMoney(item.estimatedTotalRepayment)}</TableCell>
+                      <TableCell sx={{ fontSize: "0.64rem" }}>{formatMoney(item.estimatedTotalRepayment)}</TableCell>
                     </>
                   )}
-                  <TableCell sx={{ fontSize: "0.74rem" }}>{item.processingFee}</TableCell>
-                  <TableCell sx={{ fontSize: "0.74rem" }}>{item.aprDisplay}</TableCell>
-                  <TableCell sx={{ fontSize: "0.74rem" }}>
+                  <TableCell sx={{ fontSize: "0.64rem" }}>{item.processingFee}</TableCell>
+                  <TableCell sx={{ fontSize: "0.64rem" }}>{item.aprDisplay}</TableCell>
+                  <TableCell sx={{ fontSize: "0.64rem" }}>
                     {item.prepaymentCharges} / {item.foreclosureCharges}
                   </TableCell>
-                  <TableCell sx={{ fontSize: "0.72rem" }}>
+                  <TableCell sx={{ fontSize: "0.63rem" }}>
                     {Array.isArray(item.requiredDocuments)
                       ? item.requiredDocuments.slice(0, 3).join(", ")
                       : item.requiredDocuments}
@@ -285,7 +285,7 @@ export default function ComparisonCard({ data, onApplyProvider }) {
                           textTransform: "none",
                           borderRadius: 1.5,
                           fontWeight: 600,
-                          fontSize: "0.7rem",
+                          fontSize: "0.61rem",
                           px: 1.2,
                           py: 0.3,
                           minWidth: "auto",
@@ -302,7 +302,7 @@ export default function ComparisonCard({ data, onApplyProvider }) {
         </TableContainer>
       )}
 
-      <Typography variant="caption" color="#64748b" sx={{ display: "block", mt: 1.2, fontSize: "0.7rem", lineHeight: 1.35 }}>
+      <Typography variant="caption" color="#64748b" sx={{ display: "block", mt: 1.2, fontSize: "0.61rem", lineHeight: 1.35 }}>
         {data.disclaimer}
       </Typography>
     </Paper>

@@ -1,7 +1,6 @@
-export const SHORT_GREETING_TITLE = "Welcome to F2Fintech! 👋";
+export const SHORT_GREETING_TITLE = "Welcome to F2Fintech";
 
-export const SHORT_GREETING_TEXT =
-  "I'm your AI Financial Assistant, here to help you explore loan options, discover financial products, and find the right solutions for your needs.";
+export const SHORT_GREETING_TEXT = "One step to your financial freedom";
 
 export const GREETING_REPLY_TEXT =
   "Hello! Welcome to F2Fintech. I am your AI Loan Advisor.\n\nHow can I assist you today?";
@@ -15,8 +14,27 @@ export const MAIN_CATEGORIES = [
   { id: "ebadge", label: "F2 eBadge", color: "#2962ff" },
   { id: "cibil", label: "CIBIL Score", color: "#d97706" },
   { id: "eligibility", label: "Eligibility Checker", color: "#0f766e" },
-  { id: "about", label: "About F2Fintech", color: "#4f46e5" },
   { id: "support", label: "Support & FAQs", color: "#dc2626" },
+];
+
+export const BOTTOM_SUGGESTED_ITEMS = [
+  { id: "loans", label: "Loans", topicId: "loans" },
+  {
+    id: "check_status",
+    label: "Check Application Status",
+    prompt: "Check my loan application status",
+  },
+  { id: "support", label: "Support & FAQs", topicId: "support" },
+  {
+    id: "emi_advisor",
+    label: "EMI & Prepayment Advisor",
+    topicId: "emi_advisor",
+  },
+  ...MAIN_CATEGORIES.filter((cat) => cat.id !== "loans" && cat.id !== "support").map((cat) => ({
+    id: cat.id,
+    label: cat.label,
+    topicId: cat.id,
+  })),
 ];
 
 export const CANONICAL_LOAN_OPTIONS = [
@@ -275,8 +293,8 @@ export function buildWhatsAppSupportUrl(
   const intlPhone = digits.length === 10 ? `91${digits}` : digits;
   const encodedText = prefillMessage
     ? encodeURIComponent(prefillMessage).replace(/[()]/g, (ch) =>
-        ch === "(" ? "%28" : "%29"
-      )
+      ch === "(" ? "%28" : "%29"
+    )
     : "";
   const qs = encodedText ? `?text=${encodedText}` : "";
   return `https://wa.me/${intlPhone}${qs}`;
@@ -1531,7 +1549,7 @@ export function matchGuidedWizardTextInput(lastBotMessage, userText, { loanCateg
     const yrs = /month|mo\b|m\b/i.test(q) ? Math.max(1, Math.round(num / 12)) : Math.round(num);
     const closest = cfg.tenureYears.reduce((best, cand) =>
       Math.abs(cand - yrs) < Math.abs(best - yrs) ? cand : best
-    , cfg.tenureYears[0]);
+      , cfg.tenureYears[0]);
     if (Math.abs(closest - yrs) <= 2 || cfg.tenureYears.includes(yrs)) {
       return `lw|existing|${loanKey}|${rawAmount}|${closest * 12}`;
     }
@@ -1558,7 +1576,7 @@ export function matchGuidedWizardTextInput(lastBotMessage, userText, { loanCateg
     if (parsed && parsed >= 1000 && parsed <= 10000000) {
       const closest = LOAN_EXISTING_EMI_OPTIONS.reduce((best, cand) =>
         Math.abs(cand.amount - parsed) < Math.abs(best.amount - parsed) ? cand : best
-      , LOAN_EXISTING_EMI_OPTIONS[0]);
+        , LOAN_EXISTING_EMI_OPTIONS[0]);
       return `lw|emp|${loanKey}|${rawAmount}|${rawTenure}|${exCountKey}|${closest.amount}`;
     }
     return null;
@@ -1581,7 +1599,7 @@ export function matchGuidedWizardTextInput(lastBotMessage, userText, { loanCateg
     if (parsed && parsed >= 5000 && parsed <= 100000000) {
       const closest = LOAN_INCOME_OPTIONS.reduce((best, cand) =>
         Math.abs(cand.amount - parsed) < Math.abs(best.amount - parsed) ? cand : best
-      , LOAN_INCOME_OPTIONS[0]);
+        , LOAN_INCOME_OPTIONS[0]);
       return `lw|cibil|${loanKey}|${rawAmount}|${rawTenure}|${exCountKey}|${rawEmi}|${empKey}|${closest.amount}`;
     }
     return null;
@@ -1661,9 +1679,19 @@ export function matchVerifiedLoanFallbackTopic(userQuery) {
   return null;
 }
 
+export function isDirectLoanOrCardOptionTopic(topicId) {
+  const rawId = String(topicId || "");
+  if (!rawId) return false;
+  return (
+    Boolean(EMI_LOAN_CONFIGS[rawId]) ||
+    rawId.startsWith("dynamic_loan:") ||
+    rawId.startsWith("card_prof:")
+  );
+}
+
 export function buildGuidedTopicMessage(
   topicId,
-  { loanCategories = [], silentUserMessage = false } = {}
+  { loanCategories = [], silentUserMessage = false, userName = null } = {}
 ) {
   const rawId = String(topicId || "");
 
@@ -1702,7 +1730,7 @@ export function buildGuidedTopicMessage(
         botMessage: {
           id: `guided-card-score-${Date.now()}`,
           from: "bot",
-          text: `Got it — **${profile.label}**. What is your current **Credit / CIBIL Score**?`,
+          text: `Got it${userName ? ` ${userName}` : ""} — **${profile.label}**. What is your current **Credit / CIBIL Score**?`,
           uiPayloads: [
             {
               type: "guided_options",
@@ -2065,7 +2093,7 @@ export function buildGuidedTopicMessage(
         botMessage: {
           id: `guided-lw-amt-${Date.now()}`,
           from: "bot",
-          text: `Got it — **${cfg.label}**. How much loan do you want? Select an option below or enter your custom amount:`,
+          text: `Got it${userName ? ` ${userName}` : ""} — **${cfg.label}**. How much loan do you want? Select an option below or enter your custom amount:`,
           uiPayloads: [
             {
               type: "guided_options",
@@ -2231,15 +2259,15 @@ export function buildGuidedTopicMessage(
       const prevBackLink =
         exCountKey === "none"
           ? {
-              id: `lw|existing|${loanKey}|${amount}|${tenureMonths}`,
-              label: "← Change Existing Loan",
-              isBack: true,
-            }
+            id: `lw|existing|${loanKey}|${amount}|${tenureMonths}`,
+            label: "← Change Existing Loan",
+            isBack: true,
+          }
           : {
-              id: `lw|ex_emi|${loanKey}|${amount}|${tenureMonths}|${exCountKey}`,
-              label: "← Change Existing EMI",
-              isBack: true,
-            };
+            id: `lw|ex_emi|${loanKey}|${amount}|${tenureMonths}|${exCountKey}`,
+            label: "← Change Existing EMI",
+            isBack: true,
+          };
 
       return {
         userLabel: silentUserMessage ? null : userLabel,

@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
 export const BADGE_VIDEO_BY_ID = {
-  logoGlow: { id: "v1", label: "Logo Glow", src: "/ai-badge-clean/optimized/IMG_8336.MP4", cropBiasY: 0.5, objectPosition: "center" },
-  neonBlue: { id: "v2", label: "Neon Blue", src: "/ai-badge-clean/optimized/IMG_8338.MP4", cropBiasY: 0.5, objectPosition: "center" },
+  logoGlow: { id: "v1", label: "Logo Montage", src: "/ai-badge-clean/optimized/Creating_logo_montage_video_01ae9638.mp4", cropBiasY: 0.5, objectPosition: "center" },
+  neonBlue: { id: "v2", label: "Logo Montage", src: "/ai-badge-clean/optimized/Creating_logo_montage_video_01ae9638.mp4", cropBiasY: 0.5, objectPosition: "center" },
   cleanLight: { id: "v3", label: "Clean Light", src: "/ai-badge-clean/optimized/IMG_8339.MP4", cropBiasY: 0.5, objectPosition: "center" },
   butterfly: { id: "v4", label: "Butterfly", src: "/ai-badge-clean/optimized/IMG_8344.MP4", cropBiasY: 0.58, objectPosition: "center 58%" },
   happy: { id: "happy", label: "Happy", src: "/ai-badge-clean/optimized/anim-happy.mp4", objectPosition: "center", scale: 1.04 },
@@ -14,7 +14,6 @@ export const BADGE_VIDEO_BY_ID = {
 
 export const BADGE_VIDEOS = [
   BADGE_VIDEO_BY_ID.logoGlow,
-  BADGE_VIDEO_BY_ID.neonBlue,
   BADGE_VIDEO_BY_ID.cleanLight,
   BADGE_VIDEO_BY_ID.butterfly,
 ];

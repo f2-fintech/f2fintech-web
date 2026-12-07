@@ -89,7 +89,7 @@ function SliderField({
           fontWeight={600}
           color="#334155"
           sx={{
-            fontSize: compact ? "0.74rem" : "0.77rem",
+            fontSize: compact ? "0.64rem" : "0.67rem",
             lineHeight: 1.25,
           }}
         >
@@ -103,7 +103,7 @@ function SliderField({
             borderRadius: 1.5,
             bgcolor: pillBg,
             color: pillColor,
-            fontSize: compact ? "0.72rem" : "0.75rem",
+            fontSize: compact ? "0.63rem" : "0.65rem",
             fontWeight: 700,
             whiteSpace: "nowrap",
             flexShrink: 0,
@@ -158,10 +158,10 @@ function SliderField({
           justifyContent="space-between"
           sx={{ mt: -0.25, px: "2px" }}
         >
-          <Typography variant="caption" color="#94a3b8" sx={{ fontSize: "0.64rem" }}>
+          <Typography variant="caption" color="#94a3b8" sx={{ fontSize: "0.58rem" }}>
             {minLabel}
           </Typography>
-          <Typography variant="caption" color="#94a3b8" sx={{ fontSize: "0.64rem" }}>
+          <Typography variant="caption" color="#94a3b8" sx={{ fontSize: "0.58rem" }}>
             {maxLabel}
           </Typography>
         </Stack>
@@ -357,7 +357,7 @@ export default function EmiAdvisorCard({
         textTransform: "none",
         borderRadius: 2,
         fontWeight: 600,
-        fontSize: "0.78rem",
+        fontSize: "0.68rem",
         py: 0.75,
         px: 1.5,
       }}
@@ -390,7 +390,7 @@ export default function EmiAdvisorCard({
         textTransform: "none",
         borderRadius: 2,
         fontWeight: 700,
-        fontSize: "0.8rem",
+        fontSize: "0.7rem",
         py: 0.8,
         px: 2,
         ml: !compact && yearlySchedule.length === 0 ? "auto" : 0,
@@ -404,7 +404,7 @@ export default function EmiAdvisorCard({
     bgcolor: "#f1f5f9",
     color: "#0f172a",
     fontWeight: 700,
-    fontSize: compact ? "0.68rem" : "0.74rem",
+    fontSize: compact ? "0.59rem" : "0.64rem",
     py: 0.85,
     px: compact ? 0.9 : 1.5,
     whiteSpace: "nowrap",
@@ -412,7 +412,7 @@ export default function EmiAdvisorCard({
   };
 
   const tableBodyCellSx = {
-    fontSize: compact ? "0.69rem" : "0.74rem",
+    fontSize: compact ? "0.6rem" : "0.64rem",
     py: 0.7,
     px: compact ? 0.9 : 1.5,
     whiteSpace: "nowrap",
@@ -522,14 +522,14 @@ export default function EmiAdvisorCard({
               variant="subtitle2"
               fontWeight={700}
               color="#0f172a"
-              sx={{ fontSize: compact ? "0.82rem" : "0.9rem", lineHeight: 1.25 }}
+              sx={{ fontSize: compact ? "0.71rem" : "0.78rem", lineHeight: 1.25 }}
             >
               Estimated Repayment & EMI Advisor
             </Typography>
             <Typography
               variant="caption"
               color="#64748b"
-              sx={{ display: "block", fontSize: "0.66rem", lineHeight: 1.2 }}
+              sx={{ display: "block", fontSize: "0.58rem", lineHeight: 1.2 }}
               noWrap
             >
               {loanTypeTag
@@ -553,7 +553,7 @@ export default function EmiAdvisorCard({
             }}
           >
             <CircularProgress size={11} thickness={5} sx={{ color: "#1d2ebd" }} />
-            <Typography variant="caption" color="#1d2ebd" fontWeight={700} sx={{ fontSize: "0.66rem" }}>
+            <Typography variant="caption" color="#1d2ebd" fontWeight={700} sx={{ fontSize: "0.58rem" }}>
               Updating...
             </Typography>
           </Stack>
@@ -568,7 +568,7 @@ export default function EmiAdvisorCard({
                 border: "1px solid #c7d2fe",
                 color: "#3244e6",
                 fontWeight: 700,
-                fontSize: "0.66rem",
+                fontSize: "0.58rem",
                 flexShrink: 0,
               }}
             />
@@ -622,7 +622,7 @@ export default function EmiAdvisorCard({
                   variant="caption"
                   sx={{
                     color: "rgba(255, 255, 255, 0.88)",
-                    fontSize: "0.68rem",
+                    fontSize: "0.59rem",
                     fontWeight: 600,
                     lineHeight: 1.2,
                     mb: 0.3,
@@ -635,7 +635,7 @@ export default function EmiAdvisorCard({
                   fontWeight={800}
                   color="#ffffff"
                   sx={{
-                    fontSize: compact ? "1.02rem" : "1.12rem",
+                    fontSize: compact ? "0.89rem" : "0.97rem",
                     lineHeight: 1.2,
                     fontVariantNumeric: "tabular-nums",
                   }}
@@ -679,7 +679,7 @@ export default function EmiAdvisorCard({
                     variant="caption"
                     sx={{
                       color: card.labelColor,
-                      fontSize: "0.68rem",
+                      fontSize: "0.59rem",
                       fontWeight: 600,
                       lineHeight: 1.2,
                     }}
@@ -692,7 +692,7 @@ export default function EmiAdvisorCard({
                   fontWeight={700}
                   sx={{
                     color: card.valueColor,
-                    fontSize: compact ? "0.92rem" : "0.98rem",
+                    fontSize: compact ? "0.8rem" : "0.85rem",
                     lineHeight: 1.2,
                     fontVariantNumeric: "tabular-nums",
                   }}
@@ -719,7 +719,7 @@ export default function EmiAdvisorCard({
                   variant="caption"
                   color="#334155"
                   fontWeight={600}
-                  sx={{ fontSize: "0.68rem", fontVariantNumeric: "tabular-nums" }}
+                  sx={{ fontSize: "0.59rem", fontVariantNumeric: "tabular-nums" }}
                 >
                   {`Principal (${principalPct}%)`}
                 </Typography>
@@ -730,7 +730,7 @@ export default function EmiAdvisorCard({
                   variant="caption"
                   color="#9a3412"
                   fontWeight={600}
-                  sx={{ fontSize: "0.68rem", fontVariantNumeric: "tabular-nums" }}
+                  sx={{ fontSize: "0.59rem", fontVariantNumeric: "tabular-nums" }}
                 >
                   {`Interest (${interestPct}%)`}
                 </Typography>
@@ -837,7 +837,7 @@ export default function EmiAdvisorCard({
               variant="caption"
               fontWeight={700}
               color="#065f46"
-              sx={{ fontSize: "0.72rem", letterSpacing: 0.2 }}
+              sx={{ fontSize: "0.63rem", letterSpacing: 0.2 }}
             >
               Prepayment & Interest Saver
             </Typography>
@@ -914,14 +914,14 @@ export default function EmiAdvisorCard({
                   variant="caption"
                   fontWeight={700}
                   color="#0f172a"
-                  sx={{ display: "block", fontSize: "0.73rem", lineHeight: 1.25 }}
+                  sx={{ display: "block", fontSize: "0.64rem", lineHeight: 1.25 }}
                 >
                   +1 Extra EMI / Year
                 </Typography>
                 <Typography
                   variant="caption"
                   color="#475569"
-                  sx={{ display: "block", fontSize: "0.64rem", lineHeight: 1.2 }}
+                  sx={{ display: "block", fontSize: "0.58rem", lineHeight: 1.2 }}
                 >
                   Pay 13 EMIs/yr & save
                 </Typography>
@@ -939,7 +939,7 @@ export default function EmiAdvisorCard({
               mb: 1.5,
               borderRadius: 2,
               py: 0.6,
-              fontSize: "0.77rem",
+              fontSize: "0.67rem",
               bgcolor: "#ecfdf5",
               border: "1px solid #6ee7b7",
               color: "#065f46",
@@ -955,7 +955,7 @@ export default function EmiAdvisorCard({
         {affordability && (
           <Alert
             severity={affordability.foirPercent > 60 ? "warning" : "info"}
-            sx={{ mb: 1.5, borderRadius: 2, py: 0.5, fontSize: "0.77rem" }}
+            sx={{ mb: 1.5, borderRadius: 2, py: 0.5, fontSize: "0.67rem" }}
           >
             Post-loan FOIR:{" "}
             <strong>{affordability.foirPercent}%</strong> ({affordability.riskLevel})
@@ -997,7 +997,7 @@ export default function EmiAdvisorCard({
             mt: 1.3,
             pt: 1,
             borderTop: "1px dashed #e2e8f0",
-            fontSize: "0.68rem",
+            fontSize: "0.59rem",
             lineHeight: 1.4,
           }}
         >

@@ -182,7 +182,7 @@ export default function GuidedMenuCard({
               }}
               sx={{
                 fontWeight: 600,
-                fontSize: isCompact ? "0.76rem" : "0.8rem",
+                fontSize: isCompact ? "0.66rem" : "0.7rem",
                 bgcolor: "#eff6ff",
                 color: "#1e3a8a",
                 border: "1px solid #bfdbfe",
@@ -230,7 +230,7 @@ export default function GuidedMenuCard({
                 bgcolor: "#ffffff",
                 "& .MuiOutlinedInput-root": {
                   borderRadius: 2,
-                  fontSize: "0.78rem",
+                  fontSize: "0.68rem",
                 },
                 "& .MuiOutlinedInput-input": { py: 0.75 },
               }}
@@ -246,7 +246,7 @@ export default function GuidedMenuCard({
                 color: "#ffffff",
                 textTransform: "none",
                 fontWeight: 700,
-                fontSize: "0.76rem",
+                fontSize: "0.66rem",
                 borderRadius: 2,
                 px: 1.6,
                 py: 0.65,
@@ -258,7 +258,7 @@ export default function GuidedMenuCard({
             </Button>
           </Stack>
           {amountError && (
-            <Typography variant="caption" color="#dc2626" sx={{ display: "block", mt: 0.35, fontSize: "0.7rem" }}>
+            <Typography variant="caption" color="#dc2626" sx={{ display: "block", mt: 0.35, fontSize: "0.61rem" }}>
               {amountError}
             </Typography>
           )}
@@ -294,7 +294,7 @@ export default function GuidedMenuCard({
                       onClick={() => setEmploymentType(selected ? "" : emp.value)}
                       sx={{
                         fontWeight: 600,
-                        fontSize: "0.74rem",
+                        fontSize: "0.64rem",
                         bgcolor: selected ? "#3244e6" : "#f1f5f9",
                         color: selected ? "#ffffff" : "#1e293b",
                         border: selected ? "1px solid #3244e6" : "1px solid #e2e8f0",
@@ -329,7 +329,7 @@ export default function GuidedMenuCard({
                 }}
                 sx={{
                   bgcolor: "#f8fafc",
-                  "& .MuiOutlinedInput-root": { borderRadius: 2, fontSize: "0.78rem" },
+                  "& .MuiOutlinedInput-root": { borderRadius: 2, fontSize: "0.68rem" },
                 }}
               />
               <TextField
@@ -352,7 +352,7 @@ export default function GuidedMenuCard({
                 }}
                 sx={{
                   bgcolor: "#f8fafc",
-                  "& .MuiOutlinedInput-root": { borderRadius: 2, fontSize: "0.78rem" },
+                  "& .MuiOutlinedInput-root": { borderRadius: 2, fontSize: "0.68rem" },
                 }}
               />
             </Stack>
@@ -377,7 +377,7 @@ export default function GuidedMenuCard({
                       }}
                       sx={{
                         fontWeight: 600,
-                        fontSize: "0.74rem",
+                        fontSize: "0.64rem",
                         bgcolor: isActive ? "#3244e6" : "#f1f5f9",
                         color: isActive ? "#ffffff" : "#1e293b",
                         border: isActive ? "1px solid #3244e6" : "1px solid #e2e8f0",
@@ -397,14 +397,14 @@ export default function GuidedMenuCard({
                 variant="contained"
                 disableElevation
                 disabled={historySubmitted}
-                endIcon={<AutoAwesome sx={{ fontSize: "0.82rem !important" }} />}
+                endIcon={<AutoAwesome sx={{ fontSize: "0.71rem !important" }} />}
                 onClick={() => handleHistoryAction(false)}
                 sx={{
                   bgcolor: "#3244e6",
                   color: "#ffffff",
                   textTransform: "none",
                   fontWeight: 700,
-                  fontSize: isCompact ? "0.75rem" : "0.78rem",
+                  fontSize: isCompact ? "0.65rem" : "0.68rem",
                   borderRadius: 2,
                   px: 1.5,
                   py: 0.55,
@@ -423,7 +423,7 @@ export default function GuidedMenuCard({
                   color: "#475569",
                   textTransform: "none",
                   fontWeight: 600,
-                  fontSize: isCompact ? "0.74rem" : "0.77rem",
+                  fontSize: isCompact ? "0.64rem" : "0.67rem",
                   borderRadius: 2,
                   px: 1.3,
                   py: 0.5,
@@ -461,7 +461,7 @@ export default function GuidedMenuCard({
                 }
                 sx={{
                   height: 22,
-                  fontSize: "0.7rem",
+                  fontSize: "0.61rem",
                   fontWeight: 700,
                   bgcolor: "#eff6ff",
                   color: "#1e3a8a",
@@ -485,7 +485,7 @@ export default function GuidedMenuCard({
                 }}
                 sx={{
                   bgcolor: "#f8fafc",
-                  "& .MuiOutlinedInput-root": { borderRadius: 2, fontSize: "0.78rem" },
+                  "& .MuiOutlinedInput-root": { borderRadius: 2, fontSize: "0.68rem" },
                 }}
               />
               <TextField
@@ -503,7 +503,7 @@ export default function GuidedMenuCard({
                 inputProps={{ inputMode: "tel", maxLength: 15 }}
                 sx={{
                   bgcolor: "#f8fafc",
-                  "& .MuiOutlinedInput-root": { borderRadius: 2, fontSize: "0.78rem" },
+                  "& .MuiOutlinedInput-root": { borderRadius: 2, fontSize: "0.68rem" },
                 }}
               />
             </Stack>
@@ -523,7 +523,7 @@ export default function GuidedMenuCard({
               }}
               sx={{
                 bgcolor: "#f8fafc",
-                "& .MuiOutlinedInput-root": { borderRadius: 2, fontSize: "0.78rem" },
+                "& .MuiOutlinedInput-root": { borderRadius: 2, fontSize: "0.68rem" },
               }}
             />
 
@@ -544,12 +544,12 @@ export default function GuidedMenuCard({
               }}
               sx={{
                 bgcolor: "#f8fafc",
-                "& .MuiOutlinedInput-root": { borderRadius: 2, fontSize: "0.78rem" },
+                "& .MuiOutlinedInput-root": { borderRadius: 2, fontSize: "0.68rem" },
               }}
             />
 
             {supportError && (
-              <Typography variant="caption" color="#dc2626" sx={{ display: "block", fontSize: "0.72rem", fontWeight: 600 }}>
+              <Typography variant="caption" color="#dc2626" sx={{ display: "block", fontSize: "0.63rem", fontWeight: 600 }}>
                 {supportError}
               </Typography>
             )}
@@ -561,13 +561,13 @@ export default function GuidedMenuCard({
                 variant="contained"
                 disableElevation
                 disabled={supportSubmitting || supportSubmitted}
-                endIcon={<ArrowForward sx={{ fontSize: "0.84rem !important" }} />}
+                endIcon={<ArrowForward sx={{ fontSize: "0.73rem !important" }} />}
                 sx={{
                   bgcolor: "#3244e6",
                   color: "#ffffff",
                   textTransform: "none",
                   fontWeight: 700,
-                  fontSize: isCompact ? "0.75rem" : "0.78rem",
+                  fontSize: isCompact ? "0.65rem" : "0.68rem",
                   borderRadius: 2,
                   px: 1.8,
                   py: 0.6,
@@ -598,9 +598,9 @@ export default function GuidedMenuCard({
                 disableElevation
                 endIcon={
                   isNav ? (
-                    <ArrowForward sx={{ fontSize: "0.85rem !important" }} />
+                    <ArrowForward sx={{ fontSize: "0.74rem !important" }} />
                   ) : (
-                    <AutoAwesome sx={{ fontSize: "0.82rem !important" }} />
+                    <AutoAwesome sx={{ fontSize: "0.71rem !important" }} />
                   )
                 }
                 onClick={() => {
@@ -618,7 +618,7 @@ export default function GuidedMenuCard({
                   px: isCompact ? 1.15 : 1.4,
                   py: isCompact ? 0.45 : 0.55,
                   fontWeight: 700,
-                  fontSize: isCompact ? "0.74rem" : "0.78rem",
+                  fontSize: isCompact ? "0.64rem" : "0.68rem",
                   lineHeight: 1.25,
                   ...(isNav
                     ? {
@@ -654,12 +654,12 @@ export default function GuidedMenuCard({
               key={link.id}
               size="small"
               clickable
-              icon={<ArrowBack sx={{ fontSize: "0.82rem !important" }} />}
+              icon={<ArrowBack sx={{ fontSize: "0.71rem !important" }} />}
               label={link.label.replace(/^←\s*/, "")}
               onClick={() => onSelectTopic?.(link.id)}
               sx={{
                 fontWeight: 600,
-                fontSize: "0.72rem",
+                fontSize: "0.63rem",
                 bgcolor: "#f1f5f9",
                 color: "#475569",
                 border: "1px solid #e2e8f0",

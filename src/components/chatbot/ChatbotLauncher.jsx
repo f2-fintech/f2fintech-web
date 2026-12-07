@@ -131,7 +131,7 @@ export default function ChatbotLauncher({
                 <Typography
                   variant="caption"
                   sx={{
-                    fontSize: "0.66rem",
+                    fontSize: "0.6rem",
                     fontWeight: 700,
                     color: "#3244e6",
                     letterSpacing: 0.35,
@@ -165,7 +165,7 @@ export default function ChatbotLauncher({
             <Typography
               variant="body2"
               sx={{
-                fontSize: "0.81rem",
+                fontSize: "0.75rem",
                 fontWeight: 700,
                 color: "#0f172a",
                 lineHeight: 1.32,
@@ -177,7 +177,7 @@ export default function ChatbotLauncher({
               variant="caption"
               sx={{
                 display: "block",
-                fontSize: "0.72rem",
+                fontSize: "0.66rem",
                 color: "#475569",
                 lineHeight: 1.4,
                 mt: 0.3,
@@ -192,8 +192,8 @@ export default function ChatbotLauncher({
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 0.4,
-                mt: 0.65,
-                fontSize: "0.73rem",
+                mt: 0.55,
+                fontSize: "0.67rem",
                 fontWeight: 700,
                 color: "#3244e6",
               }}

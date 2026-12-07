@@ -6,9 +6,12 @@ import {
   Avatar,
   Badge,
   Box,
+  Button,
+  Chip,
   CircularProgress,
   Container,
   IconButton,
+  InputAdornment,
   Paper,
   Stack,
   Step,
@@ -21,11 +24,12 @@ import {
   useTheme,
 } from "@mui/material";
 import {
+  AutoAwesome,
+  Close,
   CloseFullscreen,
-  Minimize,
   OpenInFull,
   Refresh,
-  Send,
+  SendOutlined,
   ThumbDownOffAlt,
   ThumbDown,
   ThumbUpOffAlt,
@@ -47,6 +51,7 @@ import GuidedMenuCard from "./GuidedMenuCard";
 import CareerOpeningsCard from "./CareerOpeningsCard";
 import ChatbotLauncher from "./ChatbotLauncher";
 import {
+  BOTTOM_SUGGESTED_ITEMS,
   EMI_LOAN_CONFIGS,
   buildCreditCardWizardStart,
   buildGmailComposeUrl,
@@ -57,6 +62,7 @@ import {
   filterAndRankCreditCards,
   isCareerOpeningsQuery,
   isCreditCardAdvisorQuery,
+  isDirectLoanOrCardOptionTopic,
   isGreetingMessage,
   isLoansMenuQuery,
   matchEBadgeTopicQuery,
@@ -164,6 +170,12 @@ export default function ChatbotWidget({ fullPage = false }) {
   const [isLoading, setIsLoading] = useState(false);
   const [streamingStatus, setStreamingStatus] = useState(null);
   const [initError, setInitError] = useState(null);
+  const [searchLeadProfile, setSearchLeadProfile] = useState(null);
+  const [pendingLeadGate, setPendingLeadGate] = useState(null);
+  const [leadGateName, setLeadGateName] = useState("");
+  const [leadGatePhone, setLeadGatePhone] = useState("");
+  const [leadGateError, setLeadGateError] = useState("");
+  const [isSubmittingLeadGate, setIsSubmittingLeadGate] = useState(false);
 
   const messagesContainerRef = useRef(null);
   const messagesEndRef = useRef(null);
@@ -173,6 +185,8 @@ export default function ChatbotWidget({ fullPage = false }) {
   const botMsgRefs = useRef(new Map());
   const pendingAnchorKeyRef = useRef(null);
   const lastSeenLatestBotKeyRef = useRef(null);
+  const searchLeadProfileRef = useRef(null);
+  const activeSearchCategoryRef = useRef(null);
 
   const hasActiveStreamingText = messages.some((m) => m.isStreaming && Boolean(m.text));
 
@@ -284,12 +298,174 @@ export default function ChatbotWidget({ fullPage = false }) {
     }
   }, [messages, isLoading, isOpen, isRouteFullPage, hasActiveStreamingText]);
 
+  const resolveTopicSearchCategory = useCallback((topicId) => {
+    const id = String(topicId || "");
+    if (!id) return null;
+    if (id === "cards" || id === "card_start" || id.startsWith("card_")) {
+      return "cards";
+    }
+    if (
+      id === "loans" ||
+      id === "rec_start" ||
+      id === "compare_rates" ||
+      id.startsWith("lw|") ||
+      id.startsWith("rec_") ||
+      id.startsWith("cmp_") ||
+      /^(?:home_loan|business_loan|personal_loan|doctor_loan|professional_loan|lap|education_loan|auto_loan|machinery_loan)(?:_(?:info|eligibility))?$/.test(
+        id
+      )
+    ) {
+      return "loans";
+    }
+    return null;
+  }, []);
+
+  const trackChatbotSearchEvent = useCallback(
+    async ({
+      category,
+      selectedOption = null,
+      searchQuery = null,
+      eventLabel = null,
+      searchDetails = {},
+    }) => {
+      const profile = searchLeadProfileRef.current;
+      const cat = category === "cards" ? "cards" : "loans";
+      if (!profile?.name || !profile?.phone) return;
+
+      const prevTrails = profile.searchTrails || {};
+      const catTrail = Array.isArray(prevTrails[cat]) ? [...prevTrails[cat]] : [];
+      const trailStep = String(eventLabel || selectedOption || searchQuery || "").trim();
+      if (trailStep && catTrail[catTrail.length - 1] !== trailStep) {
+        catTrail.push(trailStep);
+      }
+      const nextTrail = catTrail.slice(-15);
+      const nextTrailText = nextTrail.join(" -> ") || searchQuery || selectedOption;
+
+      const updatedProfile = {
+        ...profile,
+        searchTrails: {
+          ...prevTrails,
+          [cat]: nextTrail,
+        },
+      };
+      searchLeadProfileRef.current = updatedProfile;
+
+      try {
+        const res = await ChatbotAPI.saveChatbotSearchLead({
+          leadId: profile.leadIds?.[cat] || null,
+          sessionId: sessionId || undefined,
+          name: profile.name,
+          phone: profile.phone,
+          category: cat,
+          selectedOption: selectedOption || trailStep || null,
+          searchQuery: nextTrailText,
+          eventLabel: trailStep || null,
+          searchDetails,
+          pageUrl: typeof window !== "undefined" ? window.location.pathname : null,
+        });
+        if (res?.leadId) {
+          const withLeadId = {
+            ...(searchLeadProfileRef.current || updatedProfile),
+            leadIds: {
+              ...(searchLeadProfileRef.current?.leadIds || updatedProfile.leadIds || {}),
+              [cat]: res.leadId,
+            },
+          };
+          searchLeadProfileRef.current = withLeadId;
+          setSearchLeadProfile(withLeadId);
+        }
+      } catch {
+        // Non-blocking search tracking error
+      }
+    },
+    [sessionId]
+  );
+
+  const handleSubmitLeadGate = async (e) => {
+    e?.preventDefault?.();
+    if (!pendingLeadGate || isSubmittingLeadGate) return;
+
+    const cleanName = String(leadGateName || "").trim();
+    const rawDigits = String(leadGatePhone || "").replace(/\D/g, "");
+    const cleanDigits =
+      rawDigits.length === 12 && rawDigits.startsWith("91") ? rawDigits.slice(2) : rawDigits;
+
+    if (cleanName.length < 2) {
+      setLeadGateError("Please enter your full name (at least 2 characters).");
+      return;
+    }
+    if (!/^[6-9]\d{9}$/.test(cleanDigits)) {
+      setLeadGateError("Please enter a valid 10-digit mobile number.");
+      return;
+    }
+
+    const cat = pendingLeadGate.category === "cards" ? "cards" : "loans";
+    const selectedOpt = pendingLeadGate.selectedOption || (cat === "cards" ? "Credit Cards" : "Loans");
+    const catPrefix = cat === "cards" ? "Cards" : "Loans";
+    const initialQuery = `${catPrefix} -> ${selectedOpt}`;
+
+    setLeadGateError("");
+    setIsSubmittingLeadGate(true);
+
+    try {
+      const res = await ChatbotAPI.saveChatbotSearchLead({
+        sessionId: sessionId || undefined,
+        name: cleanName,
+        phone: cleanDigits,
+        category: cat,
+        selectedOption: selectedOpt,
+        searchQuery: initialQuery,
+        eventLabel: selectedOpt,
+        searchDetails: {
+          step: pendingLeadGate.topicId || null,
+          unlockedAt: new Date().toISOString(),
+        },
+        pageUrl: typeof window !== "undefined" ? window.location.pathname : null,
+      });
+
+      const nextProfile = {
+        name: cleanName,
+        phone: cleanDigits,
+        leadIds: { [cat]: res?.leadId || null },
+        searchTrails: { [cat]: [selectedOpt] },
+      };
+      searchLeadProfileRef.current = nextProfile;
+      activeSearchCategoryRef.current = cat;
+      setSearchLeadProfile(nextProfile);
+      setPendingLeadGate(null);
+      setMessages((prev) =>
+        prev.map((m) => {
+          if (!m.gatedCategory) return m;
+          const personalizedText =
+            typeof m.text === "string"
+              ? m.text.replace(/^Got it\s*—\s*/, `Got it ${cleanName} — `)
+              : m.text;
+          return { ...m, gatedCategory: null, text: personalizedText };
+        })
+      );
+    } catch (err) {
+      setLeadGateError(err?.message || "Could not save your details. Please try again.");
+    } finally {
+      setIsSubmittingLeadGate(false);
+    }
+  };
+
   const initSession = useCallback(async ({ forceNew = false } = {}) => {
     if (forceNew) {
       streamAbortRef.current?.abort();
       streamAbortRef.current = null;
+      pendingAnchorKeyRef.current = null;
+      lastSeenLatestBotKeyRef.current = null;
+      searchLeadProfileRef.current = null;
+      activeSearchCategoryRef.current = null;
       setIsLoading(false);
       setStreamingStatus(null);
+      setActiveDraft(null);
+      setSearchLeadProfile(null);
+      setPendingLeadGate(null);
+      setLeadGateName("");
+      setLeadGatePhone("");
+      setLeadGateError("");
       setMessages([]);
     }
     setInitError(null);
@@ -325,7 +501,15 @@ export default function ChatbotWidget({ fullPage = false }) {
     { bypassCareerShortcut = false, bypassCardShortcut = false, skipUserBubble = false } = {}
   ) => {
     const clean = String(rawText || "").trim();
-    if (!clean || isLoading) return;
+    if (!clean) return;
+
+    if (/^(?:\/?clear(?:\s+(?:chat|search|all|history|messages?))?|reset(?:\s+(?:chat|search))?)$/i.test(clean)) {
+      setInputValue("");
+      await initSession({ forceNew: true });
+      return;
+    }
+
+    if (isLoading) return;
 
     if (isGreetingMessage(clean)) {
       guidedSeqRef.current += 1;
@@ -350,13 +534,26 @@ export default function ChatbotWidget({ fullPage = false }) {
       const seq = guidedSeqRef.current;
       const cardWizardMsg = buildCreditCardWizardStart(clean);
       if (cardWizardMsg?.botMessage) {
+        const botMsgId = `${cardWizardMsg.botMessage.id}-${seq}`;
+        activeSearchCategoryRef.current = "cards";
         setMessages((prev) => [
           ...prev,
           ...(skipUserBubble
             ? []
             : [{ id: `user-card-start-${seq}-${Date.now()}`, from: "user", text: clean }]),
-          { ...cardWizardMsg.botMessage, id: `${cardWizardMsg.botMessage.id}-${seq}` },
+          {
+            ...cardWizardMsg.botMessage,
+            id: botMsgId,
+          },
         ]);
+        if (searchLeadProfileRef.current?.phone) {
+          trackChatbotSearchEvent({
+            category: "cards",
+            selectedOption: "Credit Cards",
+            eventLabel: clean,
+            searchDetails: { step: "card_start" },
+          });
+        }
         setInputValue("");
         return;
       }
@@ -396,6 +593,22 @@ export default function ChatbotWidget({ fullPage = false }) {
     if (!bypassCareerShortcut && isCareerOpeningsQuery(clean)) {
       await handleLoadCareerOpenings(clean);
       return;
+    }
+
+    if (searchLeadProfileRef.current?.phone) {
+      const explicitCat = /\bcredit\s*card|card\b/i.test(clean)
+        ? "cards"
+        : /\bloan|emi|rate|interest|mortgage|lap\b/i.test(clean)
+          ? "loans"
+          : activeSearchCategoryRef.current;
+      if (explicitCat) {
+        trackChatbotSearchEvent({
+          category: explicitCat,
+          selectedOption: clean.slice(0, 120),
+          eventLabel: clean,
+          searchDetails: { step: "free_text_query", queryText: clean },
+        });
+      }
     }
 
     let activeSid = sessionId;
@@ -811,6 +1024,21 @@ export default function ChatbotWidget({ fullPage = false }) {
       ...prev,
       { id: `user-rec-${seq}-${Date.now()}`, from: "user", text: userText },
     ]);
+    activeSearchCategoryRef.current = "loans";
+    trackChatbotSearchEvent({
+      category: "loans",
+      selectedOption: `${loanLabel} (${amountLabel})`,
+      eventLabel: `Recommend: ${loanLabel} ${amountLabel} (${userText})`,
+      searchDetails: {
+        step: "recommend_loans",
+        loanType: loanLabel,
+        amount,
+        employmentType,
+        monthlyIncome,
+        existingEmi,
+        cibilScore,
+      },
+    });
     setIsLoading(true);
     setStreamingStatus("Finding best matching F2Fintech lenders...");
 
@@ -948,6 +1176,18 @@ export default function ChatbotWidget({ fullPage = false }) {
       ...prev,
       { id: `user-cmp-${seq}-${Date.now()}`, from: "user", text: userText },
     ]);
+    activeSearchCategoryRef.current = "loans";
+    trackChatbotSearchEvent({
+      category: "loans",
+      selectedOption: `${loanLabel} (${userText})`,
+      eventLabel: `Compare: ${loanLabel} - ${userText}`,
+      searchDetails: {
+        step: "compare_loans",
+        loanType: loanLabel,
+        amount: withoutAmount ? null : amount,
+        tenureMonths: withoutAmount ? null : tenureMonths,
+      },
+    });
     setIsLoading(true);
     setStreamingStatus("Comparing approved lending partners...");
 
@@ -1032,6 +1272,20 @@ export default function ChatbotWidget({ fullPage = false }) {
       ...prev,
       { id: `user-card-interest-${seq}-${Date.now()}`, from: "user", text: interestLabel },
     ]);
+    activeSearchCategoryRef.current = "cards";
+    trackChatbotSearchEvent({
+      category: "cards",
+      selectedOption: `${profileLabel} | ${interestLabel}`,
+      eventLabel: `${profileLabel} | ${scoreKey} | ${bankLabel} | ${interestLabel}`,
+      searchDetails: {
+        step: "card_recommendations",
+        cardProfile: profileLabel,
+        scoreKey,
+        bankLabel,
+        loanKey,
+        interestLabel,
+      },
+    });
     setIsLoading(true);
     setStreamingStatus("Matching credit cards for your profile...");
 
@@ -1205,6 +1459,22 @@ export default function ChatbotWidget({ fullPage = false }) {
         { id: `user-lw-${seq}-${Date.now()}`, from: "user", text: userBubbleText },
       ]);
     }
+    activeSearchCategoryRef.current = "loans";
+    trackChatbotSearchEvent({
+      category: "loans",
+      selectedOption: `${loanLabel} (${amountLabel}, ${tenureLabel})`,
+      eventLabel: `${loanLabel} | ${amountLabel} | ${tenureLabel} | ${empLabel} | ${cibilLabel}`,
+      searchDetails: {
+        step: "loan_wizard_result",
+        loanType: loanLabel,
+        amount,
+        tenureYears,
+        employmentType: empLabel,
+        monthlyIncome,
+        existingEmi,
+        cibilScore: cibilLabel,
+      },
+    });
     setIsLoading(true);
     setStreamingStatus("Finding best matching F2Fintech lenders & EMI estimate...");
 
@@ -1402,13 +1672,45 @@ export default function ChatbotWidget({ fullPage = false }) {
     guidedSeqRef.current += 1;
     const seq = guidedSeqRef.current;
     const resolvedUserLabel = skipUserBubble ? null : customUserLabel || built.userLabel;
+    const botMsgId = `${built.botMessage.id}-${seq}`;
+    const isGateEntry = isDirectLoanOrCardOptionTopic(topicId);
+    const gateCategory = String(topicId).startsWith("card_prof:") ? "cards" : "loans";
+    const needsGate = isGateEntry && !searchLeadProfileRef.current?.phone;
+    const searchCat = resolveTopicSearchCategory(topicId);
+    const optionLabel = resolvedUserLabel || built.userLabel || String(topicId);
+
+    if (searchCat) {
+      activeSearchCategoryRef.current = searchCat;
+    }
+
     setMessages((prev) => [
       ...prev,
       ...(resolvedUserLabel
         ? [{ id: `user-cat-${seq}-${Date.now()}`, from: "user", text: resolvedUserLabel }]
         : []),
-      { ...built.botMessage, id: `${built.botMessage.id}-${seq}` },
+      {
+        ...built.botMessage,
+        id: botMsgId,
+        ...(needsGate ? { gatedCategory: gateCategory } : {}),
+      },
     ]);
+
+    if (needsGate) {
+      setPendingLeadGate({
+        category: gateCategory,
+        msgId: botMsgId,
+        topicId: String(topicId),
+        selectedOption: optionLabel,
+      });
+      setLeadGateError("");
+    } else if (searchCat) {
+      trackChatbotSearchEvent({
+        category: searchCat,
+        selectedOption: optionLabel,
+        eventLabel: optionLabel,
+        searchDetails: { step: String(topicId) },
+      });
+    }
   };
 
   const handleOtpVerified = async () => {
@@ -1655,6 +1957,12 @@ export default function ChatbotWidget({ fullPage = false }) {
         overflow: "hidden",
         border: "1px solid rgba(50, 68, 230, 0.16)",
         bgcolor: "#ffffff",
+        "& .MuiTypography-subtitle1": { fontSize: "0.82rem" },
+        "& .MuiTypography-subtitle2": { fontSize: "0.78rem" },
+        "& .MuiTypography-body1": { fontSize: "0.75rem" },
+        "& .MuiTypography-body2": { fontSize: "0.73rem" },
+        "& .MuiTypography-caption": { fontSize: "0.66rem" },
+        "& .MuiButton-root": { fontSize: "0.72rem" },
         ...(!isRouteFullPage && {
           transformOrigin: isMobile ? "center bottom" : "bottom right",
           "@keyframes chatbotWindowPopIn": {
@@ -1671,8 +1979,8 @@ export default function ChatbotWidget({ fullPage = false }) {
       {/* Header */}
       <Box
         sx={{
-          px: 2,
-          py: 1.4,
+          px: 1.8,
+          py: 1.15,
           background: "linear-gradient(135deg, #1d2ebd 0%, #3244e6 55%, #384aff 100%)",
           color: "#ffffff",
           display: "flex",
@@ -1682,7 +1990,7 @@ export default function ChatbotWidget({ fullPage = false }) {
           flexShrink: 0,
         }}
       >
-        <Stack direction="row" spacing={1.2} alignItems="center" sx={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
+        <Stack direction="row" spacing={1.1} alignItems="center" sx={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
           <Badge
             overlap="circular"
             anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
@@ -1697,22 +2005,22 @@ export default function ChatbotWidget({ fullPage = false }) {
           >
             <Avatar
               src="/ai-loan-advisor-logo.webp"
-              alt="F2Fintech AI Loan Advisor"
+              alt="F2Fintech AI"
               sx={{
                 bgcolor: "#ffffff",
-                width: 42,
-                height: 42,
+                width: 36,
+                height: 36,
                 border: "1.5px solid rgba(255,255,255,0.85)",
                 "& img": { objectFit: "contain" },
               }}
             />
           </Badge>
           <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Typography variant="subtitle2" fontWeight={700} noWrap sx={{ lineHeight: 1.2 }}>
-              F2Fintech AI Loan Advisor
+            <Typography variant="subtitle2" fontWeight={700} noWrap sx={{ lineHeight: 1.2, fontSize: "0.82rem" }}>
+              F2Fintech AI
             </Typography>
-            <Typography variant="caption" sx={{ display: "block", opacity: 0.88, fontSize: "0.7rem" }} noWrap>
-              24/7 Verified Advisory • Instant Comparison & Application
+            <Typography variant="caption" sx={{ display: "block", opacity: 0.88, fontSize: "0.64rem" }} noWrap>
+              24/7 Verified Advisory
             </Typography>
           </Box>
         </Stack>
@@ -1741,20 +2049,60 @@ export default function ChatbotWidget({ fullPage = false }) {
           )}
 
           {!isRouteFullPage && (
-            <Tooltip title="Minimize">
+            <Tooltip title="Close">
               <IconButton
                 size="small"
+                aria-label="Close chatbot"
                 onClick={() => setIsOpen(false)}
-                sx={{ color: "#ffffff" }}
+                sx={{
+                  width: 28,
+                  height: 28,
+                  bgcolor: "#ef4444",
+                  color: "#ffffff",
+                  border: "1px solid rgba(255, 255, 255, 0.35)",
+                  "@keyframes chatbotCloseBlink": {
+                    "0%, 100%": {
+                      opacity: 1,
+                      transform: "scale(1)",
+                      boxShadow: "0 0 0 0 rgba(239, 68, 68, 0.75)",
+                      bgcolor: "#ef4444",
+                    },
+                    "50%": {
+                      opacity: 0.72,
+                      transform: "scale(1.08)",
+                      boxShadow: "0 0 0 6px rgba(239, 68, 68, 0)",
+                      bgcolor: "#f87171",
+                    },
+                  },
+                  animation: "chatbotCloseBlink 1.4s ease-in-out infinite",
+                  "&:hover": {
+                    animation: "none",
+                    opacity: 1,
+                    bgcolor: "#dc2626",
+                  },
+                  "@media (prefers-reduced-motion: reduce)": {
+                    animation: "none",
+                  },
+                }}
               >
-                <Minimize fontSize="small" />
+                <Close sx={{ fontSize: 16 }} />
               </IconButton>
             </Tooltip>
           )}
         </Stack>
       </Box>
 
-      {/* Active Application Progress Stepper */}
+      {/* Body Wrapper (Messages + Bottom Strip + Composer + Lead Gate Overlay) */}
+      <Box
+        sx={{
+          position: "relative",
+          flex: 1,
+          minHeight: 0,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        {/* Active Application Progress Stepper */}
       {activeStepIndex >= 0 && (
         <Box
           sx={{
@@ -1815,12 +2163,7 @@ export default function ChatbotWidget({ fullPage = false }) {
           </Alert>
         )}
 
-        {messages.length === 0 && (
-          <ChatWelcome
-            onSelectCategory={handleSelectCategory}
-            onSelectPrompt={sendMessageText}
-          />
-        )}
+        {messages.length === 0 && <ChatWelcome />}
 
         <Stack spacing={1.5}>
           {messages.map((msg, msgIdx) => {
@@ -1847,6 +2190,9 @@ export default function ChatbotWidget({ fullPage = false }) {
                     .map((p, idx) => renderUiPayload(p, idx, { suppressPageNavigation }))
                     .filter(Boolean)
                 : [];
+            const isGatedBlurred = Boolean(
+              msg.gatedCategory && pendingLeadGate?.msgId === msgKey && !searchLeadProfile?.phone
+            );
             return (
               <Box
                 key={msgKey}
@@ -1864,60 +2210,76 @@ export default function ChatbotWidget({ fullPage = false }) {
                   alignItems: isUser ? "flex-end" : "flex-start",
                 }}
               >
-                {showTextBubble && (
-                  <Box
-                    sx={{
-                      maxWidth: isUser ? "82%" : "98%",
-                      width: isUser ? "auto" : "100%",
-                      px: isUser ? 1.8 : 2,
-                      py: isUser ? 1.15 : 1.6,
-                      borderRadius: isUser ? "16px 16px 4px 16px" : "14px",
-                      bgcolor: isUser ? "#3244e6" : "#ffffff",
-                      color: isUser ? "#ffffff" : "#0f172a",
-                      border: isUser ? "none" : "1px solid #e2e8f0",
-                      boxShadow: isUser
-                        ? "0 4px 12px rgba(50, 68, 230, 0.2)"
-                        : "0 2px 10px rgba(15, 23, 42, 0.04)",
-                      wordBreak: "break-word",
-                      fontSize: "0.87rem",
-                      lineHeight: 1.55,
-                    }}
-                  >
-                    {isUser ? (
-                      msg.text
-                    ) : (
-                      <>
-                        <ChatMessageContent text={visibleText} />
-                        {msg.isStreaming && (
-                          <Box
-                            component="span"
-                            aria-hidden="true"
-                            sx={{
-                              display: "inline-block",
-                              width: 7,
-                              height: 14,
-                              ml: 0.5,
-                              verticalAlign: "text-bottom",
-                              borderRadius: "2px",
-                              bgcolor: "#3244e6",
-                              "@keyframes chatbotCursorBlink": {
-                                "0%, 49%": { opacity: 1 },
-                                "50%, 100%": { opacity: 0.15 },
-                              },
-                              animation: "chatbotCursorBlink 0.9s infinite",
-                            }}
-                          />
-                        )}
-                      </>
-                    )}
-                  </Box>
-                )}
+                <Box
+                  sx={{
+                    width: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: isUser ? "flex-end" : "flex-start",
+                    ...(isGatedBlurred && {
+                      filter: "blur(5.5px)",
+                      opacity: 0.58,
+                      pointerEvents: "none",
+                      userSelect: "none",
+                    }),
+                    transition: "filter 0.25s ease, opacity 0.25s ease",
+                  }}
+                >
+                  {showTextBubble && (
+                    <Box
+                      sx={{
+                        maxWidth: isUser ? "82%" : "98%",
+                        width: isUser ? "auto" : "100%",
+                        px: isUser ? 1.45 : 1.6,
+                        py: isUser ? 0.9 : 1.2,
+                        borderRadius: isUser ? "14px 14px 4px 14px" : "12px",
+                        bgcolor: isUser ? "#3244e6" : "#ffffff",
+                        color: isUser ? "#ffffff" : "#0f172a",
+                        border: isUser ? "none" : "1px solid #e2e8f0",
+                        boxShadow: isUser
+                          ? "0 4px 12px rgba(50, 68, 230, 0.2)"
+                          : "0 2px 10px rgba(15, 23, 42, 0.04)",
+                        wordBreak: "break-word",
+                        fontSize: "0.75rem",
+                        lineHeight: 1.48,
+                      }}
+                    >
+                      {isUser ? (
+                        msg.text
+                      ) : (
+                        <>
+                          <ChatMessageContent text={visibleText} />
+                          {msg.isStreaming && (
+                            <Box
+                              component="span"
+                              aria-hidden="true"
+                              sx={{
+                                display: "inline-block",
+                                width: 7,
+                                height: 14,
+                                ml: 0.5,
+                                verticalAlign: "text-bottom",
+                                borderRadius: "2px",
+                                bgcolor: "#3244e6",
+                                "@keyframes chatbotCursorBlink": {
+                                  "0%, 49%": { opacity: 1 },
+                                  "50%, 100%": { opacity: 0.15 },
+                                },
+                                animation: "chatbotCursorBlink 0.9s infinite",
+                              }}
+                            />
+                          )}
+                        </>
+                      )}
+                    </Box>
+                  )}
 
-                {renderedPayloads.length > 0 && (
-                  <Box sx={{ width: "100%", mt: showTextBubble ? 0.5 : 0 }}>
-                    {renderedPayloads}
-                  </Box>
-                )}
+                  {renderedPayloads.length > 0 && (
+                    <Box sx={{ width: "100%", mt: showTextBubble ? 0.5 : 0 }}>
+                      {renderedPayloads}
+                    </Box>
+                  )}
+                </Box>
 
                 {!isUser && typeof msg.id === "number" && (
                   <Stack direction="row" spacing={0.4} sx={{ mt: 0.4, ml: 0.5 }}>
@@ -1951,8 +2313,8 @@ export default function ChatbotWidget({ fullPage = false }) {
 
           {isLoading && !hasActiveStreamingText && (
             <Stack direction="row" spacing={1} alignItems="center" sx={{ pl: 1 }}>
-              <CircularProgress size={16} sx={{ color: "#3244e6" }} />
-              <Typography variant="caption" color="#64748b" fontWeight={600}>
+              <CircularProgress size={14} sx={{ color: "#3244e6" }} />
+              <Typography variant="caption" color="#64748b" fontWeight={600} sx={{ fontSize: "0.68rem" }}>
                 {streamingStatus || "Checking verified F2Fintech data..."}
               </Typography>
             </Stack>
@@ -1962,55 +2324,308 @@ export default function ChatbotWidget({ fullPage = false }) {
         <div ref={messagesEndRef} />
       </Box>
 
-      {/* Input Area */}
-      <Box sx={{ p: 1.4, bgcolor: "#ffffff", borderTop: "1px solid #e2e8f0", flexShrink: 0 }}>
-        <Stack direction="row" spacing={1} alignItems="flex-end">
-          <TextField
-            fullWidth
-            multiline
-            maxRows={3}
-            size="small"
-            placeholder="Ask about F2Fintech loans, rates, EMI, status, or apply..."
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                sendMessageText(inputValue);
+      {/* Explore Verified Categories (Bottom Quick Strip) */}
+      <Box
+        sx={{
+          px: 1.8,
+          pt: 1.25,
+          pb: 1,
+          bgcolor: "#ffffff",
+          borderTop: "1px solid #e2e8f0",
+          flexShrink: 0,
+        }}
+      >
+        <Stack direction="row" spacing={0.65} alignItems="center" sx={{ mb: 0.9 }}>
+          <AutoAwesome sx={{ fontSize: 14, color: "#2563eb" }} />
+          <Typography
+            variant="caption"
+            sx={{ fontWeight: 600, color: "#475569", fontSize: "0.71rem", lineHeight: 1.1 }}
+          >
+            Explore Verified Categories:
+          </Typography>
+        </Stack>
+        <Box
+          onWheel={(e) => {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+              e.currentTarget.scrollLeft += e.deltaY;
+            }
+          }}
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 0.85,
+            overflowX: "auto",
+            flexWrap: "nowrap",
+            pb: 1.05,
+            "&::-webkit-scrollbar": { height: 6 },
+            "&::-webkit-scrollbar-track": { bgcolor: "#f1f5f9", borderRadius: 999 },
+            "&::-webkit-scrollbar-thumb": { bgcolor: "#cbd5e1", borderRadius: 999 },
+            "&::-webkit-scrollbar-thumb:hover": { bgcolor: "#94a3b8" },
+          }}
+        >
+          {BOTTOM_SUGGESTED_ITEMS.map((item) => (
+            <Chip
+              key={item.id}
+              size="small"
+              clickable={!isLoading}
+              disabled={isLoading}
+              label={item.label}
+              onClick={() =>
+                item.topicId
+                  ? handleSelectCategory(item.topicId)
+                  : sendMessageText(item.prompt)
               }
-            }}
-            disabled={isLoading}
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                borderRadius: 2.5,
-                bgcolor: "#f8fafc",
-                fontSize: "0.88rem",
+              sx={{
+                flexShrink: 0,
+                height: 30,
+                borderRadius: "999px",
+                bgcolor: "#ffffff",
+                color: "#1d4ed8",
+                fontWeight: 600,
+                fontSize: "0.7rem",
+                border: "1px solid rgba(37, 99, 235, 0.34)",
+                "& .MuiChip-label": { px: 1.4 },
+                "&:hover": {
+                  bgcolor: "#eff6ff",
+                  borderColor: "#2563eb",
+                },
+              }}
+            />
+          ))}
+        </Box>
+      </Box>
+
+      {/* Input Area */}
+      <Box
+        sx={{
+          px: 1.8,
+          pt: 1.25,
+          pb: 1.5,
+          bgcolor: "#ffffff",
+          borderTop: "1px solid #e2e8f0",
+          flexShrink: 0,
+        }}
+      >
+        <TextField
+          fullWidth
+          multiline
+          maxRows={3}
+          size="small"
+          placeholder="Choose an option or ask anything..."
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              sendMessageText(inputValue);
+            }
+          }}
+          disabled={isLoading}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton
+                  size="small"
+                  aria-label="Send message"
+                  onClick={() => sendMessageText(inputValue)}
+                  disabled={!inputValue.trim() || isLoading}
+                  sx={{
+                    p: 0.6,
+                    mr: -0.25,
+                    color: inputValue.trim() && !isLoading ? "#2563eb" : "#94a3b8",
+                    "&:hover": {
+                      bgcolor: "rgba(37, 99, 235, 0.08)",
+                      color: "#1d4ed8",
+                    },
+                    "&.Mui-disabled": { color: "#cbd5e1" },
+                  }}
+                >
+                  <SendOutlined sx={{ fontSize: 18 }} />
+                </IconButton>
+              </InputAdornment>
+            ),
+          }}
+          sx={{
+            "& .MuiOutlinedInput-root": {
+              minHeight: 44,
+              borderRadius: "14px",
+              bgcolor: "#ffffff",
+              fontSize: "0.75rem",
+              py: 0.95,
+              pl: 1.6,
+              pr: 1.1,
+              "& fieldset": {
+                borderColor: "#cbd5e1",
+                transition: "border-color 0.2s ease, box-shadow 0.2s ease",
               },
-            }}
-          />
-          <IconButton
-            onClick={() => sendMessageText(inputValue)}
-            disabled={!inputValue.trim() || isLoading}
+              "&:hover fieldset": {
+                borderColor: "#94a3b8",
+              },
+              "&.Mui-focused fieldset": {
+                borderColor: "#2563eb",
+                borderWidth: "1.5px",
+              },
+              "&.Mui-focused": {
+                boxShadow: "0 0 0 3px rgba(37, 99, 235, 0.08)",
+              },
+            },
+            "& .MuiInputBase-input": {
+              fontSize: "0.75rem",
+              lineHeight: 1.45,
+            },
+            "& .MuiInputBase-input::placeholder": {
+              color: "#94a3b8",
+              opacity: 1,
+              fontSize: "0.75rem",
+            },
+          }}
+        />
+      </Box>
+
+        {/* Name & Mobile Gate Popup for Loans / Cards */}
+        {pendingLeadGate && !searchLeadProfile?.phone && (
+          <Box
             sx={{
-              bgcolor: "#3244e6",
-              color: "#ffffff",
-              width: 40,
-              height: 40,
-              borderRadius: 2.5,
-              "&:hover": { bgcolor: "#1d2ebd" },
-              "&.Mui-disabled": { bgcolor: "#e2e8f0", color: "#94a3b8" },
+              position: "absolute",
+              inset: 0,
+              zIndex: 25,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              p: 2,
+              bgcolor: "rgba(15, 23, 42, 0.18)",
+              backdropFilter: "blur(2px)",
             }}
           >
-            <Send fontSize="small" />
-          </IconButton>
-        </Stack>
-        <Typography
-          variant="caption"
-          color="#94a3b8"
-          sx={{ display: "block", textAlign: "center", mt: 0.6, fontSize: "0.66rem" }}
-        >
-          Strict Internal Verified Data Only • Preliminary matching is not loan approval guarantee
-        </Typography>
+            <Paper
+              component="form"
+              onSubmit={handleSubmitLeadGate}
+              elevation={8}
+              sx={{
+                position: "relative",
+                overflow: "hidden",
+                width: "100%",
+                maxWidth: 312,
+                borderRadius: "18px",
+                bgcolor: "#ffffff",
+                border: "1px solid rgba(50, 68, 230, 0.18)",
+                boxShadow: "0 20px 48px rgba(15, 23, 42, 0.24)",
+                p: 2.2,
+                "&::before": {
+                  content: '""',
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 4,
+                  background: "linear-gradient(90deg, #1d2ebd 0%, #3244e6 52%, #0ea5e9 100%)",
+                },
+              }}
+            >
+              <Stack spacing={1.25}>
+                <Stack direction="row" spacing={0.8} alignItems="center">
+                  <Box
+                    sx={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: "9px",
+                      bgcolor: "#eef2ff",
+                      color: "#3244e6",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <AutoAwesome sx={{ fontSize: 15 }} />
+                  </Box>
+                  <Box>
+                    <Typography
+                      variant="subtitle2"
+                      sx={{ fontWeight: 800, color: "#0f172a", fontSize: "0.8rem", lineHeight: 1.2 }}
+                    >
+                      {pendingLeadGate.category === "cards"
+                        ? "Unlock Credit Card Options"
+                        : "Unlock Loan Options"}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      sx={{ display: "block", color: "#64748b", fontSize: "0.66rem", mt: 0.2 }}
+                    >
+                      Enter your name & number to continue
+                    </Typography>
+                  </Box>
+                </Stack>
+
+                <TextField
+                  size="small"
+                  fullWidth
+                  autoFocus
+                  label="Full Name"
+                  placeholder="Enter your full name"
+                  value={leadGateName}
+                  onChange={(e) => {
+                    setLeadGateName(e.target.value);
+                    if (leadGateError) setLeadGateError("");
+                  }}
+                  disabled={isSubmittingLeadGate}
+                  sx={{
+                    "& .MuiOutlinedInput-root": { borderRadius: 2, fontSize: "0.75rem" },
+                    "& .MuiInputLabel-root": { fontSize: "0.74rem" },
+                  }}
+                />
+
+                <TextField
+                  size="small"
+                  fullWidth
+                  label="Mobile Number"
+                  placeholder="10-digit mobile number"
+                  value={leadGatePhone}
+                  onChange={(e) => {
+                    setLeadGatePhone(e.target.value.replace(/\D/g, "").slice(0, 10));
+                    if (leadGateError) setLeadGateError("");
+                  }}
+                  inputProps={{ maxLength: 10, inputMode: "numeric" }}
+                  disabled={isSubmittingLeadGate}
+                  sx={{
+                    "& .MuiOutlinedInput-root": { borderRadius: 2, fontSize: "0.75rem" },
+                    "& .MuiInputLabel-root": { fontSize: "0.74rem" },
+                  }}
+                />
+
+                {leadGateError && (
+                  <Alert severity="error" sx={{ py: 0.2, borderRadius: 1.5, fontSize: "0.68rem" }}>
+                    {leadGateError}
+                  </Alert>
+                )}
+
+                <Button
+                  type="submit"
+                  variant="contained"
+                  fullWidth
+                  disableElevation
+                  disabled={isSubmittingLeadGate}
+                  sx={{
+                    mt: 0.4,
+                    py: 0.85,
+                    borderRadius: 2,
+                    bgcolor: "#3244e6",
+                    fontWeight: 700,
+                    fontSize: "0.74rem",
+                    textTransform: "none",
+                    "&:hover": { bgcolor: "#1d2ebd" },
+                  }}
+                >
+                  {isSubmittingLeadGate ? (
+                    <CircularProgress size={16} sx={{ color: "#ffffff" }} />
+                  ) : (
+                    "Continue"
+                  )}
+                </Button>
+              </Stack>
+            </Paper>
+          </Box>
+        )}
       </Box>
     </Paper>
   );

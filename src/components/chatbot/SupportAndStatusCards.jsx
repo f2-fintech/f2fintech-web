@@ -26,25 +26,12 @@ import {
 import { ChatbotAPI } from "../../apis/ChatbotAPI";
 import { buildGmailComposeUrl, buildWhatsAppSupportUrl } from "./chatbotQuickFlows";
 
-function normalizeIdentifier(raw) {
-  const trimmed = String(raw || "").trim();
-  if (!trimmed || trimmed.includes("@")) return trimmed;
-  const digits = trimmed.replace(/\D/g, "");
-  if (digits.length === 12 && digits.startsWith("91")) {
-    return digits.slice(2);
-  }
-  if (digits.length === 11 && digits.startsWith("0")) {
-    return digits.slice(1);
-  }
-  return digits || trimmed;
+function normalizeEmailInput(raw) {
+  return String(raw || "").trim().toLowerCase();
 }
 
-function isValidIdentifier(value) {
-  if (!value) return false;
-  if (value.includes("@")) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-  }
-  return /^[6-9]\d{9}$/.test(value) || /^\d{10}$/.test(value);
+function isValidEmailAddress(value) {
+  return Boolean(value && /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value));
 }
 
 function formatTenureLabel(tenure) {
@@ -100,7 +87,7 @@ export function OtpVerificationCard({
   const handleIdentifierChange = (val) => {
     setIdentifier(val);
     setError(null);
-    if (otpSent && normalizeIdentifier(val).toLowerCase() !== sentIdentifier.toLowerCase()) {
+    if (otpSent && normalizeEmailInput(val) !== sentIdentifier) {
       setOtpSent(false);
       setOtp("");
       setMessage(null);
@@ -110,13 +97,13 @@ export function OtpVerificationCard({
   };
 
   const handleSendOtp = async () => {
-    const cleanId = normalizeIdentifier(identifier);
+    const cleanEmail = normalizeEmailInput(identifier);
     if (!sessionId) {
       setError("Chat session not ready. Please try again.");
       return;
     }
-    if (!isValidIdentifier(cleanId)) {
-      setError("Please enter a valid registered email address or 10-digit mobile number.");
+    if (!isValidEmailAddress(cleanEmail)) {
+      setError("Please enter a valid registered email address.");
       return;
     }
 
@@ -124,29 +111,17 @@ export function OtpVerificationCard({
     setMessage(null);
     setLoading(true);
     try {
-      const res = await ChatbotAPI.sendOtp({ identifier: cleanId, sessionId });
-      setSentIdentifier(cleanId);
+      const res = await ChatbotAPI.sendOtp({ identifier: cleanEmail, sessionId });
+      setSentIdentifier(cleanEmail);
       setOtpSent(true);
       setResendCooldown(30);
       setMaskedEmail(res.maskedEmail || null);
       setDevOtpPreview(res.devOtpPreview || null);
 
-      const usedMobile = !cleanId.includes("@");
-      if (res.smsSent) {
-        setMessage(
-          res.message ||
-          `A 6-digit verification OTP has been sent via SMS to ${cleanId}.`
-        );
-      } else if (usedMobile && res.maskedEmail) {
-        setMessage(
-          `OTP generated for your account! Verification code is dispatched to your registered email (${res.maskedEmail}) linked with ${cleanId}.`
-        );
-      } else {
-        setMessage(
-          res.message ||
-          "A 6-digit verification OTP has been sent to your registered email."
-        );
-      }
+      setMessage(
+        res.message ||
+          `A 6-digit verification OTP has been sent to ${res.maskedEmail || cleanEmail}.`
+      );
     } catch (err) {
       setError(err.message || "Could not send OTP.");
     } finally {
@@ -163,8 +138,8 @@ export function OtpVerificationCard({
     setError(null);
     setLoading(true);
     try {
-      const targetId = sentIdentifier || normalizeIdentifier(identifier);
-      const res = await ChatbotAPI.verifyOtp({ identifier: targetId, otp: cleanOtp, sessionId });
+      const targetEmail = sentIdentifier || normalizeEmailInput(identifier);
+      const res = await ChatbotAPI.verifyOtp({ identifier: targetEmail, otp: cleanOtp, sessionId });
       setVerifiedDone(true);
       setDevOtpPreview(null);
       setMessage(res.message || "Identity verified successfully!");
@@ -179,7 +154,7 @@ export function OtpVerificationCard({
   const inputSx = {
     bgcolor: "#ffffff",
     borderRadius: 1.5,
-    "& .MuiOutlinedInput-root": { borderRadius: 1.5, fontSize: "0.84rem" },
+    "& .MuiOutlinedInput-root": { borderRadius: 1.5, fontSize: "0.73rem" },
   };
 
   return (
@@ -199,7 +174,7 @@ export function OtpVerificationCard({
         ) : (
           <Lock sx={{ color: "#d97706" }} fontSize="small" />
         )}
-        <Typography variant="subtitle2" fontWeight={700} color="#78350f" sx={{ fontSize: "0.86rem" }}>
+        <Typography variant="subtitle2" fontWeight={700} color="#78350f" sx={{ fontSize: "0.75rem" }}>
           Verify Identity to View Your Applications
         </Typography>
       </Stack>
@@ -208,8 +183,9 @@ export function OtpVerificationCard({
         <TextField
           size="small"
           fullWidth
-          label="Registered Email or Mobile"
-          placeholder="e.g. 9876543210 or name@email.com"
+          type="email"
+          label="Registered Email"
+          placeholder="e.g. name@email.com"
           value={identifier}
           onChange={(e) => handleIdentifierChange(e.target.value)}
           onKeyDown={(e) => {
@@ -218,6 +194,7 @@ export function OtpVerificationCard({
               handleSendOtp();
             }
           }}
+          inputProps={{ inputMode: "email" }}
           disabled={loading || verifiedDone}
           sx={inputSx}
         />
@@ -308,13 +285,13 @@ export function OtpVerificationCard({
                   sx={{
                     color: "#92400e",
                     textTransform: "none",
-                    fontSize: "0.72rem",
+                    fontSize: "0.63rem",
                     fontWeight: 600,
                     p: 0,
                     minWidth: "auto",
                   }}
                 >
-                  Change Email / Mobile
+                  Change Email
                 </Button>
 
                 <Button
@@ -327,7 +304,7 @@ export function OtpVerificationCard({
                     color: "#1d2ebd",
                     "&.Mui-disabled": { color: "#64748b" },
                     textTransform: "none",
-                    fontSize: "0.72rem",
+                    fontSize: "0.63rem",
                     fontWeight: 700,
                     p: 0,
                     minWidth: "auto",
@@ -341,7 +318,7 @@ export function OtpVerificationCard({
         )}
 
         {message && (
-          <Alert severity="success" sx={{ py: 0.2, fontSize: "0.74rem", borderRadius: 1.5 }}>
+          <Alert severity="success" sx={{ py: 0.2, fontSize: "0.64rem", borderRadius: 1.5 }}>
             {message}
           </Alert>
         )}
@@ -357,14 +334,14 @@ export function OtpVerificationCard({
                   color: "#1d2ebd",
                   fontWeight: 700,
                   textTransform: "none",
-                  fontSize: "0.72rem",
+                  fontSize: "0.63rem",
                   minWidth: "auto",
                 }}
               >
                 Fill OTP
               </Button>
             }
-            sx={{ py: 0.2, fontSize: "0.73rem", borderRadius: 1.5, alignItems: "center" }}
+            sx={{ py: 0.2, fontSize: "0.64rem", borderRadius: 1.5, alignItems: "center" }}
           >
             Local Dev OTP (SMTP not configured):{" "}
             <strong>{devOtpPreview}</strong>
@@ -373,7 +350,7 @@ export function OtpVerificationCard({
         )}
 
         {error && (
-          <Alert severity="error" sx={{ py: 0.2, fontSize: "0.74rem", borderRadius: 1.5 }}>
+          <Alert severity="error" sx={{ py: 0.2, fontSize: "0.64rem", borderRadius: 1.5 }}>
             {error}
           </Alert>
         )}
@@ -488,7 +465,7 @@ export function ApplicationStatusCard({
                   variant="body2"
                   fontWeight={700}
                   color="#0f172a"
-                  sx={{ fontSize: "0.84rem", wordBreak: "break-word" }}
+                  sx={{ fontSize: "0.73rem", wordBreak: "break-word" }}
                 >
                   App #{app.applicationNo} • {app.provider}
                 </Typography>
@@ -498,7 +475,7 @@ export function ApplicationStatusCard({
                 label={`App: ${String(app.trackingStatus || "submitted").toUpperCase()}`}
                 sx={{
                   fontWeight: 700,
-                  fontSize: "0.66rem",
+                  fontSize: "0.58rem",
                   ...getStatusBadgeSx(app.trackingStatus),
                 }}
               />
@@ -511,7 +488,7 @@ export function ApplicationStatusCard({
                   label="Picked by Credit Team"
                   sx={{
                     height: 22,
-                    fontSize: "0.66rem",
+                    fontSize: "0.58rem",
                     fontWeight: 700,
                     bgcolor: "#f5f3ff",
                     color: "#6d28d9",
@@ -524,7 +501,7 @@ export function ApplicationStatusCard({
                     label={`Ticket #${app.ticket.id}: ${String(app.ticket.status || "in progress").toUpperCase()}`}
                     sx={{
                       height: 22,
-                      fontSize: "0.66rem",
+                      fontSize: "0.58rem",
                       fontWeight: 700,
                       ...getStatusBadgeSx(app.ticket.status),
                     }}
@@ -537,7 +514,7 @@ export function ApplicationStatusCard({
               {app.loanType} • ₹{Number(app.amount || 0).toLocaleString("en-IN")} •{" "}
               {formatTenureLabel(app.tenure)}
             </Typography>
-            <Typography variant="body2" color="#334155" sx={{ mt: 0.8, fontSize: "0.8rem", lineHeight: 1.45 }}>
+            <Typography variant="body2" color="#334155" sx={{ mt: 0.8, fontSize: "0.7rem", lineHeight: 1.45 }}>
               {app.explanation}
             </Typography>
 
@@ -554,7 +531,7 @@ export function ApplicationStatusCard({
                       icon={<CheckCircle sx={{ fontSize: "13px !important", color: "#16a34a !important" }} />}
                       label={docType}
                       variant="outlined"
-                      sx={{ fontSize: "0.66rem", borderColor: "#bbf7d0", color: "#166534", bgcolor: "#f0fdf4" }}
+                      sx={{ fontSize: "0.58rem", borderColor: "#bbf7d0", color: "#166534", bgcolor: "#f0fdf4" }}
                     />
                   ))}
                 </Stack>
@@ -592,7 +569,7 @@ export function ApplicationStatusCard({
                               variant="caption"
                               fontWeight={600}
                               color="#78350f"
-                              sx={{ fontSize: "0.76rem", lineHeight: 1.3 }}
+                              sx={{ fontSize: "0.66rem", lineHeight: 1.3 }}
                             >
                               {doc.label}
                             </Typography>
@@ -610,7 +587,7 @@ export function ApplicationStatusCard({
                               "&.Mui-disabled": { bgcolor: "#cbd5e1", color: "#475569" },
                               textTransform: "none",
                               fontWeight: 700,
-                              fontSize: "0.72rem",
+                              fontSize: "0.63rem",
                               borderRadius: 1.8,
                               px: 1.4,
                               py: 0.4,
@@ -640,17 +617,17 @@ export function ApplicationStatusCard({
                 size="small"
                 icon={<CheckCircle sx={{ fontSize: "14px !important", color: "#16a34a !important" }} />}
                 label="All Mandatory Documents Uploaded"
-                sx={{ mt: 0.9, bgcolor: "#f0fdf4", color: "#166534", fontWeight: 700, fontSize: "0.68rem" }}
+                sx={{ mt: 0.9, bgcolor: "#f0fdf4", color: "#166534", fontWeight: 700, fontSize: "0.59rem" }}
               />
             )}
 
             {appSuccess && (
-              <Alert severity="success" sx={{ mt: 0.9, py: 0.2, fontSize: "0.74rem", borderRadius: 1.5 }}>
+              <Alert severity="success" sx={{ mt: 0.9, py: 0.2, fontSize: "0.64rem", borderRadius: 1.5 }}>
                 {appSuccess}
               </Alert>
             )}
             {appError && (
-              <Alert severity="error" sx={{ mt: 0.9, py: 0.2, fontSize: "0.74rem", borderRadius: 1.5 }}>
+              <Alert severity="error" sx={{ mt: 0.9, py: 0.2, fontSize: "0.64rem", borderRadius: 1.5 }}>
                 {appError}
               </Alert>
             )}
@@ -661,7 +638,7 @@ export function ApplicationStatusCard({
                   Next Steps:
                 </Typography>
                 {app.pendingActions.map((act, i) => (
-                  <Typography key={i} variant="caption" color="#475569" display="block" sx={{ fontSize: "0.72rem" }}>
+                  <Typography key={i} variant="caption" color="#475569" display="block" sx={{ fontSize: "0.63rem" }}>
                     • {act}
                   </Typography>
                 ))}
@@ -701,7 +678,7 @@ export function SupportEscalationCard({ data, isCompact = false }) {
     >
       <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.8 }}>
         <SupportAgent sx={{ color: "#dc2626" }} fontSize="small" />
-        <Typography variant="subtitle2" fontWeight={700} color="#7f1d1d" sx={{ fontSize: "0.85rem" }}>
+        <Typography variant="subtitle2" fontWeight={700} color="#7f1d1d" sx={{ fontSize: "0.74rem" }}>
           Support Ticket Created #{data.ticketId} ({data.title})
         </Typography>
       </Stack>
@@ -785,7 +762,7 @@ export function PageNavigationCard({ data, isCompact = false, onNavigate }) {
           display: "block",
           mb: 0.65,
           fontWeight: 700,
-          fontSize: "0.72rem",
+          fontSize: "0.63rem",
           color: "#475569",
           letterSpacing: "0.02em",
         }}
@@ -802,7 +779,7 @@ export function PageNavigationCard({ data, isCompact = false, onNavigate }) {
               variant="outlined"
               size="small"
               onClick={() => onNavigate(link.route)}
-              endIcon={<ArrowForward sx={{ fontSize: "0.92rem !important" }} />}
+              endIcon={<ArrowForward sx={{ fontSize: "0.8rem !important" }} />}
               data-nav-route={link.route}
               title={subtitle || link.route}
               sx={{
@@ -811,7 +788,7 @@ export function PageNavigationCard({ data, isCompact = false, onNavigate }) {
                 px: isCompact ? 1.25 : 1.6,
                 py: isCompact ? 0.55 : 0.7,
                 fontWeight: 700,
-                fontSize: isCompact ? "0.76rem" : "0.81rem",
+                fontSize: isCompact ? "0.66rem" : "0.7rem",
                 lineHeight: 1.25,
                 borderColor: "#bfdbfe",
                 bgcolor: "#eff6ff",
