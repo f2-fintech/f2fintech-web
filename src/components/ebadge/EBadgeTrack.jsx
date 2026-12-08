@@ -94,17 +94,17 @@ function formatDateDisplay(value, includeTime = false) {
   if (Number.isNaN(parsed.getTime())) return str;
   return includeTime
     ? parsed.toLocaleString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
     : parsed.toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      });
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
 }
 
 export default function EBadgeTrack() {
@@ -169,7 +169,7 @@ export default function EBadgeTrack() {
         const serverMsg = err?.response?.data?.message;
         setErrorMsg(
           serverMsg ||
-            "Could not find an order matching that Order ID, tracking number, email, or phone."
+          "Could not find an order matching that Order ID, tracking number, email, or phone."
         );
       } finally {
         setLoading(false);
@@ -601,7 +601,7 @@ export default function EBadgeTrack() {
                       This order has been marked as Cancelled
                     </div>
                     <div style={{ fontSize: "0.84rem", opacity: 0.9 }}>
-                      Need assistance? Contact info@f2fintech.com or call +91
+                      Need assistance? Contact wecare@f2fintech.com or call +91
                       81300 60135 with your Order ID.
                     </div>
                   </div>
@@ -970,10 +970,10 @@ export default function EBadgeTrack() {
               >
                 Need help with your shipment? Contact{" "}
                 <a
-                  href="mailto:info@f2fintech.com"
+                  href="mailto:wecare@f2fintech.com"
                   style={{ color: "#2962FF", fontWeight: 600 }}
                 >
-                  info@f2fintech.com
+                  wecare@f2fintech.com
                 </a>{" "}
                 or call <strong>+91 81300 60135</strong>.
               </div>
