@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { motion } from "framer-motion";
-import { ArrowLeft, Check, ShoppingCart } from "lucide-react";
+import { ArrowLeft, Check, ShoppingCart, Truck } from "lucide-react";
 import { initiatePayUPayment } from "../../utils/payu";
 import { submitEBadgeApplication } from "../../apis/EBadgeAPI";
 import {
@@ -419,7 +419,7 @@ export default function EBadgeBuy() {
         }}
       >
         <div style={{ maxWidth: 1200, margin: "0 auto", position: "relative" }}>
-          <div style={{ marginBottom: 20 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 20 }}>
             <a
               href="/ebadge"
               onClick={(e) => {
@@ -443,6 +443,30 @@ export default function EBadgeBuy() {
               }}
             >
               <ArrowLeft size={16} /> Back to eBadge
+            </a>
+
+            <a
+              href="/ebadge/track"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/ebadge/track");
+              }}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                padding: "8px 16px",
+                borderRadius: 999,
+                border: "1px solid rgba(41,98,255,0.25)",
+                background: "rgba(41,98,255,0.06)",
+                color: "#1E3A8A",
+                fontFamily: "'Poppins', sans-serif",
+                fontSize: "0.82rem",
+                fontWeight: 600,
+                textDecoration: "none",
+              }}
+            >
+              <Truck size={15} /> Track Your Order
             </a>
           </div>
 

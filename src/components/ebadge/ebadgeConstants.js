@@ -195,41 +195,51 @@ export const EBADGE_CSS = `
   .ebadge-btn-primary {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 15px 32px;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 10px 20px;
+    box-sizing: border-box;
     border-radius: 999px;
     border: none;
     background: linear-gradient(135deg, #2962FF 0%, #1D4ED8 100%);
     color: #FFFFFF;
     font-family: 'Poppins', sans-serif;
-    font-size: 0.94rem;
+    font-size: 0.85rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
-    box-shadow: 0 10px 28px rgba(41,98,255,0.28), 0 2px 6px rgba(15,23,42,0.08);
+    box-shadow: 0 8px 22px rgba(41,98,255,0.24), 0 2px 6px rgba(15,23,42,0.08);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
   }
 
   .ebadge-btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 16px 36px rgba(41,98,255,0.38), 0 4px 12px rgba(15,23,42,0.12);
+    box-shadow: 0 12px 28px rgba(41,98,255,0.34), 0 4px 10px rgba(15,23,42,0.12);
   }
 
   /* Secondary ghost button */
   .ebadge-btn-ghost {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 14px 28px;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 9px 18px;
+    box-sizing: border-box;
     border-radius: 999px;
-    border: 2px solid #0F172A;
+    border: 1.5px solid #0F172A;
     background: transparent;
     color: #0F172A;
     font-family: 'Poppins', sans-serif;
-    font-size: 0.92rem;
+    font-size: 0.85rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
     transition: all 0.25s ease;
@@ -239,6 +249,13 @@ export const EBADGE_CSS = `
     background: #0F172A;
     color: #FFFFFF;
     transform: translateY(-2px);
+  }
+
+  .ebadge-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
   }
 
   /* Funky card */
@@ -416,6 +433,7 @@ export const EBADGE_CSS = `
   @media (max-width: 600px) {
     .ebadge-gallery-item { flex: 1 1 100%; min-width: 0; }
     .ebadge-spec-grid { grid-template-columns: 1fr; }
+    .ebadge-btn-primary, .ebadge-btn-ghost { padding: 9px 16px; font-size: 0.82rem; min-height: 38px; }
   }
 `;
 

@@ -232,6 +232,12 @@ const ROUTE_META = {
       "Order your F2-fintech eBadge online with secure PayU checkout or request bulk pricing for teams and events.",
     keywords: "buy F2 AI eBadge, F2 Digital Badges order, PayU eBadge checkout",
   },
+  "/ebadge/track": {
+    title: "Track Your eBadge Order | F2 AI eBadge Speed Post Tracking",
+    description:
+      "Track your F2-fintech eBadge order status, packing stage, Speed Post consignment number, shipment location, and expected delivery date.",
+    keywords: "track F2 eBadge order, Speed Post eBadge tracking, F2 Digital Badges delivery status",
+  },
 };
 
 // Default fallback metadata

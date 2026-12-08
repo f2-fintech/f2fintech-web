@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
+import { Link } from "react-router-dom";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 import { BADGE_VIDEOS, useInViewport } from "./ebadgeConstants";
 
@@ -224,6 +225,27 @@ export function PaymentResultBanner({ paymentResult, onDismiss }) {
           ? `🎉 Payment Successful! Order ${paymentResult.orderId || ""} confirmed (Txn: ${paymentResult.txnid || "PayU"}).`
           : `⚠️ Payment could not be completed${paymentResult.orderId ? ` for Order ${paymentResult.orderId}` : ""}. Please try again.`}
       </span>
+      {paymentResult.status === "success" && (
+        <Link
+          to={
+            paymentResult.orderId
+              ? `/ebadge/track?order_id=${encodeURIComponent(paymentResult.orderId)}`
+              : "/ebadge/track"
+          }
+          style={{
+            background: "#fff",
+            color: "#047857",
+            borderRadius: 999,
+            padding: "5px 14px",
+            textDecoration: "none",
+            fontWeight: 700,
+            fontSize: "0.82rem",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
+          }}
+        >
+          Track Order →
+        </Link>
+      )}
       <button
         type="button"
         onClick={onDismiss}

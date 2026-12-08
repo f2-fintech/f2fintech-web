@@ -101,7 +101,7 @@ const EligibilityCriteria = lazy(() =>
   import("./components/eligibilityCriteria/EligibilityCriteria")
 );
 const OurProducts = lazy(() => import("./components/ourProducts/OurProducts"));
-// const ChatbotWidget = lazy(() => import("./components/chatbot/chatbot.jsx"));
+const ChatbotWidget = lazy(() => import("./components/chatbot/chatbot.jsx"));
 const ChatbotKnowledgeAdmin = lazy(() => import("./components/chatbotAdmin/ChatbotKnowledgeAdmin.jsx"));
 const ChatbotAnalyticsAdmin = lazy(() => import("./components/chatbotAdmin/ChatbotAnalyticsAdmin.jsx"));
 const Plans = lazy(() => import("./components/plans/plans.jsx"));
@@ -128,6 +128,7 @@ const CookieConsent = lazy(() => import("./components/common/CookieConsent.jsx")
 const FestivalEngine = lazy(() => import("./components/festival/FestivalEngine.jsx"));
 const EBadgeLanding = lazy(() => import("./components/ebadge/EBadgeLanding.jsx"));
 const EBadgeBuy = lazy(() => import("./components/ebadge/EBadgeBuy.jsx"));
+const EBadgeTrack = lazy(() => import("./components/ebadge/EBadgeTrack.jsx"));
 const EBadgeAdminDashboard = lazy(() => import("./components/ebadge/EBadgeAdminDashboard.jsx"));
 
 function App() {
@@ -198,7 +199,7 @@ function App() {
                         />
                         <Route exact path="/our-products" element={<OurProducts />} />
                         <Route exact path="/query" element={<QueryMain />} />
-                        {/* <Route exact path="/chatbot" element={<ChatbotWidget />} /> */}
+                        <Route exact path="/chatbot" element={<ChatbotWidget />} />
 
                         <Route exact path="/blogs" element={<Blogs />} />
                         <Route path="/blogs/:slug" element={<BlogDetails />} />
@@ -311,12 +312,14 @@ function App() {
                         <Route path="/testimonial/:id" element={<TestimonialPage />} />
                         <Route exact path="/ebadge" element={<EBadgeLanding />} />
                         <Route exact path="/ebadge/buy" element={<EBadgeBuy />} />
+                        <Route exact path="/ebadge/track" element={<EBadgeTrack />} />
+                        <Route path="/ebadge/track/:orderId" element={<EBadgeTrack />} />
                         <Route path="/:loanType/:bankSlug" element={<BankDetailPage />} />
                       </Routes>
                     </main>
-                    {/* {!isFeedbackRoute && pathname !== "/chatbot" && !pathname.startsWith("/admin") && (
+                    {!isFeedbackRoute && pathname !== "/chatbot" && !pathname.startsWith("/admin") && (
                       <ChatbotWidget />
-                    )} */}
+                    )}
 
                     {!isFeedbackRoute && <Footer />}
                     <CookieConsent />
