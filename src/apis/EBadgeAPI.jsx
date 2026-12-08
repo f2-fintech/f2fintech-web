@@ -48,3 +48,8 @@ export const updateEBadgeApplicationStatus = (applicationId, payload) =>
 export const getEBadgeDashboardStats = () =>
   axiosInstance.get("/ebadge/admin/stats");
 
+export const trackEBadgeOrder = (query) =>
+  axiosInstance.get("/ebadge/orders/track", {
+    params: { q: query },
+  });
+

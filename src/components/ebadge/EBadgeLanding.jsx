@@ -40,6 +40,7 @@ import {
   ShoppingCart,
   Smartphone,
   Sparkles as SparklesIcon,
+  Truck,
   Volume2,
   VolumeX,
   X,
@@ -601,7 +602,7 @@ function paintScreenCanvas(canvas, mode) {
                   <meshPhysicalMaterial color="#ffffff" transparent opacity={0.035} roughness={0.03} metalness={0.05} clearcoat={1} clearcoatRoughness={0.03} />
                 </mesh>
 
-                {/* Real backplate assembly: frosted champagne texture, top pogo charging pins, and chrome safety pin */}
+                {/* Real backplate assembly: frosted champagne texture, top chrome safety pin, and bottom pogo charging pins */}
                 <group position={[0, 0, -0.127]} rotation={[0, Math.PI, 0]}>
                   <mesh>
                     <circleGeometry args={[1.298, 64]} />
@@ -614,9 +615,9 @@ function paintScreenCanvas(canvas, mode) {
                     />
                   </mesh>
 
-                  {/* Dual gold pogo-pin magnetic charging contacts at 12 o'clock */}
+                  {/* Dual gold pogo-pin magnetic charging contacts at 6 o'clock */}
                   {[-0.068, 0.068].map((px, idx) => (
-                    <group key={idx} position={[px, 1.07, 0.002]}>
+                    <group key={idx} position={[px, -1.07, 0.002]}>
                       <mesh rotation={[Math.PI / 2, 0, 0]}>
                         <cylinderGeometry args={[0.042, 0.042, 0.004, 24]} />
                         <meshStandardMaterial color="#3E3628" metalness={0.4} roughness={0.5} />
@@ -628,26 +629,29 @@ function paintScreenCanvas(canvas, mode) {
                     </group>
                   ))}
 
-                  {/* Champagne-gold lower safety-pin hinge sleeve */}
-                  <mesh position={[0.04, -0.68, 0.042]} rotation={[0, 0, Math.PI / 2 - 0.1]} scale={[0.85, 1, 0.72]}>
-                    <cylinderGeometry args={[0.072, 0.072, 0.34, 20]} />
-                    <meshStandardMaterial color="#D3BA96" metalness={0.76} roughness={0.28} />
-                  </mesh>
+                  {/* Top-mounted safety-pin clasp assembly */}
+                  <group position={[0, 1.16, 0]}>
+                    {/* Champagne-gold safety-pin hinge sleeve */}
+                    <mesh position={[0.04, -0.68, 0.042]} rotation={[0, 0, Math.PI / 2 - 0.1]} scale={[0.85, 1, 0.72]}>
+                      <cylinderGeometry args={[0.072, 0.072, 0.34, 20]} />
+                      <meshStandardMaterial color="#D3BA96" metalness={0.76} roughness={0.28} />
+                    </mesh>
 
-                  {/* Continuous stainless-steel safety pin wire (left coil, needle shaft, right catch loop) */}
-                  <mesh geometry={hardwareGeos.safetyPinGeo}>
-                    <meshStandardMaterial color="#EDF1F7" metalness={0.96} roughness={0.09} />
-                  </mesh>
+                    {/* Continuous stainless-steel safety pin wire (left coil, needle shaft, right catch loop) */}
+                    <mesh geometry={hardwareGeos.safetyPinGeo}>
+                      <meshStandardMaterial color="#EDF1F7" metalness={0.96} roughness={0.09} />
+                    </mesh>
 
-                  {/* Catch-end guard lip & keeper collar */}
-                  <mesh position={[0.92, -0.45, 0.098]} rotation={[0, 0, -0.25]}>
-                    <boxGeometry args={[0.14, 0.14, 0.055]} />
-                    <meshStandardMaterial color="#DCE2EA" metalness={0.94} roughness={0.12} />
-                  </mesh>
-                  <mesh position={[0.66, -0.43, 0.09]} rotation={[0, Math.PI / 2, 0]}>
-                    <cylinderGeometry args={[0.032, 0.032, 0.045, 16]} />
-                    <meshStandardMaterial color="#DCE2EA" metalness={0.95} roughness={0.1} />
-                  </mesh>
+                    {/* Catch-end guard lip & keeper collar */}
+                    <mesh position={[0.92, -0.45, 0.098]} rotation={[0, 0, -0.25]}>
+                      <boxGeometry args={[0.14, 0.14, 0.055]} />
+                      <meshStandardMaterial color="#DCE2EA" metalness={0.94} roughness={0.12} />
+                    </mesh>
+                    <mesh position={[0.66, -0.43, 0.09]} rotation={[0, Math.PI / 2, 0]}>
+                      <cylinderGeometry args={[0.032, 0.032, 0.045, 16]} />
+                      <meshStandardMaterial color="#DCE2EA" metalness={0.95} roughness={0.1} />
+                    </mesh>
+                  </group>
                 </group>
               </group>
             </Float>
@@ -970,17 +974,21 @@ function paintScreenCanvas(canvas, mode) {
 
                   {/* Spec chips */}
                   <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.35 }}
-                    style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 32 }}>
+                    style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 24 }}>
                     {["1.8\" Round IPS", "360 × 360 PX", "50g Weight", "500mAh Battery"].map((label) => (
-                      <span key={label} style={{ padding: "7px 16px", borderRadius: 999, border: "1.5px solid rgba(41,98,255,0.22)", background: "rgba(41,98,255,0.05)", fontSize: "0.78rem", fontWeight: 600, color: "#1E3A8A", letterSpacing: "0.03em" }}>
+                      <span key={label} style={{ padding: "5px 12px", borderRadius: 999, border: "1.5px solid rgba(41,98,255,0.22)", background: "rgba(41,98,255,0.05)", fontSize: "0.75rem", fontWeight: 600, color: "#1E3A8A", letterSpacing: "0.02em", whiteSpace: "nowrap" }}>
                         {label}
                       </span>
                     ))}
                   </motion.div>
 
                   {/* CTA buttons */}
-                  <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.45 }}
-                    style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center" }}>
+                  <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.7, delay: 0.45 }}
+                    className="ebadge-hero-actions"
+                  >
                     <a
                       href="/ebadge/buy"
                       onClick={(e) => {
@@ -989,22 +997,32 @@ function paintScreenCanvas(canvas, mode) {
                       }}
                       className="ebadge-btn-primary"
                     >
-                      <ShoppingCart size={18} /> Buy Now
+                      <ShoppingCart size={16} /> Buy Now
                     </a>
-                    <a href="#ebadge-video" className="ebadge-btn-ghost"><Play size={16} /> Watch Video</a>
-                    <a href="#showcase" className="ebadge-btn-ghost">Explore Gallery <ArrowRight size={16} /></a>
+                    <a href="#ebadge-video" className="ebadge-btn-ghost"><Play size={15} /> Watch Video</a>
+                    <a href="#showcase" className="ebadge-btn-ghost">Explore Gallery <ArrowRight size={15} /></a>
+                    <a
+                      href="/ebadge/track"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate("/ebadge/track");
+                      }}
+                      className="ebadge-btn-ghost"
+                    >
+                      <Truck size={15} /> Track Order
+                    </a>
                     {isAdmin && (
                       <button
                         type="button"
                         onClick={() => navigate("/admin/ebadge")}
                         className="ebadge-btn-ghost"
                         style={{
-                          borderColor: "#7C4DFF",
-                          color: "#7C4DFF",
-                          background: "rgba(124,77,255,0.08)",
+                          borderColor: "#2962FF",
+                          color: "#1E3A8A",
+                          background: "rgba(41,98,255,0.08)",
                         }}
                       >
-                        <LayoutDashboard size={17} /> Sales &amp; Orders Dashboard
+                        <LayoutDashboard size={15} /> Sales &amp; Orders Dashboard
                       </button>
                     )}
                   </motion.div>

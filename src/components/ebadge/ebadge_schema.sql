@@ -32,8 +32,12 @@ CREATE TABLE IF NOT EXISTS ebadge_orders (
     payment_status ENUM('PENDING', 'SUCCESS', 'FAILED', 'REFUNDED') DEFAULT 'PENDING',
     payment_response JSON COMMENT 'Full PayU callback payload',
 
-    -- Fulfillment Status
-    order_status ENUM('PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED') DEFAULT 'PENDING',
+    -- Fulfillment & Speed Post Tracking
+    order_status ENUM('PENDING', 'CONFIRMED', 'PROCESSING', 'PACKING', 'SHIPPED', 'DISPATCHED', 'DELIVERED', 'CANCELLED') DEFAULT 'PENDING',
+    tracking_number VARCHAR(100) NULL COMMENT 'India Post Speed Post consignment number',
+    shipment_location VARCHAR(255) NULL COMMENT 'Current shipment hub or transit location',
+    expected_delivery_date VARCHAR(30) NULL COMMENT 'Expected delivery date YYYY-MM-DD',
+    tracking_url VARCHAR(500) NULL COMMENT 'Optional courier tracking link',
 
     -- Customization
     custom_message TEXT COMMENT 'Custom text to display on badge',
@@ -48,6 +52,7 @@ CREATE TABLE IF NOT EXISTS ebadge_orders (
 
     INDEX idx_ebadge_email (email),
     INDEX idx_ebadge_phone (phone),
+    INDEX idx_ebadge_tracking_number (tracking_number),
     INDEX idx_ebadge_payment_status (payment_status),
     INDEX idx_ebadge_order_status (order_status),
     INDEX idx_ebadge_created_at (created_at)

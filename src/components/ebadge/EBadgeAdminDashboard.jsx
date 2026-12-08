@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Box,
   Button,
@@ -41,9 +41,12 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CloseIcon from "@mui/icons-material/Close";
 import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
+import EditIcon from "@mui/icons-material/Edit";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import InventoryIcon from "@mui/icons-material/Inventory";
+import LocalShippingIcon from "@mui/icons-material/LocalShipping";
 import LockIcon from "@mui/icons-material/Lock";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import PendingIcon from "@mui/icons-material/Pending";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import SearchIcon from "@mui/icons-material/Search";
@@ -61,7 +64,7 @@ import { Utility } from "../utility";
 
 const DashboardWrapper = styled(Box)({
   minHeight: "100vh",
-  background: "linear-gradient(135deg, #f8fafc 0%, #f0f4ff 50%, #fdf2f8 100%)",
+  background: "linear-gradient(135deg, #F8FAFF 0%, #EFF6FF 55%, #E8F0FE 100%)",
   paddingTop: "24px",
   paddingBottom: "64px",
   fontFamily: "'Poppins', 'DM Sans', sans-serif",
@@ -71,11 +74,11 @@ const DashboardWrapper = styled(Box)({
 });
 
 const StatCard = styled(Card)(({ gradient }) => ({
-  background: gradient,
+  background: gradient || "linear-gradient(135deg, #1E3A8A 0%, #2962FF 100%)",
   borderRadius: "20px",
-  border: "none",
+  border: "1px solid rgba(255, 255, 255, 0.14)",
   color: "#ffffff",
-  boxShadow: "0 12px 32px rgba(15, 23, 42, 0.1)",
+  boxShadow: "0 12px 32px rgba(30, 58, 138, 0.14)",
   transition: "transform 0.25s ease",
   "&:hover": {
     transform: "translateY(-4px)",
@@ -85,11 +88,18 @@ const StatCard = styled(Card)(({ gradient }) => ({
 const ORDER_STATUSES = [
   "PENDING",
   "CONFIRMED",
-  "PROCESSING",
-  "SHIPPED",
+  "PACKING",
+  "DISPATCHED",
   "DELIVERED",
   "CANCELLED",
 ];
+
+const ORDER_FILTER_GROUPS = [
+  { value: "PAYMENT_SUCCESS", label: "Paid Orders (Revenue)" },
+  { value: "PENDING_GROUP", label: "Pending / Processing" },
+];
+
+const PENDING_GROUP_STATUSES = ["PENDING", "CONFIRMED", "PROCESSING", "PACKING"];
 
 const APP_STATUSES = ["NEW", "CONTACTED", "QUOTED", "CONVERTED", "CLOSED"];
 
@@ -97,14 +107,15 @@ function getPaymentChipProps(status) {
   const s = (status || "PENDING").toUpperCase();
   if (s === "SUCCESS") return { label: "SUCCESS", bg: "#e8f5e9", color: "#15803d" };
   if (s === "FAILED") return { label: "FAILED", bg: "#fef2f2", color: "#dc2626" };
-  if (s === "REFUNDED") return { label: "REFUNDED", bg: "#f3e8ff", color: "#7e22ce" };
+  if (s === "REFUNDED") return { label: "REFUNDED", bg: "#eff6ff", color: "#1e40af" };
   return { label: "PENDING", bg: "#fff8e1", color: "#b45309" };
 }
 
 function getOrderChipProps(status) {
   const s = (status || "PENDING").toUpperCase();
   if (s === "DELIVERED" || s === "CONFIRMED") return { bg: "#e8f5e9", color: "#15803d" };
-  if (s === "SHIPPED" || s === "PROCESSING") return { bg: "#e0f2fe", color: "#0369a1" };
+  if (s === "DISPATCHED" || s === "SHIPPED") return { bg: "#dbeafe", color: "#1e40af" };
+  if (s === "PACKING" || s === "PROCESSING") return { bg: "#eff6ff", color: "#1d4ed8" };
   if (s === "CANCELLED") return { bg: "#fef2f2", color: "#dc2626" };
   return { bg: "#fff8e1", color: "#b45309" };
 }
@@ -143,10 +154,20 @@ export default function EBadgeAdminDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [page, setPage] = useState(0);
+  const tableSectionRef = useRef(null);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [selectedApp, setSelectedApp] = useState(null);
+  const [trackingDialogOrder, setTrackingDialogOrder] = useState(null);
+  const [trackingForm, setTrackingForm] = useState({
+    order_status: "CONFIRMED",
+    tracking_number: "",
+    shipment_location: "",
+    expected_delivery_date: "",
+    tracking_url: "",
+    admin_notes: "",
+  });
+  const [savingTracking, setSavingTracking] = useState(false);
 
   const fetchAllData = async (showToast = false) => {
     try {
@@ -201,13 +222,13 @@ export default function EBadgeAdminDashboard() {
   }, [isAdmin]);
 
   const computedStats = useMemo(() => {
-    if (stats) return stats;
+    if (stats && orders.length === 0 && applications.length === 0) return stats;
     const totalOrders = orders.length;
     const totalRevenue = orders
-      .filter((o) => (o.payment_status || "").toUpperCase() !== "FAILED")
+      .filter((o) => (o.payment_status || "").toUpperCase() === "SUCCESS")
       .reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
     const pendingOrders = orders.filter((o) =>
-      ["PENDING", "PROCESSING"].includes((o.order_status || "PENDING").toUpperCase())
+      PENDING_GROUP_STATUSES.includes((o.order_status || "PENDING").toUpperCase())
     ).length;
     const completedOrders = orders.filter(
       (o) => (o.order_status || "").toUpperCase() === "DELIVERED"
@@ -224,10 +245,16 @@ export default function EBadgeAdminDashboard() {
   const filteredOrders = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return orders.filter((o) => {
-      const matchesStatus =
-        statusFilter === "ALL" ||
-        (o.order_status || "PENDING").toUpperCase() === statusFilter ||
-        (o.payment_status || "").toUpperCase() === statusFilter;
+      const ordStatus = (o.order_status || "PENDING").toUpperCase();
+      const payStatus = (o.payment_status || "").toUpperCase();
+      let matchesStatus = true;
+      if (statusFilter === "PAYMENT_SUCCESS") {
+        matchesStatus = payStatus === "SUCCESS";
+      } else if (statusFilter === "PENDING_GROUP") {
+        matchesStatus = PENDING_GROUP_STATUSES.includes(ordStatus);
+      } else if (statusFilter !== "ALL") {
+        matchesStatus = ordStatus === statusFilter || payStatus === statusFilter;
+      }
       if (!matchesStatus) return false;
       if (!q) return true;
       return (
@@ -236,10 +263,19 @@ export default function EBadgeAdminDashboard() {
         (o.lastname || "").toLowerCase().includes(q) ||
         (o.email || "").toLowerCase().includes(q) ||
         (o.phone || "").toLowerCase().includes(q) ||
-        (o.payu_txnid || "").toLowerCase().includes(q)
+        (o.payu_txnid || "").toLowerCase().includes(q) ||
+        (o.tracking_number || "").toLowerCase().includes(q) ||
+        (o.shipment_location || "").toLowerCase().includes(q)
       );
     });
   }, [orders, searchQuery, statusFilter]);
+
+  const handleKpiSelect = (targetTab, targetFilter) => {
+    setActiveTab(targetTab);
+    setStatusFilter(targetFilter);
+    setPage(0);
+    tableSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
 
   const filteredApps = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -277,6 +313,74 @@ export default function EBadgeAdminDashboard() {
         // ignore
       }
       toast.info(`Order ${orderId} updated locally to ${newStatus}`);
+    }
+  };
+
+  const openTrackingDialog = (order) => {
+    setTrackingDialogOrder(order);
+    setTrackingForm({
+      order_status: (order.order_status || "CONFIRMED").toUpperCase(),
+      tracking_number: order.tracking_number || "",
+      shipment_location: order.shipment_location || "",
+      expected_delivery_date: order.expected_delivery_date || "",
+      tracking_url: order.tracking_url || "",
+      admin_notes: order.admin_notes || "",
+    });
+  };
+
+  const handleSaveTracking = async (e) => {
+    e.preventDefault();
+    if (!trackingDialogOrder) return;
+    const orderId = trackingDialogOrder.order_id;
+    setSavingTracking(true);
+
+    const payload = {
+      order_status: trackingForm.order_status,
+      tracking_number: trackingForm.tracking_number.trim(),
+      shipment_location: trackingForm.shipment_location.trim(),
+      expected_delivery_date: trackingForm.expected_delivery_date.trim(),
+      tracking_url: trackingForm.tracking_url.trim(),
+      admin_notes: trackingForm.admin_notes,
+    };
+
+    try {
+      const res = await updateEBadgeOrderStatus(orderId, payload);
+      const updatedOrder = res?.data?.data || {
+        ...trackingDialogOrder,
+        ...payload,
+        updated_at: new Date().toISOString(),
+      };
+      setOrders((prev) =>
+        prev.map((o) => (o.order_id === orderId ? updatedOrder : o))
+      );
+      if (selectedOrder?.order_id === orderId) {
+        setSelectedOrder(updatedOrder);
+      }
+      toast.success(`Tracking updated for ${orderId}`);
+      setTrackingDialogOrder(null);
+    } catch {
+      const localMerged = {
+        ...trackingDialogOrder,
+        ...payload,
+        updated_at: new Date().toISOString(),
+      };
+      setOrders((prev) =>
+        prev.map((o) => (o.order_id === orderId ? localMerged : o))
+      );
+      if (selectedOrder?.order_id === orderId) {
+        setSelectedOrder(localMerged);
+      }
+      try {
+        const stored = JSON.parse(localStorage.getItem("ebadge_demo_orders") || "[]");
+        const updated = stored.map((o) => (o.order_id === orderId ? localMerged : o));
+        localStorage.setItem("ebadge_demo_orders", JSON.stringify(updated));
+      } catch {
+        // ignore
+      }
+      toast.info(`Tracking updated locally for ${orderId}`);
+      setTrackingDialogOrder(null);
+    } finally {
+      setSavingTracking(false);
     }
   };
 
@@ -319,9 +423,9 @@ export default function EBadgeAdminDashboard() {
     return (
       <DashboardWrapper>
         <Container maxWidth="sm" sx={{ pt: 8 }}>
-          <Card sx={{ borderRadius: 4, p: 4, textAlign: "center", boxShadow: "0 20px 60px rgba(0,0,0,0.08)" }}>
-            <LockIcon sx={{ fontSize: 56, color: "#FF2D78", mb: 2 }} />
-            <Typography variant="h5" fontWeight={800} gutterBottom>
+          <Card sx={{ borderRadius: 4, p: 4, textAlign: "center", boxShadow: "0 20px 60px rgba(15,23,42,0.08)", border: "1px solid #DBEAFE" }}>
+            <LockIcon sx={{ fontSize: 56, color: "#2962FF", mb: 2 }} />
+            <Typography variant="h5" fontWeight={800} gutterBottom sx={{ color: "#0F172A" }}>
               Admin Authentication Required
             </Typography>
             <Typography color="text.secondary" sx={{ mb: 3 }}>
@@ -329,13 +433,17 @@ export default function EBadgeAdminDashboard() {
               and applications.
             </Typography>
             <Stack direction="row" spacing={2} justifyContent="center">
-              <Button variant="outlined" onClick={() => navigate("/ebadge")}>
+              <Button
+                variant="outlined"
+                onClick={() => navigate("/ebadge")}
+                sx={{ color: "#1E3A8A", borderColor: "#93C5FD", fontWeight: 600 }}
+              >
                 Back to eBadge
               </Button>
               <Button
                 variant="contained"
                 onClick={() => navigate("/login")}
-                sx={{ background: "linear-gradient(135deg, #FF2D78, #7C4DFF)" }}
+                sx={{ background: "linear-gradient(135deg, #2962FF, #1E3A8A)", color: "#FFFFFF", fontWeight: 700 }}
               >
                 Sign In as Admin
               </Button>
@@ -361,7 +469,13 @@ export default function EBadgeAdminDashboard() {
             <Button
               startIcon={<ArrowBackIcon />}
               onClick={() => navigate("/ebadge")}
-              sx={{ mb: 1, textTransform: "none", fontWeight: 600 }}
+              sx={{
+                mb: 1,
+                textTransform: "none",
+                fontWeight: 600,
+                color: "#1E3A8A",
+                "&:hover": { bgcolor: "rgba(41,98,255,0.08)" },
+              }}
             >
               Back to eBadge Page
             </Button>
@@ -379,7 +493,15 @@ export default function EBadgeAdminDashboard() {
               startIcon={<RefreshIcon />}
               onClick={() => fetchAllData(true)}
               disabled={refreshing}
-              sx={{ borderRadius: 3, textTransform: "none", fontWeight: 600 }}
+              sx={{
+                borderRadius: 3,
+                textTransform: "none",
+                fontWeight: 600,
+                color: "#1E3A8A",
+                borderColor: "#93C5FD",
+                bgcolor: "#FFFFFF",
+                "&:hover": { borderColor: "#2962FF", bgcolor: "#EFF6FF" },
+              }}
             >
               {refreshing ? "Refreshing..." : "Refresh"}
             </Button>
@@ -391,7 +513,10 @@ export default function EBadgeAdminDashboard() {
                 borderRadius: 3,
                 textTransform: "none",
                 fontWeight: 700,
-                background: "linear-gradient(135deg, #2962FF, #7C4DFF)",
+                color: "#FFFFFF",
+                background: "linear-gradient(135deg, #2962FF, #1E3A8A)",
+                boxShadow: "0 6px 18px rgba(41,98,255,0.25)",
+                "&:hover": { background: "linear-gradient(135deg, #1D4ED8, #172554)" },
               }}
             >
               Export CSV
@@ -399,75 +524,186 @@ export default function EBadgeAdminDashboard() {
           </Stack>
         </Stack>
 
-        {/* KPI Cards */}
+        {/* KPI Cards (Click any card to filter corresponding tab & records) */}
         <Grid container spacing={2.5} sx={{ mb: 4 }}>
           <Grid item xs={12} sm={6} md={3}>
-            <StatCard gradient="linear-gradient(135deg, #2962FF 0%, #38BDF8 100%)">
+            <StatCard
+              gradient="linear-gradient(135deg, #1E3A8A 0%, #2962FF 100%)"
+              onClick={() => handleKpiSelect(0, "ALL")}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => e.key === "Enter" && handleKpiSelect(0, "ALL")}
+              sx={{
+                cursor: "pointer",
+                outline:
+                  activeTab === 0 && statusFilter === "ALL"
+                    ? "3px solid #93C5FD"
+                    : "none",
+                outlineOffset: "2px",
+              }}
+            >
               <CardContent>
                 <Stack direction="row" justifyContent="space-between" alignItems="center">
                   <Box>
-                    <Typography variant="body2" sx={{ opacity: 0.85, fontWeight: 600 }}>
+                    <Typography variant="body2" sx={{ opacity: 0.9, fontWeight: 600, color: "#FFFFFF" }}>
                       Total Purchases
                     </Typography>
-                    <Typography variant="h4" fontWeight={800} sx={{ mt: 0.5 }}>
+                    <Typography variant="h4" fontWeight={800} sx={{ mt: 0.5, color: "#FFFFFF" }}>
                       {computedStats.totalOrders}
                     </Typography>
+                    <Typography variant="caption" sx={{ opacity: 0.8, color: "#E0E7FF" }}>
+                      Click to view all orders
+                    </Typography>
                   </Box>
-                  <ShoppingBagIcon sx={{ fontSize: 40, opacity: 0.85 }} />
+                  <ShoppingBagIcon sx={{ fontSize: 40, opacity: 0.85, color: "#FFFFFF" }} />
                 </Stack>
               </CardContent>
             </StatCard>
           </Grid>
 
           <Grid item xs={12} sm={6} md={3}>
-            <StatCard gradient="linear-gradient(135deg, #FF2D78 0%, #FF6B00 100%)">
+            <StatCard
+              gradient="linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%)"
+              onClick={() => handleKpiSelect(0, "PAYMENT_SUCCESS")}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => e.key === "Enter" && handleKpiSelect(0, "PAYMENT_SUCCESS")}
+              sx={{
+                cursor: "pointer",
+                outline:
+                  activeTab === 0 && statusFilter === "PAYMENT_SUCCESS"
+                    ? "3px solid #93C5FD"
+                    : "none",
+                outlineOffset: "2px",
+              }}
+            >
               <CardContent>
                 <Stack direction="row" justifyContent="space-between" alignItems="center">
                   <Box>
-                    <Typography variant="body2" sx={{ opacity: 0.85, fontWeight: 600 }}>
+                    <Typography variant="body2" sx={{ opacity: 0.9, fontWeight: 600, color: "#FFFFFF" }}>
                       Total Revenue
                     </Typography>
-                    <Typography variant="h4" fontWeight={800} sx={{ mt: 0.5 }}>
+                    <Typography variant="h4" fontWeight={800} sx={{ mt: 0.5, color: "#FFFFFF" }}>
                       ₹{Number(computedStats.totalRevenue || 0).toLocaleString("en-IN")}
                     </Typography>
+                    <Typography variant="caption" sx={{ opacity: 0.8, color: "#E0E7FF" }}>
+                      Click to view paid orders
+                    </Typography>
                   </Box>
-                  <CurrencyRupeeIcon sx={{ fontSize: 40, opacity: 0.85 }} />
+                  <CurrencyRupeeIcon sx={{ fontSize: 40, opacity: 0.85, color: "#FFFFFF" }} />
                 </Stack>
               </CardContent>
             </StatCard>
           </Grid>
 
           <Grid item xs={12} sm={6} md={3}>
-            <StatCard gradient="linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)">
+            <StatCard
+              gradient="linear-gradient(135deg, #1D4ED8 0%, #0284C7 100%)"
+              onClick={() => handleKpiSelect(0, "PENDING_GROUP")}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => e.key === "Enter" && handleKpiSelect(0, "PENDING_GROUP")}
+              sx={{
+                cursor: "pointer",
+                outline:
+                  activeTab === 0 && statusFilter === "PENDING_GROUP"
+                    ? "3px solid #93C5FD"
+                    : "none",
+                outlineOffset: "2px",
+              }}
+            >
               <CardContent>
                 <Stack direction="row" justifyContent="space-between" alignItems="center">
                   <Box>
-                    <Typography variant="body2" sx={{ opacity: 0.85, fontWeight: 600 }}>
+                    <Typography variant="body2" sx={{ opacity: 0.9, fontWeight: 600, color: "#FFFFFF" }}>
                       Pending / Processing
                     </Typography>
-                    <Typography variant="h4" fontWeight={800} sx={{ mt: 0.5 }}>
+                    <Typography variant="h4" fontWeight={800} sx={{ mt: 0.5, color: "#FFFFFF" }}>
                       {computedStats.pendingOrders}
                     </Typography>
+                    <Typography variant="caption" sx={{ opacity: 0.8, color: "#E0E7FF" }}>
+                      Click to view active orders
+                    </Typography>
                   </Box>
-                  <PendingIcon sx={{ fontSize: 40, opacity: 0.85 }} />
+                  <PendingIcon sx={{ fontSize: 40, opacity: 0.85, color: "#FFFFFF" }} />
                 </Stack>
               </CardContent>
             </StatCard>
           </Grid>
 
           <Grid item xs={12} sm={6} md={3}>
-            <StatCard gradient="linear-gradient(135deg, #00C853 0%, #10B981 100%)">
+            <StatCard
+              gradient="linear-gradient(135deg, #172554 0%, #1E40AF 100%)"
+              onClick={() =>
+                handleKpiSelect(
+                  activeTab === 0 && statusFilter !== "DELIVERED" && computedStats.completedOrders > 0
+                    ? 0
+                    : 1,
+                  activeTab === 0 && statusFilter !== "DELIVERED" && computedStats.completedOrders > 0
+                    ? "DELIVERED"
+                    : "ALL"
+                )
+              }
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) =>
+                e.key === "Enter" && handleKpiSelect(1, "ALL")
+              }
+              sx={{
+                cursor: "pointer",
+                outline:
+                  activeTab === 1 || (activeTab === 0 && statusFilter === "DELIVERED")
+                    ? "3px solid #93C5FD"
+                    : "none",
+                outlineOffset: "2px",
+              }}
+            >
               <CardContent>
                 <Stack direction="row" justifyContent="space-between" alignItems="center">
                   <Box>
-                    <Typography variant="body2" sx={{ opacity: 0.85, fontWeight: 600 }}>
+                    <Typography variant="body2" sx={{ opacity: 0.9, fontWeight: 600, color: "#FFFFFF" }}>
                       Delivered / Applications
                     </Typography>
-                    <Typography variant="h4" fontWeight={800} sx={{ mt: 0.5 }}>
+                    <Typography variant="h4" fontWeight={800} sx={{ mt: 0.5, color: "#FFFFFF" }}>
                       {computedStats.completedOrders} / {computedStats.totalApplications}
                     </Typography>
+                    <Stack direction="row" spacing={1} sx={{ mt: 0.5 }}>
+                      <Typography
+                        variant="caption"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleKpiSelect(0, "DELIVERED");
+                        }}
+                        sx={{
+                          color: "#E0E7FF",
+                          textDecoration: "underline",
+                          cursor: "pointer",
+                          fontWeight: 600,
+                        }}
+                      >
+                        Delivered
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: "#93C5FD" }}>
+                        ·
+                      </Typography>
+                      <Typography
+                        variant="caption"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleKpiSelect(1, "ALL");
+                        }}
+                        sx={{
+                          color: "#E0E7FF",
+                          textDecoration: "underline",
+                          cursor: "pointer",
+                          fontWeight: 600,
+                        }}
+                      >
+                        Applications
+                      </Typography>
+                    </Stack>
                   </Box>
-                  <CheckCircleIcon sx={{ fontSize: 40, opacity: 0.85 }} />
+                  <CheckCircleIcon sx={{ fontSize: 40, opacity: 0.85, color: "#FFFFFF" }} />
                 </Stack>
               </CardContent>
             </StatCard>
@@ -475,7 +711,7 @@ export default function EBadgeAdminDashboard() {
         </Grid>
 
         {/* Main Table Card */}
-        <Paper sx={{ borderRadius: 4, overflow: "hidden", boxShadow: "0 12px 40px rgba(15,23,42,0.06)" }}>
+        <Paper ref={tableSectionRef} sx={{ borderRadius: 4, overflow: "hidden", boxShadow: "0 12px 40px rgba(15,23,42,0.06)", border: "1px solid #DBEAFE" }}>
           <Box sx={{ borderBottom: 1, borderColor: "divider", px: 3, pt: 2 }}>
             <Tabs
               value={activeTab}
@@ -484,18 +720,27 @@ export default function EBadgeAdminDashboard() {
                 setStatusFilter("ALL");
                 setPage(0);
               }}
+              TabIndicatorProps={{ sx: { backgroundColor: "#2962FF", height: 3 } }}
+              sx={{
+                "& .MuiTab-root": {
+                  fontWeight: 700,
+                  textTransform: "none",
+                  color: "#475569",
+                },
+                "& .MuiTab-root.Mui-selected": {
+                  color: "#1E3A8A",
+                },
+              }}
             >
               <Tab
                 icon={<ShoppingBagIcon fontSize="small" />}
                 iconPosition="start"
                 label={`Purchase Orders (${orders.length})`}
-                sx={{ fontWeight: 700, textTransform: "none" }}
               />
               <Tab
                 icon={<InventoryIcon fontSize="small" />}
                 iconPosition="start"
                 label={`Applications & Enquiries (${applications.length})`}
-                sx={{ fontWeight: 700, textTransform: "none" }}
               />
             </Tabs>
           </Box>
@@ -512,7 +757,7 @@ export default function EBadgeAdminDashboard() {
               fullWidth
               placeholder={
                 activeTab === 0
-                  ? "Search by Order ID, Name, Email, Phone, or PayU Txn ID..."
+                  ? "Search by Order ID, Tracking #, Location, Name, Email, Phone, or PayU Txn ID..."
                   : "Search by Application ID, Name, Email, Phone, or Organization..."
               }
               value={searchQuery}
@@ -537,6 +782,12 @@ export default function EBadgeAdminDashboard() {
                 }}
               >
                 <MenuItem value="ALL">All Statuses</MenuItem>
+                {activeTab === 0 &&
+                  ORDER_FILTER_GROUPS.map((grp) => (
+                    <MenuItem key={grp.value} value={grp.value}>
+                      {grp.label}
+                    </MenuItem>
+                  ))}
                 {(activeTab === 0 ? ORDER_STATUSES : APP_STATUSES).map((st) => (
                   <MenuItem key={st} value={st}>
                     {st}
@@ -554,24 +805,25 @@ export default function EBadgeAdminDashboard() {
             <>
               <TableContainer>
                 <Table>
-                  <TableHead sx={{ bgcolor: "#f8fafc" }}>
-                    <TableRow>
+                  <TableHead sx={{ bgcolor: "#EFF6FF" }}>
+                    <TableRow sx={{ "& th": { color: "#1E3A8A" } }}>
                       <TableCell sx={{ fontWeight: 700 }}>Order ID</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>Customer</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>Contact</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>Qty &amp; Amount</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>PayU Payment</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>Order Status</TableCell>
+                      <TableCell sx={{ fontWeight: 700 }}>Speed Post Tracking</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>Date</TableCell>
                       <TableCell align="right" sx={{ fontWeight: 700 }}>
-                        Details
+                        Actions
                       </TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
                     {filteredOrders.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={8} align="center" sx={{ py: 6, color: "text.secondary" }}>
+                        <TableCell colSpan={9} align="center" sx={{ py: 6, color: "text.secondary" }}>
                           No eBadge purchase orders found.
                         </TableCell>
                       </TableRow>
@@ -584,7 +836,7 @@ export default function EBadgeAdminDashboard() {
                           return (
                             <TableRow key={order.order_id} hover>
                               <TableCell>
-                                <Typography fontWeight={700} fontSize="0.85rem" color="primary">
+                                <Typography fontWeight={700} fontSize="0.85rem" sx={{ color: "#1E3A8A" }}>
                                   {order.order_id}
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">
@@ -640,12 +892,47 @@ export default function EBadgeAdminDashboard() {
                                     borderRadius: 2,
                                   }}
                                 >
-                                  {ORDER_STATUSES.map((st) => (
+                                  {(ORDER_STATUSES.includes(
+                                    (order.order_status || "PENDING").toUpperCase()
+                                  )
+                                    ? ORDER_STATUSES
+                                    : [
+                                        (order.order_status || "PENDING").toUpperCase(),
+                                        ...ORDER_STATUSES,
+                                      ]
+                                  ).map((st) => (
                                     <MenuItem key={st} value={st}>
                                       {st}
                                     </MenuItem>
                                   ))}
                                 </Select>
+                              </TableCell>
+                              <TableCell>
+                                {order.tracking_number ? (
+                                  <Box>
+                                    <Typography
+                                      fontWeight={700}
+                                      fontSize="0.82rem"
+                                      sx={{ color: "#1E3A8A", fontFamily: "monospace" }}
+                                    >
+                                      {order.tracking_number}
+                                    </Typography>
+                                    {order.shipment_location && (
+                                      <Typography variant="caption" display="block" color="text.secondary">
+                                        {order.shipment_location}
+                                      </Typography>
+                                    )}
+                                    {order.expected_delivery_date && (
+                                      <Typography variant="caption" display="block" sx={{ color: "#047857", fontWeight: 600 }}>
+                                        ETA: {order.expected_delivery_date}
+                                      </Typography>
+                                    )}
+                                  </Box>
+                                ) : (
+                                  <Typography variant="caption" color="text.secondary">
+                                    {order.shipment_location || "Not assigned"}
+                                  </Typography>
+                                )}
                               </TableCell>
                               <TableCell>
                                 <Typography variant="caption">
@@ -659,11 +946,21 @@ export default function EBadgeAdminDashboard() {
                                 </Typography>
                               </TableCell>
                               <TableCell align="right">
-                                <Tooltip title="View Full Order Details">
-                                  <IconButton onClick={() => setSelectedOrder(order)} color="primary">
-                                    <VisibilityIcon fontSize="small" />
-                                  </IconButton>
-                                </Tooltip>
+                                <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+                                  <Tooltip title="Update Speed Post Tracking & Status">
+                                    <IconButton
+                                      onClick={() => openTrackingDialog(order)}
+                                      sx={{ color: "#2962FF" }}
+                                    >
+                                      <LocalShippingIcon fontSize="small" />
+                                    </IconButton>
+                                  </Tooltip>
+                                  <Tooltip title="View Full Order Details">
+                                    <IconButton onClick={() => setSelectedOrder(order)} sx={{ color: "#1E3A8A" }}>
+                                      <VisibilityIcon fontSize="small" />
+                                    </IconButton>
+                                  </Tooltip>
+                                </Stack>
                               </TableCell>
                             </TableRow>
                           );
@@ -688,8 +985,8 @@ export default function EBadgeAdminDashboard() {
             <>
               <TableContainer>
                 <Table>
-                  <TableHead sx={{ bgcolor: "#f8fafc" }}>
-                    <TableRow>
+                  <TableHead sx={{ bgcolor: "#EFF6FF" }}>
+                    <TableRow sx={{ "& th": { color: "#1E3A8A" } }}>
                       <TableCell sx={{ fontWeight: 700 }}>Application ID</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>Applicant</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>Contact</TableCell>
@@ -714,7 +1011,7 @@ export default function EBadgeAdminDashboard() {
                         .map((app) => (
                           <TableRow key={app.application_id} hover>
                             <TableCell>
-                              <Typography fontWeight={700} fontSize="0.85rem" color="primary">
+                              <Typography fontWeight={700} fontSize="0.85rem" sx={{ color: "#1E3A8A" }}>
                                 {app.application_id}
                               </Typography>
                             </TableCell>
@@ -764,7 +1061,7 @@ export default function EBadgeAdminDashboard() {
                               </Typography>
                             </TableCell>
                             <TableCell align="right">
-                              <IconButton onClick={() => setSelectedApp(app)} color="primary">
+                              <IconButton onClick={() => setSelectedApp(app)} sx={{ color: "#1E3A8A" }}>
                                 <VisibilityIcon fontSize="small" />
                               </IconButton>
                             </TableCell>
@@ -842,6 +1139,24 @@ export default function EBadgeAdminDashboard() {
                 <Typography>
                   <strong>Order Status:</strong> {selectedOrder.order_status}
                 </Typography>
+                <Divider />
+                <Typography>
+                  <strong>Speed Post Tracking #:</strong>{" "}
+                  {selectedOrder.tracking_number || "Not assigned yet"}
+                </Typography>
+                <Typography>
+                  <strong>Current Shipment Location:</strong>{" "}
+                  {selectedOrder.shipment_location || "—"}
+                </Typography>
+                <Typography>
+                  <strong>Expected Delivery Date:</strong>{" "}
+                  {selectedOrder.expected_delivery_date || "—"}
+                </Typography>
+                {selectedOrder.admin_notes && (
+                  <Typography>
+                    <strong>Admin Notes:</strong> {selectedOrder.admin_notes}
+                  </Typography>
+                )}
                 {selectedOrder.custom_message && (
                   <Typography>
                     <strong>Custom Message:</strong> {selectedOrder.custom_message}
@@ -850,9 +1165,171 @@ export default function EBadgeAdminDashboard() {
               </Stack>
             )}
           </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setSelectedOrder(null)}>Close</Button>
+          <DialogActions sx={{ justifyContent: "space-between", px: 3 }}>
+            <Stack direction="row" spacing={1}>
+              {selectedOrder && (
+                <>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    startIcon={<EditIcon />}
+                    onClick={() => openTrackingDialog(selectedOrder)}
+                    sx={{ color: "#1E3A8A", borderColor: "#93C5FD", fontWeight: 600 }}
+                  >
+                    Update Tracking
+                  </Button>
+                  <Button
+                    size="small"
+                    endIcon={<OpenInNewIcon />}
+                    onClick={() =>
+                      window.open(
+                        `/ebadge/track?order_id=${encodeURIComponent(selectedOrder.order_id)}`,
+                        "_blank",
+                        "noopener,noreferrer"
+                      )
+                    }
+                    sx={{ color: "#2962FF", fontWeight: 600 }}
+                  >
+                    User Tracker
+                  </Button>
+                </>
+              )}
+            </Stack>
+            <Button onClick={() => setSelectedOrder(null)} sx={{ color: "#475569", fontWeight: 600 }}>
+              Close
+            </Button>
           </DialogActions>
+        </Dialog>
+
+        {/* Admin Speed Post Tracking Update Modal */}
+        <Dialog
+          open={Boolean(trackingDialogOrder)}
+          onClose={() => !savingTracking && setTrackingDialogOrder(null)}
+          maxWidth="sm"
+          fullWidth
+        >
+          <form onSubmit={handleSaveTracking}>
+            <DialogTitle sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <Stack direction="row" spacing={1} alignItems="center">
+                <LocalShippingIcon sx={{ color: "#2962FF" }} />
+                <Typography fontWeight={800}>
+                  Update Shipment &amp; Tracking — {trackingDialogOrder?.order_id}
+                </Typography>
+              </Stack>
+              <IconButton
+                onClick={() => setTrackingDialogOrder(null)}
+                disabled={savingTracking}
+                size="small"
+              >
+                <CloseIcon />
+              </IconButton>
+            </DialogTitle>
+            <DialogContent dividers>
+              <Stack spacing={2.2} sx={{ pt: 0.5 }}>
+                <FormControl fullWidth size="small">
+                  <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ mb: 0.5 }}>
+                    Order Status
+                  </Typography>
+                  <Select
+                    value={trackingForm.order_status}
+                    onChange={(e) =>
+                      setTrackingForm((f) => ({ ...f, order_status: e.target.value }))
+                    }
+                  >
+                    {(ORDER_STATUSES.includes(trackingForm.order_status)
+                      ? ORDER_STATUSES
+                      : [trackingForm.order_status, ...ORDER_STATUSES]
+                    ).map((st) => (
+                      <MenuItem key={st} value={st}>
+                        {st}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+
+                <TextField
+                  label="Speed Post Tracking Number"
+                  placeholder="e.g. EM123456789IN"
+                  size="small"
+                  fullWidth
+                  value={trackingForm.tracking_number}
+                  onChange={(e) =>
+                    setTrackingForm((f) => ({ ...f, tracking_number: e.target.value }))
+                  }
+                />
+
+                <TextField
+                  label="Current Shipment Location"
+                  placeholder="e.g. Noida Hub / Delhi Airport Sorting / Out for Delivery"
+                  size="small"
+                  fullWidth
+                  value={trackingForm.shipment_location}
+                  onChange={(e) =>
+                    setTrackingForm((f) => ({ ...f, shipment_location: e.target.value }))
+                  }
+                />
+
+                <TextField
+                  label="Expected Delivery Date"
+                  type="date"
+                  size="small"
+                  fullWidth
+                  InputLabelProps={{ shrink: true }}
+                  value={trackingForm.expected_delivery_date}
+                  onChange={(e) =>
+                    setTrackingForm((f) => ({
+                      ...f,
+                      expected_delivery_date: e.target.value,
+                    }))
+                  }
+                />
+
+                <TextField
+                  label="Tracking Link (Optional override)"
+                  placeholder="Defaults to India Post Speed Post consignment tracker"
+                  size="small"
+                  fullWidth
+                  value={trackingForm.tracking_url}
+                  onChange={(e) =>
+                    setTrackingForm((f) => ({ ...f, tracking_url: e.target.value }))
+                  }
+                />
+
+                <TextField
+                  label="Admin Notes (Internal)"
+                  multiline
+                  minRows={2}
+                  size="small"
+                  fullWidth
+                  value={trackingForm.admin_notes}
+                  onChange={(e) =>
+                    setTrackingForm((f) => ({ ...f, admin_notes: e.target.value }))
+                  }
+                />
+              </Stack>
+            </DialogContent>
+            <DialogActions sx={{ px: 3, py: 2 }}>
+              <Button
+                onClick={() => setTrackingDialogOrder(null)}
+                disabled={savingTracking}
+                sx={{ color: "#475569", fontWeight: 600 }}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={savingTracking}
+                sx={{
+                  background: "linear-gradient(135deg, #2962FF, #1E3A8A)",
+                  color: "#FFFFFF",
+                  fontWeight: 700,
+                }}
+              >
+                {savingTracking ? "Saving..." : "Save Tracking Update"}
+              </Button>
+            </DialogActions>
+          </form>
         </Dialog>
 
         {/* Application Detail Modal */}
@@ -894,7 +1371,9 @@ export default function EBadgeAdminDashboard() {
             )}
           </DialogContent>
           <DialogActions>
-            <Button onClick={() => setSelectedApp(null)}>Close</Button>
+            <Button onClick={() => setSelectedApp(null)} sx={{ color: "#475569", fontWeight: 600 }}>
+              Close
+            </Button>
           </DialogActions>
         </Dialog>
       </Container>

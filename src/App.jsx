@@ -128,6 +128,7 @@ const CookieConsent = lazy(() => import("./components/common/CookieConsent.jsx")
 const FestivalEngine = lazy(() => import("./components/festival/FestivalEngine.jsx"));
 const EBadgeLanding = lazy(() => import("./components/ebadge/EBadgeLanding.jsx"));
 const EBadgeBuy = lazy(() => import("./components/ebadge/EBadgeBuy.jsx"));
+const EBadgeTrack = lazy(() => import("./components/ebadge/EBadgeTrack.jsx"));
 const EBadgeAdminDashboard = lazy(() => import("./components/ebadge/EBadgeAdminDashboard.jsx"));
 
 function App() {
@@ -311,6 +312,8 @@ function App() {
                         <Route path="/testimonial/:id" element={<TestimonialPage />} />
                         <Route exact path="/ebadge" element={<EBadgeLanding />} />
                         <Route exact path="/ebadge/buy" element={<EBadgeBuy />} />
+                        <Route exact path="/ebadge/track" element={<EBadgeTrack />} />
+                        <Route path="/ebadge/track/:orderId" element={<EBadgeTrack />} />
                         <Route path="/:loanType/:bankSlug" element={<BankDetailPage />} />
                       </Routes>
                     </main>
