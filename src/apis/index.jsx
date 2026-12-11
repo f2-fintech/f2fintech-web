@@ -18,6 +18,10 @@ import { NotificationAPI } from "./NotificationAPI";
 import { QueryAPI } from "./QueryAPI";
 import { QueryResponseAPI } from "./QueryResponseAPI";
 import { RatingRevAPI } from "./RatingRevAPI";
+import { SendQueryAPI } from "./SendQueryAPI";
+import * as CreditCardsAPI from "./CreditCardsAPI";
+import { SecuredLoanAPI } from "./SecuredLoanAPI";
+import { ChatbotAPI } from "./ChatbotAPI";
 
 export default {
   CustomerAPI,
@@ -32,4 +36,8 @@ export default {
   QueryAPI,
   QueryResponseAPI,
   RatingRevAPI,
+  SendQueryAPI,
+  CreditCardsAPI,
+  SecuredLoanAPI,
+  ChatbotAPI,
 };
