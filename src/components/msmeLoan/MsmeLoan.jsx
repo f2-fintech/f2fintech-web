@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { Link as RouterLink } from "react-router-dom";
 import {
   Box,
   Container,
@@ -56,8 +57,23 @@ const MIN_AMOUNT = 500000;
 const MAX_AMOUNT = 300000000; // 30 Crore
 const MIN_TENURE = 12;
 const MAX_TENURE = 360; // 30 years
-const MIN_RATE = 7.35;
+const MIN_RATE = 7.5;
 const MAX_RATE = 12.75;
+
+const UPDATED_HOME_LOAN_SLAB_RATES = [
+  { bank: "Central Bank of India", slug: "central-bank-of-india-home-loans", upto30: "7.75 – 9.9", slab30to75: "7.75 – 9.9", above75: "7.75 – 9.9" },
+  { bank: "Bank of Maharashtra", slug: "bank-of-maharashtra-home-loans", upto30: "7.75 – 10.4", slab30to75: "7.75 – 10.4", above75: "7.75 – 10.4" },
+  { bank: "Union Bank of India", slug: "union-bank-of-india-home-loans", upto30: "7.85 – 10.35", slab30to75: "7.85 – 10.35", above75: "7.85 – 10.35" },
+  { bank: "Bank of India", slug: "bank-of-india-home-loans", upto30: "7.85 – 10.75", slab30to75: "7.85 – 10.75", above75: "7.85 – 11.0" },
+  { bank: "Indian Bank", slug: "indian-bank-home-loans", upto30: "7.85 onwards", slab30to75: "7.85 onwards", above75: "7.85 onwards" },
+  { bank: "Bank of Baroda", slug: "bank-of-baroda-home-loans", upto30: "7.90 onwards", slab30to75: "7.90 onwards", above75: "7.90 onwards" },
+  { bank: "UCO Bank", slug: "uco-bank-home-loans", upto30: "7.90 – 10.0", slab30to75: "7.90 – 10.0", above75: "7.90 – 10.0" },
+  { bank: "Indian Overseas Bank", slug: "indian-overseas-bank-home-loans", upto30: "7.95 onwards", slab30to75: "7.95 onwards", above75: "7.95 onwards" },
+  { bank: "SBI (State Bank of India)", slug: "state-bank-of-india-home-loans", upto30: "8.00 onwards", slab30to75: "8.00 onwards", above75: "8.00 onwards" },
+  { bank: "Punjab National Bank (PNB)", slug: "punjab-national-bank-home-loans", upto30: "8.00 – 10.0", slab30to75: "7.95 – 9.9", above75: "7.95 – 9.9" },
+  { bank: "Canara Bank", slug: "canara-bank-home-loans", upto30: "8.00 – 10.75", slab30to75: "8.00 – 10.75", above75: "7.90 – 10.65" },
+  { bank: "Punjab & Sind Bank", slug: "punjab-and-sind-bank-home-loans", upto30: "8.10 – 12.0", slab30to75: "8.10 – 12.0", above75: "8.10 – 12.0" },
+];
 
 const PRIMARY = "#3244e6";
 const TEAL = "#3DC8BA";
@@ -210,7 +226,7 @@ function SliderRow({ label, value, min, max, step, minLabel, maxLabel, onChange,
 const HomeLoanPage = ({ onSwitchLoanType, isOfferView = false }) => {
   const [loanAmount, setLoanAmount] = useState(2500000);
   const [tenure, setTenure] = useState(240);
-  const [interestRate, setInterestRate] = useState(7.7);
+  const [interestRate, setInterestRate] = useState(7.75);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -317,7 +333,7 @@ const HomeLoanPage = ({ onSwitchLoanType, isOfferView = false }) => {
   };
 
   const lenders = [
-    { name: "SBI Home Loans", specialty: "7.55% – 9.50% p.a., up to 90% LTV", logo: "/sbi_logo.webp" },
+    { name: "SBI Home Loans", specialty: "8.00% onwards, up to 90% LTV", logo: "/sbi_logo.webp" },
     { name: "HDFC Home Loans", specialty: "7.70% – 9.45% p.a., doorstep service", logo: "/hdfc.svg" },
     { name: "LIC Housing", specialty: "Long tenure up to 30 years", logo: "/lic_housing.webp" },
     { name: "PNB Housing", specialty: "Quick sanction TAT, up to 30 yrs", logo: "/pnb_housing.webp" },
@@ -365,15 +381,15 @@ const HomeLoanPage = ({ onSwitchLoanType, isOfferView = false }) => {
   return (
     <ThemeProvider theme={theme}>
       <Helmet>
-        <title>Home Loan | ₹5 Lakh – ₹30 Crore | Rates From 7.35% p.a. | F2 Fintech</title>
+        <title>Home Loan | ₹5 Lakh – ₹30 Crore | Rates From 7.50% p.a. | F2 Fintech</title>
         <meta
           name="description"
-          content="Apply for a home loan from ₹5 Lakh to ₹30 Crore with F2 Fintech. Up to 90% LTV, tenures up to 30 years, and interest rates starting 7.35% p.a. across leading banks and NBFCs."
+          content="Apply for a home loan from ₹5 Lakh to ₹30 Crore with F2 Fintech. Up to 90% LTV, tenures up to 30 years, and interest rates starting 7.50% p.a. across leading banks and NBFCs."
         />
         <meta name="keywords" content="home loan, housing loan, home loan india, low interest home loan, home loan EMI calculator" />
         {!isOfferView && <link rel="canonical" href="https://f2fintech.com/home-loan" />}
-        <meta property="og:title" content="Home Loan | ₹5 Lakh – ₹30 Crore | Rates From 7.35% p.a. | F2 Fintech" />
-        <meta property="og:description" content="Apply for a home loan from ₹5 Lakh to ₹30 Crore with F2 Fintech. Up to 90% LTV, tenures up to 30 years, and interest rates starting 7.35% p.a. across leading banks and NBFCs." />
+        <meta property="og:title" content="Home Loan | ₹5 Lakh – ₹30 Crore | Rates From 7.50% p.a. | F2 Fintech" />
+        <meta property="og:description" content="Apply for a home loan from ₹5 Lakh to ₹30 Crore with F2 Fintech. Up to 90% LTV, tenures up to 30 years, and interest rates starting 7.50% p.a. across leading banks and NBFCs." />
         {!isOfferView && <meta property="og:url" content="https://f2fintech.com/home-loan" />}
         <script type="application/ld+json">{JSON.stringify(homeLoanFaqSchema)}</script>
       </Helmet>
@@ -400,11 +416,114 @@ const HomeLoanPage = ({ onSwitchLoanType, isOfferView = false }) => {
           mobileImage="/new/home-loan-banner-mobile.webp"
           desktopImage="/new/home-loan-banner.webp"
           seoTitle="Home Loans Made Affordable - ₹5 Lakh to ₹30 Crore Across India"
-          seoDescription="Compare home loan offers from leading banks and NBFCs starting 7.35% p.a., up to 90% LTV, and tenures up to 30 years."
+          seoDescription="Compare home loan offers from leading banks and NBFCs starting 7.50% p.a., up to 90% LTV, and tenures up to 30 years."
         />
 
         {/* Loan Comparison Hub Section */}
         <LoanComparisonSection loanType="home-loans" embedded onLoanTypeChange={onSwitchLoanType} />
+
+        {/* Updated Bank-Wise & Slab-Wise Home Loan Interest Rates Table */}
+        <Box component="section" aria-labelledby="slab-rates-heading" sx={{ py: { xs: 4, md: 6 } }}>
+          <Container maxWidth="lg">
+            <Box sx={{ textAlign: "center", mb: { xs: 3, md: 4 } }}>
+              <Typography
+                variant="h2"
+                id="slab-rates-heading"
+                sx={{
+                  fontWeight: 700,
+                  fontSize: { xs: "1.6rem", md: "2.3rem" },
+                  color: PRIMARY,
+                  mb: 1,
+                }}
+              >
+                Updated Home Loan Interest Rates (% p.a.)
+              </Typography>
+              <Typography sx={{ color: "text.secondary", fontSize: { xs: "0.9rem", md: "1rem" } }}>
+                Compare slab-wise public sector bank home loan interest rates across loan amounts
+              </Typography>
+            </Box>
+
+            <TableContainer
+              component={Paper}
+              sx={{
+                borderRadius: "18px",
+                border: "1px solid #e2e8f0",
+                boxShadow: "0px 10px 30px rgba(50, 68, 230, 0.06)",
+                overflowX: "auto",
+              }}
+            >
+              <Table>
+                <TableHead>
+                  <TableRow sx={{ backgroundColor: "#0f2c64" }}>
+                    <TableCell sx={{ color: "#ffffff", fontWeight: 700, fontSize: "0.95rem", py: 2 }}>
+                      Bank / Lender
+                    </TableCell>
+                    <TableCell align="center" sx={{ color: "#ffffff", fontWeight: 700, fontSize: "0.9rem", py: 2 }}>
+                      Upto ₹30 Lakh
+                    </TableCell>
+                    <TableCell align="center" sx={{ color: "#ffffff", fontWeight: 700, fontSize: "0.9rem", py: 2 }}>
+                      ₹30 – 75 Lakh
+                    </TableCell>
+                    <TableCell align="center" sx={{ color: "#ffffff", fontWeight: 700, fontSize: "0.9rem", py: 2 }}>
+                      Above ₹75 Lakh
+                    </TableCell>
+                    <TableCell align="right" sx={{ color: "#ffffff", fontWeight: 700, fontSize: "0.9rem", py: 2 }}>
+                      Action
+                    </TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {UPDATED_HOME_LOAN_SLAB_RATES.map((row, idx) => (
+                    <TableRow
+                      key={row.slug}
+                      sx={{
+                        backgroundColor: idx % 2 === 1 ? "#f8faff" : "#ffffff",
+                        "&:hover": { backgroundColor: "#eef2ff" },
+                      }}
+                    >
+                      <TableCell sx={{ fontWeight: 700, color: "#1e293b", fontSize: "0.92rem" }}>
+                        <RouterLink
+                          to={`/home-loans/${row.slug}`}
+                          style={{ color: "#1e293b", textDecoration: "none" }}
+                        >
+                          {row.bank}
+                        </RouterLink>
+                      </TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 600, color: "#0f172a", fontSize: "0.9rem", whiteSpace: "nowrap" }}>
+                        {row.upto30}
+                      </TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 600, color: "#0f172a", fontSize: "0.9rem", whiteSpace: "nowrap" }}>
+                        {row.slab30to75}
+                      </TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 600, color: "#0f172a", fontSize: "0.9rem", whiteSpace: "nowrap" }}>
+                        {row.above75}
+                      </TableCell>
+                      <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                        <Button
+                          component={RouterLink}
+                          to={`/home-loans/${row.slug}`}
+                          size="small"
+                          variant="outlined"
+                          sx={{
+                            borderRadius: "999px",
+                            textTransform: "none",
+                            fontWeight: 600,
+                            borderColor: PRIMARY,
+                            color: PRIMARY,
+                            fontSize: "0.78rem",
+                            px: 1.8,
+                          }}
+                        >
+                          View Details
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Container>
+        </Box>
 
         {/* Calculator Section */}
         <Box component="section" id="calculator-section" aria-labelledby="calculator-heading" sx={{ py: { xs: 4, md: 8 } }}>
@@ -467,7 +586,7 @@ const HomeLoanPage = ({ onSwitchLoanType, isOfferView = false }) => {
                     max={MAX_RATE}
                     step={0.05}
                     adornEnd="% p.a."
-                    minLabel="7.35% p.a."
+                    minLabel="7.50% p.a."
                     maxLabel="12.75% p.a."
                     onChange={(_, v) => setInterestRate(v)}
                     onInputChange={handleRateInput}

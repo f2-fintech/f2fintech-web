@@ -378,7 +378,12 @@ function getDetailedData(bank, lt, activeLoanType) {
   });
 
   const interestRatesTable = [
-    { type: `Standard ${label} (Floating Rate)`, range: `${rateMin.toFixed(2)}% – ${rateMax.toFixed(2)}% p.a.` },
+    {
+      type: `Standard ${label} (Floating Rate)`,
+      range: lt.rateRange
+        ? `${lt.rateRange}${String(lt.rateRange).includes("p.a.") ? "" : " p.a."}`
+        : `${rateMin.toFixed(2)}% – ${rateMax.toFixed(2)}% p.a.`,
+    },
     { type: `Balance Transfer Option`, range: `${rateMin.toFixed(2)}% – ${formatBoundRate(rateMin + rateSpan * 0.55)}% p.a.` },
     { type: `Special Scheme for Women Borrowers`, range: `${rateMin.toFixed(2)}% – ${formatBoundRate(rateMax - Math.min(0.05, rateSpan * 0.1))}% p.a.` },
     { type: `Defense & PSU Personnel Special`, range: `${rateMin.toFixed(2)}% – ${formatBoundRate(rateMin + rateSpan * 0.45)}% p.a.` },
@@ -405,7 +410,7 @@ function getDetailedData(bank, lt, activeLoanType) {
   const competitorsTable = [
     {
       bank: name,
-      rate: `${rateMin.toFixed(2)}% – ${rateMax.toFixed(2)}%`,
+      rate: lt.rateRange || `${rateMin.toFixed(2)}% – ${rateMax.toFixed(2)}%`,
       amount: amountText,
       tenure: `${tenure} Years`,
       offer: bank.recommended ? "★ Recommended Lender" : "Verified PDF Rate",
