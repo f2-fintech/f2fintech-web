@@ -15,6 +15,9 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
+  TextField,
+  InputAdornment,
+  IconButton,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -29,6 +32,8 @@ import {
   CalendarDays,
   ExternalLink,
   Home,
+  Search,
+  X,
 } from "lucide-react";
 import { ALL_BANKS, getBanksByLoanType, LOAN_TYPE_META } from "../../data/banksData";
 import LoanSwitcherTabs from "./LoanSwitcherTabs";
@@ -648,13 +653,15 @@ export default function LoanComparisonSection({
   onLoanTypeChange,
 }) {
   const [sortBy, setSortBy] = useState("roi_asc");
+  const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [descExpanded, setDescExpanded] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const navigate = useNavigate();
 
-  // Reset productType overrides, mobile filter panel, and description toggle when loanType switches
+  // Reset productType overrides, search query, mobile filter panel, and description toggle when loanType switches
   useEffect(() => {
+    setSearchQuery("");
     setDescExpanded(false);
     setMobileFiltersOpen(false);
     setFilters((prev) => ({
@@ -703,7 +710,22 @@ export default function LoanComparisonSection({
   const lowestStartingRate =
     validMinRates.length > 0 ? Math.min(...validMinRates).toFixed(2) : "7.35";
 
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+
   const filteredList = bankList.filter(({ bank, loanTypeData }) => {
+    if (normalizedSearch) {
+      const bankName = (bank.name || "").toLowerCase();
+      const shortName = (bank.shortName || "").toLowerCase();
+      const fallback = (bank.logoFallback || "").toLowerCase();
+      if (
+        !bankName.includes(normalizedSearch) &&
+        !shortName.includes(normalizedSearch) &&
+        !fallback.includes(normalizedSearch)
+      ) {
+        return false;
+      }
+    }
+
     const currentPType = loanTypeData.actualLoanType;
 
     if (filters.employmentType && filters.employmentType.length > 0) {
@@ -933,29 +955,82 @@ export default function LoanComparisonSection({
             {finalList.length} {activeMeta.label} Offers Found
           </Typography>
 
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <Typography sx={{ fontFamily: "Poppins", fontSize: "0.85rem", color: "#64748b" }}>
-              Sort By
-            </Typography>
-            <FormControl size="small">
-              <Select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                sx={{
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1.5,
+              flexWrap: "wrap",
+              width: { xs: "100%", md: "auto" },
+              justifyContent: { xs: "space-between", md: "flex-end" },
+            }}
+          >
+            <TextField
+              size="small"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search bank or provider..."
+              aria-label="Search banks or providers"
+              sx={{
+                minWidth: { xs: "100%", sm: 230 },
+                width: { xs: "100%", sm: 250 },
+                background: "#fff",
+                borderRadius: "10px",
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: "10px",
                   fontFamily: "Poppins",
                   fontSize: "0.82rem",
-                  borderRadius: "10px",
-                  background: "#fff",
-                  "& .MuiSelect-select": { py: 0.8, px: 1.5 },
-                }}
-              >
-                {SORT_OPTIONS.map((o) => (
-                  <MenuItem key={o.value} value={o.value} sx={{ fontFamily: "Poppins", fontSize: "0.82rem" }}>
-                    {o.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+                  "& input": { py: 0.85 },
+                  "& fieldset": { borderColor: "#cbd5e1" },
+                  "&:hover fieldset": { borderColor: "#94a3b8" },
+                  "&.Mui-focused fieldset": { borderColor: "#3244e6", borderWidth: "1.5px" },
+                },
+              }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search size={15} color="#64748b" />
+                  </InputAdornment>
+                ),
+                endAdornment: searchQuery ? (
+                  <InputAdornment position="end">
+                    <IconButton
+                      size="small"
+                      aria-label="Clear bank search"
+                      onClick={() => setSearchQuery("")}
+                      edge="end"
+                    >
+                      <X size={14} />
+                    </IconButton>
+                  </InputAdornment>
+                ) : null,
+              }}
+            />
+
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Typography sx={{ fontFamily: "Poppins", fontSize: "0.85rem", color: "#64748b", whiteSpace: "nowrap" }}>
+                Sort By
+              </Typography>
+              <FormControl size="small">
+                <Select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  sx={{
+                    fontFamily: "Poppins",
+                    fontSize: "0.82rem",
+                    borderRadius: "10px",
+                    background: "#fff",
+                    "& .MuiSelect-select": { py: 0.8, px: 1.5 },
+                  }}
+                >
+                  {SORT_OPTIONS.map((o) => (
+                    <MenuItem key={o.value} value={o.value} sx={{ fontFamily: "Poppins", fontSize: "0.82rem" }}>
+                      {o.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Box>
           </Box>
         </Box>
 
@@ -1157,29 +1232,66 @@ export default function LoanComparisonSection({
               </Box>
             </Box>
 
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", xl: "1fr 1fr 1fr" },
-                gap: 2,
-              }}
-            >
-              {finalList.map(({ bank, loanTypeData }, idx) => (
-                <motion.div
-                  key={`${bank.id}-${loanTypeData.slug}`}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: Math.min(idx, 8) * 0.05 }}
-                  style={{ height: "100%" }}
+            {finalList.length === 0 ? (
+              <Box
+                sx={{
+                  background: "#fff",
+                  border: "1px solid #e2e8f0",
+                  borderRadius: "16px",
+                  p: { xs: 4, md: 5 },
+                  textAlign: "center",
+                }}
+              >
+                <Typography sx={{ fontFamily: "Poppins", fontWeight: 700, fontSize: "1rem", color: "#1e293b", mb: 1 }}>
+                  No matching banks or providers found
+                </Typography>
+                <Typography sx={{ fontFamily: "Poppins", fontSize: "0.85rem", color: "#64748b", mb: 2.5 }}>
+                  Try searching with another bank name or reset your active filters.
+                </Typography>
+                <Button
+                  variant="outlined"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setFilters(EMPTY_FILTERS);
+                  }}
+                  sx={{
+                    borderRadius: "50px",
+                    textTransform: "none",
+                    fontFamily: "Poppins",
+                    fontWeight: 700,
+                    fontSize: "0.82rem",
+                    borderColor: "#3244e6",
+                    color: "#3244e6",
+                  }}
                 >
-                  <OfferCard
-                    bank={bank}
-                    lt={loanTypeData}
-                    loanType={loanTypeData.actualLoanType || loanType}
-                  />
-                </motion.div>
-              ))}
-            </Box>
+                  Clear Search &amp; Filters
+                </Button>
+              </Box>
+            ) : (
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", xl: "1fr 1fr 1fr" },
+                  gap: 2,
+                }}
+              >
+                {finalList.map(({ bank, loanTypeData }, idx) => (
+                  <motion.div
+                    key={`${bank.id}-${loanTypeData.slug}`}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: Math.min(idx, 8) * 0.05 }}
+                    style={{ height: "100%" }}
+                  >
+                    <OfferCard
+                      bank={bank}
+                      lt={loanTypeData}
+                      loanType={loanTypeData.actualLoanType || loanType}
+                    />
+                  </motion.div>
+                ))}
+              </Box>
+            )}
           </Box>
         </Box>
       </Container>
