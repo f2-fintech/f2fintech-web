@@ -1,4 +1,4 @@
- import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import {
   Alert,
@@ -120,7 +120,7 @@ export function OtpVerificationCard({
 
       setMessage(
         res.message ||
-          `A 6-digit verification OTP has been sent to ${res.maskedEmail || cleanEmail}.`
+        `A 6-digit verification OTP has been sent to ${res.maskedEmail || cleanEmail}.`
       );
     } catch (err) {
       setError(err.message || "Could not send OTP.");
@@ -369,6 +369,7 @@ export function ApplicationStatusCard({
   applications = [],
   sessionId,
   isCompact = false,
+  allowDocumentUpload = true,
   onApplicationsUpdated,
 }) {
   const [appsState, setAppsState] = useState(applications);
@@ -541,7 +542,9 @@ export function ApplicationStatusCard({
             {app.missingDocuments?.length > 0 ? (
               <Box sx={{ mt: 1 }}>
                 <Typography variant="caption" fontWeight={700} color="#b45309" display="block" sx={{ mb: 0.5 }}>
-                  Missing Mandatory Documents (Upload directly below):
+                  {allowDocumentUpload
+                    ? "Missing Mandatory Documents (Upload directly below):"
+                    : "Missing Mandatory Documents:"}
                 </Typography>
                 <Stack spacing={0.7}>
                   {app.missingDocuments.map((doc) => {
@@ -574,30 +577,32 @@ export function ApplicationStatusCard({
                               {doc.label}
                             </Typography>
                           </Stack>
-                          <Button
-                            size="small"
-                            variant="contained"
-                            startIcon={<CloudUpload sx={{ fontSize: 15 }} />}
-                            disabled={Boolean(uploadingKey)}
-                            onClick={() => triggerMissingDocUpload(app, doc.type)}
-                            sx={{
-                              bgcolor: "#3244e6",
-                              color: "#ffffff",
-                              "&:hover": { bgcolor: "#1d2ebd" },
-                              "&.Mui-disabled": { bgcolor: "#cbd5e1", color: "#475569" },
-                              textTransform: "none",
-                              fontWeight: 700,
-                              fontSize: "0.63rem",
-                              borderRadius: 1.8,
-                              px: 1.4,
-                              py: 0.4,
-                              flexShrink: 0,
-                            }}
-                          >
-                            {isUploading ? "Uploading..." : "Upload"}
-                          </Button>
+                          {allowDocumentUpload && (
+                            <Button
+                              size="small"
+                              variant="contained"
+                              startIcon={<CloudUpload sx={{ fontSize: 15 }} />}
+                              disabled={Boolean(uploadingKey)}
+                              onClick={() => triggerMissingDocUpload(app, doc.type)}
+                              sx={{
+                                bgcolor: "#3244e6",
+                                color: "#ffffff",
+                                "&:hover": { bgcolor: "#1d2ebd" },
+                                "&.Mui-disabled": { bgcolor: "#cbd5e1", color: "#475569" },
+                                textTransform: "none",
+                                fontWeight: 700,
+                                fontSize: "0.63rem",
+                                borderRadius: 1.8,
+                                px: 1.4,
+                                py: 0.4,
+                                flexShrink: 0,
+                              }}
+                            >
+                              {isUploading ? "Uploading..." : "Upload"}
+                            </Button>
+                          )}
                         </Stack>
-                        {isUploading && (
+                        {allowDocumentUpload && isUploading && (
                           <LinearProgress
                             sx={{
                               mt: 0.8,
@@ -655,6 +660,7 @@ ApplicationStatusCard.propTypes = {
   applications: PropTypes.arrayOf(PropTypes.object),
   sessionId: PropTypes.string,
   isCompact: PropTypes.bool,
+  allowDocumentUpload: PropTypes.bool,
   onApplicationsUpdated: PropTypes.func,
 };
 
@@ -823,5 +829,3 @@ PageNavigationCard.propTypes = {
   isCompact: PropTypes.bool,
   onNavigate: PropTypes.func,
 };
-
-

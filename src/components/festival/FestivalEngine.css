@@ -18,20 +18,57 @@
   z-index: 1000;
   pointer-events: none;
   display: flex;
-  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  padding: 16px 24px;
+  padding: 10px 20px;
   text-align: center;
   transform: translateY(-100%);
   opacity: 0;
   animation:
-    festival-banner-in 0.9s cubic-bezier(0.34,1.56,0.64,1) forwards,
-    festival-banner-out 0.8s ease-in 9s forwards;
+    festival-banner-in 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards,
+    festival-banner-out 0.6s ease-in 3.4s forwards;
   backdrop-filter: blur(16px);
   border-bottom: 2px solid var(--festival-accent-3, rgba(255,255,255,0.2));
   box-shadow: 
     0 10px 30px rgba(0,0,0,0.25),
     inset 0 -1px 0 rgba(255,255,255,0.1);
+}
+.festival-banner-inner {
+  width: 100%;
+  max-width: 1280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 44px);
+}
+.festival-banner-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.festival-banner-side-img {
+  height: clamp(54px, 6.2vw, 76px);
+  width: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  flex-shrink: 0;
+}
+@media (max-width: 640px) {
+  .festival-banner {
+    padding: 10px 12px;
+  }
+  .festival-banner-inner {
+    gap: 10px;
+  }
+  .festival-banner-side-img {
+    height: 44px;
+    border-radius: 8px;
+    border-width: 1.5px;
+  }
 }
 .festival-banner-text {
   font-size: clamp(18px, 2.5vw, 26px);
@@ -56,13 +93,6 @@
 /* ══════════════════════════════════════════════════════
    CHRISTMAS
    ══════════════════════════════════════════════════════ */
-.festival-santa-scene {
-  position: fixed;
-  pointer-events: none;
-  z-index: 1000;
-  animation: festival-santa-fly linear forwards;
-  filter: drop-shadow(0 8px 20px rgba(0,0,0,0.28));
-}
 .festival-snowflake {
   position: absolute;
   top: -30px;
@@ -193,8 +223,8 @@
   100% { transform: translateY(0);     opacity: 1; }
 }
 @keyframes festival-banner-out {
-  0%   { opacity: 1; }
-  100% { opacity: 0; transform: translateY(-10px); }
+  0%   { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-100%); }
 }
 
 /* Snowflake */
@@ -204,14 +234,6 @@
   45%  { transform: translateY(45vh) translateX(var(--dx1, 25px)) rotate(180deg); }
   92%  { opacity: 0.5; }
   100% { transform: translateY(108vh) translateX(var(--dx2, -15px)) rotate(360deg); opacity: 0; }
-}
-
-/* Santa */
-@keyframes festival-santa-fly {
-  0%   { transform: translateX(-450px); opacity: 0; }
-  4%   { opacity: 1; }
-  96%  { opacity: 1; }
-  100% { transform: translateX(110vw); opacity: 0; }
 }
 
 /* Flag */
@@ -313,15 +335,5 @@
 @keyframes festival-lantern-sway {
   0%   { transform: rotate(-6deg); }
   100% { transform: rotate(6deg); }
-}
-
-/* Santa bobbing */
-@keyframes festival-santa-bob {
-  0%   { transform: translateY(0); }
-  100% { transform: translateY(-6px); }
-}
-
-.festival-santa-scene svg {
-  animation: festival-santa-bob 1.5s ease-in-out infinite alternate;
 }
 

@@ -1,7 +1,7 @@
 /**
  * Christmas — Professional Config for F2 Fintech
- * ● Elegant white snowflakes (CSS ❄ ❅ ❆ symbols, not emoji)
- * ● Santa + three reindeer silhouette gliding across every 18s
+ * ● Elegant white snowflakes & falling gifts
+ * ● Side Santa WebP accents inside the top intro banner
  * ● Very low density — brand-appropriate
  */
 const christmas = {
@@ -11,10 +11,11 @@ const christmas = {
     text: "🎄 Merry Christmas! 🎅",
     subtext: "May your Christmas be filled with joy, warmth & endless blessings!",
     gradient: "linear-gradient(135deg, #1a472a, #2d6a4f, #c0392b, #e74c3c)",
+    leftImage: "/festival/christmas-santa-left.webp",
+    rightImage: "/festival/christmas-santa-right.webp",
   },
   snowflakeCount: 12,    // initial pool — gentle, not overwhelming
   spawnInterval: 3500,  // new snowflake every 3.5s
-  santaInterval: 18000, // Santa traversal every 18s
   cssVars: {
     "--festival-accent-1": "#c0392b",
     "--festival-accent-2": "#1a472a",
