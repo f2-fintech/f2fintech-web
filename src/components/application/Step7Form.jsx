@@ -462,6 +462,8 @@ const Step7Form = ({
       salary: parseFloat(amount),
       existing_emi: emi,
       existing_liability: liability,
+      notify_submission: true,
+      notification_source: "Website",
     };
     setLoading(true);
 
