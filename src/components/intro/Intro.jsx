@@ -25,16 +25,33 @@ import {
   X,
   Play,
   MapPinPlusInsideIcon,
+  FileSearch,
+  ArrowRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { HiLightningBolt, HiShieldCheck, HiClock } from "react-icons/hi";
 import SendQueryDialog from "./SendQueryDialog";
+import CheckApplicationStatusDialog from "./CheckApplicationStatusDialog";
 
 
 /* ─────────── Keyframes ─────────── */
 const fadeInUpConstant = keyframes`
   from { opacity: 0; transform: translateY(28px); }
   to   { opacity: 1; transform: translateY(0); }
+`;
+
+const trackGlowPulse = keyframes`
+  0%, 100% {
+    box-shadow: 0 8px 26px rgba(16, 185, 129, 0.34), 0 0 0 0 rgba(16, 185, 129, 0.35);
+  }
+  50% {
+    box-shadow: 0 12px 32px rgba(16, 185, 129, 0.48), 0 0 0 7px rgba(16, 185, 129, 0);
+  }
+`;
+
+const liveDotPulse = keyframes`
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.6; }
 `;
 
 
@@ -178,6 +195,7 @@ const SaaSStarterLanding = () => {
 
   const [sendQueryAnchorEl, setSendQueryAnchorEl] = React.useState(null);
   const openSendQuery = Boolean(sendQueryAnchorEl);
+  const [openStatusDialog, setOpenStatusDialog] = useState(false);
 
   // Video State
   const videos = [
@@ -1110,10 +1128,90 @@ const SaaSStarterLanding = () => {
                 </Button>
               </Box>
 
+              {/* Check Application Status / Track Your Application Button (highlighted below the 3 CTA buttons) */}
+              <Button
+                variant="contained"
+                onClick={() => setOpenStatusDialog(true)}
+                startIcon={
+                  <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.8 }}>
+                    <Box
+                      component="span"
+                      sx={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: "50%",
+                        bgcolor: "#A7F3D0",
+                        boxShadow: "0 0 8px #ffffff",
+                        animation: `${liveDotPulse} 1.8s ease-in-out infinite`,
+                      }}
+                    />
+                    <FileSearch size={19} />
+                  </Box>
+                }
+                endIcon={<ArrowRight size={18} className="track-arrow" />}
+                sx={{
+                  position: "relative",
+                  overflow: "hidden",
+                  background: "linear-gradient(135deg, #059669 0%, #10b981 55%, #0284c7 100%)",
+                  color: "#FFFFFF",
+                  fontWeight: 700,
+                  letterSpacing: "0.02em",
+                  border: "1.5px solid rgba(255, 255, 255, 0.55)",
+                  animation: `${trackGlowPulse} 2.6s ease-in-out infinite`,
+                  "&::before": {
+                    content: '""',
+                    position: "absolute",
+                    top: 0,
+                    left: "-75%",
+                    width: "50%",
+                    height: "100%",
+                    background: "linear-gradient(120deg, transparent, rgba(255,255,255,0.28), transparent)",
+                    transform: "skewX(-20deg)",
+                    transition: "left 0.65s ease",
+                  },
+                  "&:hover": {
+                    background: "linear-gradient(135deg, #047857 0%, #059669 50%, #0369a1 100%)",
+                    transform: "translateY(-3px) scale(1.02)",
+                    boxShadow: "0 14px 34px rgba(16, 185, 129, 0.48), 0 0 0 4px rgba(16, 185, 129, 0.18)",
+                  },
+                  "&:hover::before": {
+                    left: "130%",
+                  },
+                  "&:hover .track-arrow": {
+                    transform: "translateX(3px)",
+                  },
+                  "& .track-arrow": {
+                    transition: "transform 0.25s ease",
+                  },
+                  px: { xs: 2.5, sm: 4 },
+                  py: { xs: 1.15, sm: 1.35 },
+                  fontSize: {
+                    xs: "0.95rem",
+                    sm: "1.02rem",
+                    md: "1.08rem",
+                  },
+                  borderRadius: "999px",
+                  textTransform: "none",
+                  fontFamily: "Poppins",
+                  width: { xs: "100%", sm: "auto" },
+                  minWidth: { xs: "100%", sm: "270px" },
+                  whiteSpace: "nowrap",
+                  transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+                }}
+                fullWidth={false}
+              >
+                Track Your Application
+              </Button>
+
               <SendQueryDialog
                 anchorEl={sendQueryAnchorEl}
                 open={openSendQuery}
                 handleClose={handleSendQueryClose}
+              />
+
+              <CheckApplicationStatusDialog
+                open={openStatusDialog}
+                onClose={() => setOpenStatusDialog(false)}
               />
             </Box>
           </Box>

@@ -12,7 +12,7 @@
  * To activate: edit src/config/festivalConfig.js → ACTIVE_FESTIVAL
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./FestivalEngine.css";
 import { ACTIVE_FESTIVAL } from "../../config/festivalConfig";
 
@@ -34,7 +34,7 @@ const applyCssVars  = (vars={}) => Object.entries(vars).forEach(([k,v]) => docum
 const removeCssVars = (vars={}) => Object.keys(vars).forEach(k => document.documentElement.style.removeProperty(k));
 
 // ══════════════════════════════════════════════════════════════════════════════
-// CHRISTMAS — White snowflakes + Premium Santa Sleigh & Cart
+// CHRISTMAS — White snowflakes & falling gifts
 // ══════════════════════════════════════════════════════════════════════════════
 const SNOW_CHARS = ["❄", "❅", "❆"];
 
@@ -53,111 +53,6 @@ function spawnSnowflake(container) {
   });
   container.appendChild(el);
   setTimeout(() => el.remove(), duration + 600);
-}
-
-function spawnSantaSleigh(container) {
-  const sleigh = document.createElement("div");
-  sleigh.className = "festival-santa-scene";
-  const duration = rand(15000, 22000);
-  
-  sleigh.innerHTML = `
-    <svg viewBox="0 0 340 90" width="300" height="80">
-      <defs>
-        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#FFEFA6" />
-          <stop offset="50%" stop-color="#D4AF37" />
-          <stop offset="100%" stop-color="#917218" />
-        </linearGradient>
-        <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#E74C3C" />
-          <stop offset="100%" stop-color="#C0392B" />
-        </linearGradient>
-      </defs>
-      
-      <!-- Reindeer 2 (Rudolph - Front) -->
-      <g transform="translate(220, 10)">
-        <rect x="15" y="32" width="4" height="18" fill="#5c3a1e" rx="1"/>
-        <rect x="23" y="30" width="4" height="18" fill="#8e5a30" rx="1"/>
-        <rect x="42" y="32" width="4" height="18" fill="#5c3a1e" rx="1"/>
-        <rect x="48" y="30" width="4" height="18" fill="#8e5a30" rx="1"/>
-        <ellipse cx="32" cy="28" rx="20" ry="10" fill="#8e5a30"/>
-        <path d="M42,24 L52,12 L58,15 L48,28 Z" fill="#8e5a30"/>
-        <ellipse cx="56" cy="12" rx="7" ry="6" fill="#8e5a30"/>
-        <path d="M58,14 L65,14 L62,10 L58,10 Z" fill="#8e5a30"/>
-        <circle cx="65" cy="13" r="2.5" fill="#ff0000" filter="drop-shadow(0 0 3px #ff0000)"/>
-        <path d="M51,9 L47,5 L50,9 Z" fill="#5c3a1e"/>
-        <path d="M52,8 C53,4 51,1 48,0 M52,8 C55,5 58,2 56,0 M51,4 L48,5" stroke="#e6c280" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-        <path d="M44,20 L48,24" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="47" cy="23" r="2.5" fill="url(#goldGrad)"/>
-      </g>
-
-      <!-- Reindeer 1 (Middle) -->
-      <g transform="translate(130, 18)">
-        <rect x="15" y="32" width="4" height="18" fill="#5c3a1e" rx="1"/>
-        <rect x="23" y="30" width="4" height="18" fill="#8e5a30" rx="1"/>
-        <rect x="42" y="32" width="4" height="18" fill="#5c3a1e" rx="1"/>
-        <rect x="48" y="30" width="4" height="18" fill="#8e5a30" rx="1"/>
-        <ellipse cx="32" cy="28" rx="20" ry="10" fill="#8e5a30"/>
-        <path d="M42,24 L52,12 L58,15 L48,28 Z" fill="#8e5a30"/>
-        <ellipse cx="56" cy="12" rx="7" ry="6" fill="#8e5a30"/>
-        <path d="M58,14 L64,14 L62,10 L58,10 Z" fill="#8e5a30"/>
-        <circle cx="64" cy="12" r="1.5" fill="#000000"/>
-        <path d="M51,9 L47,5 L50,9 Z" fill="#5c3a1e"/>
-        <path d="M52,8 C53,4 51,1 48,0 M52,8 C55,5 58,2 56,0 M51,4 L48,5" stroke="#e6c280" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-        <path d="M44,20 L48,24" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="47" cy="23" r="2.5" fill="url(#goldGrad)"/>
-      </g>
-
-      <!-- Connection Reins -->
-      <path d="M70,52 Q130,58 190,44 T270,30" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.6"/>
-
-      <!-- Sleigh -->
-      <g transform="translate(10, 15)">
-        <path d="M5,52 L85,52 C100,52 105,42 105,32 M92,52 C98,52 105,47 105,44" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round" fill="none"/>
-        <path d="M5,52 C-5,52 -8,44 0,38" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-        <line x1="25" y1="46" x2="25" y2="52" stroke="url(#goldGrad)" stroke-width="3"/>
-        <line x1="75" y1="46" x2="75" y2="52" stroke="url(#goldGrad)" stroke-width="3"/>
-        <path d="M10,22 C5,22 0,27 0,36 C0,45 10,47 30,47 L80,47 C88,47 94,38 94,28 C94,24 88,22 80,22 Z" fill="url(#redGrad)"/>
-        <path d="M10,22 C5,22 0,27 0,36 C0,45 10,47 30,47 L80,47 C88,47 94,38 94,28" stroke="url(#goldGrad)" stroke-width="2" fill="none"/>
-        <path d="M22,25 L45,25 L45,35 L20,35 Z" fill="#27ae60"/>
-
-        <!-- Toy Sack -->
-        <g transform="translate(56, 12)">
-          <path d="M10,15 C5,15 0,20 0,26 C0,33 10,35 18,32 C22,26 22,15 10,15 Z" fill="#a0522d"/>
-          <path d="M5,17 Q10,15 12,18" stroke="#f1c40f" stroke-width="2" fill="none"/>
-          <rect x="3" y="8" width="10" height="10" fill="#f1c40f" rx="1"/>
-          <rect x="7" y="8" width="2" height="10" fill="#e74c3c"/>
-        </g>
-
-        <!-- Detailed Santa Claus -->
-        <g transform="translate(20, 2)">
-          <path d="M12,14 C10,14 7,17 7,21 C7,25 12,30 16,26 C20,30 25,25 25,21 C25,17 22,14 20,14 Z" fill="#ffffff"/>
-          <circle cx="16" cy="15" r="6.5" fill="#ffdbac"/>
-          <circle cx="12" cy="16" r="1.5" fill="#ff7f7f" opacity="0.6"/>
-          <circle cx="20" cy="16" r="1.5" fill="#ff7f7f" opacity="0.6"/>
-          <circle cx="13.5" cy="13.5" r="1" fill="#000000"/>
-          <circle cx="18.5" cy="13.5" r="1" fill="#000000"/>
-          <path d="M11,18 Q16,20 21,18 Q16,17 11,18 Z" fill="#ffffff"/>
-          <path d="M10.5,12 C10.5,8 21.5,8 21.5,12 Z" fill="#ffffff"/>
-          <path d="M12.5,9 L16,1 L22,6 Z" fill="#e74c3c"/>
-          <circle cx="22" cy="6" r="2.5" fill="#ffffff"/>
-          <path d="M4,24 C4,24 16,22 28,24 L30,36 L2,36 Z" fill="#e74c3c"/>
-          <rect x="14" y="24" width="4" height="12" fill="#ffffff"/>
-          <rect x="2.5" y="30" width="27" height="3" fill="#111111"/>
-          <rect x="13.5" y="28.5" width="6" height="6" fill="url(#goldGrad)" rx="0.5"/>
-          <rect x="15" y="30" width="3" height="3" fill="#111111"/>
-          <path d="M22,26 Q28,26 31,30" stroke="#e74c3c" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-          <circle cx="31" cy="30" r="2.5" fill="#ffffff"/>
-        </g>
-      </g>
-    </svg>
-  `;
-  sleigh.style.cssText = css({
-    top:                 `${rand(12, 28)}%`,
-    "animation-duration":`${duration}ms`,
-  });
-  container.appendChild(sleigh);
-  setTimeout(() => sleigh.remove(), duration + 1000);
 }
 
 const GIFT_COLORS = [
@@ -550,13 +445,16 @@ export default function FestivalEngine() {
   const overlayRef   = useRef(null);
   const intervalsRef = useRef([]);
   const timeoutsRef  = useRef([]);
+  const [showBanner, setShowBanner] = useState(true);
 
   const config = FESTIVAL_MAP[ACTIVE_FESTIVAL];
 
   useEffect(() => {
     if (!config) return;
+    setShowBanner(true);
+    const hideBannerTimer = setTimeout(() => setShowBanner(false), 4000);
     const container = overlayRef.current;
-    if (!container) return;
+    if (!container) return () => clearTimeout(hideBannerTimer);
 
     applyCssVars(config.cssVars);
 
@@ -576,10 +474,6 @@ export default function FestivalEngine() {
         addTimeout(() => spawnChristmasGift(container), rand(500, 8000));
       }
       addInterval(() => spawnChristmasGift(container), 2500);
-
-      // Santa — first pass after 1.5s, repeat every 12 seconds (frequent and visible!)
-      addTimeout(() => spawnSantaSleigh(container), 1500);
-      addInterval(() => spawnSantaSleigh(container), 12000);
     }
 
     // ── Diwali ────────────────────────────────────────────────────────────
@@ -633,6 +527,7 @@ export default function FestivalEngine() {
     }
 
     return () => {
+      clearTimeout(hideBannerTimer);
       intervalsRef.current.forEach(clearInterval);
       timeoutsRef.current.forEach(clearTimeout);
       intervalsRef.current = [];
@@ -645,16 +540,38 @@ export default function FestivalEngine() {
 
   return (
     <>
-      {/* Professional banner — slides in, auto-fades after 8s */}
-      <div
-        className="festival-banner"
-        style={{ background: config.banner.gradient }}
-        role="banner"
-        aria-label={config.label}
-      >
-        <p className="festival-banner-text">{config.banner.text}</p>
-        <p className="festival-banner-sub">{config.banner.subtext}</p>
-      </div>
+      {/* Professional banner — slides in, auto-hides at 4s */}
+      {showBanner && (
+        <div
+          className="festival-banner"
+          style={{ background: config.banner.gradient }}
+          role="banner"
+          aria-label={config.label}
+        >
+          <div className="festival-banner-inner">
+            {config.banner.leftImage && (
+              <img
+                src={config.banner.leftImage}
+                alt={`${config.label} left greeting`}
+                className="festival-banner-side-img festival-banner-side-img-left"
+                loading="eager"
+              />
+            )}
+            <div className="festival-banner-center">
+              <p className="festival-banner-text">{config.banner.text}</p>
+              <p className="festival-banner-sub">{config.banner.subtext}</p>
+            </div>
+            {config.banner.rightImage && (
+              <img
+                src={config.banner.rightImage}
+                alt={`${config.label} right greeting`}
+                className="festival-banner-side-img festival-banner-side-img-right"
+                loading="eager"
+              />
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Floating element canvas */}
       <div ref={overlayRef} className="festival-overlay" aria-hidden="true" />
