@@ -36,6 +36,13 @@ import { keyframes } from "@mui/system";
 import { pages, products } from "../../data/Data";
 import { Utility } from "../utility";
 import API from "../../apis";
+import {
+  goldenShineButtonSx,
+  useChristmasTheme,
+} from "../../config/festivalConfig";
+import {
+  NavbarFairyLights,
+} from "../festival/ChristmasDecorations";
 
 export default function ResponsiveAppBar() {
   const [anchorEl, setAnchorEl] = useState(null);
@@ -363,6 +370,8 @@ export default function ResponsiveAppBar() {
   );
   const { pathname } = useLocation();
   const isHomePage = pathname === "/" || pathname === "";
+  const { isChristmasActive } = useChristmasTheme();
+  const showHomepageChristmas = isHomePage && isChristmasActive;
 
   const navButtonSx = {
     fontSize: { lg: "clamp(0.75rem, 0.85vw, 0.88rem)", xl: "0.88rem" },
@@ -451,6 +460,7 @@ export default function ResponsiveAppBar() {
         component="nav"
         role="navigation"
         sx={{
+          position: "relative",
           display: "flex",
           width: "100%",
           height: { xs: "60px", sm: "70px", md: "80px" },
@@ -1505,6 +1515,7 @@ export default function ResponsiveAppBar() {
               component={Link}
               to="/application-form"
               onClick={topFunction}
+              className={isChristmasActive ? "snow-collect" : undefined}
               sx={{
                 height: "36px",
                 textTransform: "none",
@@ -1535,9 +1546,13 @@ export default function ResponsiveAppBar() {
                     color: "#fff !important",
                   },
                 },
+                ...(showHomepageChristmas ? goldenShineButtonSx : {}),
               }}
             >
-              Apply Now
+              {showHomepageChristmas && <span className="f2-gold-shine" aria-hidden="true" />}
+              <Box component="span" sx={{ position: "relative", zIndex: 2 }}>
+                Apply Now
+              </Box>
             </Button>
             {!isMobile && canShowLogout && (
               <Tooltip title="Logout">
@@ -1920,6 +1935,7 @@ export default function ResponsiveAppBar() {
             )}
           </Box>
         </Box>
+        {showHomepageChristmas && <NavbarFairyLights />}
       </Box >
     </>
   );

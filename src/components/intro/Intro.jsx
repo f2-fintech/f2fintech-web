@@ -32,6 +32,8 @@ import { Link } from "react-router-dom";
 import { HiLightningBolt, HiShieldCheck, HiClock } from "react-icons/hi";
 import SendQueryDialog from "./SendQueryDialog";
 import CheckApplicationStatusDialog from "./CheckApplicationStatusDialog";
+import { goldenShineButtonSx, useChristmasTheme } from "../../config/festivalConfig";
+import { SnowCapOverlay } from "../festival/ChristmasDecorations";
 
 
 /* ─────────── Keyframes ─────────── */
@@ -192,6 +194,7 @@ const MainHeading = styled(Typography)(({ theme }) => ({
 
 const SaaSStarterLanding = () => {
   const theme = useTheme();
+  const { isChristmasActive } = useChristmasTheme();
 
   const [sendQueryAnchorEl, setSendQueryAnchorEl] = React.useState(null);
   const openSendQuery = Boolean(sendQueryAnchorEl);
@@ -404,6 +407,7 @@ const SaaSStarterLanding = () => {
             flexDirection: { xs: "column", md: "row" },
           }}
         >
+          {isChristmasActive && <SnowCapOverlay variant="banner" />}
 
 
           {/* Right Section (70% on Desktop) - Background Image Carousel */}
@@ -553,6 +557,7 @@ const SaaSStarterLanding = () => {
 
       {/* ENHANCED TAGLINE MARQUEE */}
       <Box
+        className={isChristmasActive ? "snow-collect" : undefined}
         sx={{
           width: "100%",
           background: "linear-gradient(90deg, #3a49d6 0%, #1d4ed8 50%, #3a49d6 100%)",
@@ -675,6 +680,7 @@ const SaaSStarterLanding = () => {
           >
             {/* Incubated Badge */}
             <Box
+              className={isChristmasActive ? "snow-collect" : undefined}
               sx={{
                 display: "flex",
                 alignItems: "center",
@@ -922,6 +928,7 @@ const SaaSStarterLanding = () => {
 
           {/* Subheading Badge for "Phygital" */}
           <Typography
+            className={isChristmasActive ? "snow-collect" : undefined}
             sx={{
               fontSize: { xs: "0.9rem", sm: "1.2rem", md: "1.4rem" },
               fontWeight: 700,
@@ -1027,6 +1034,7 @@ const SaaSStarterLanding = () => {
                 <Button
                   component={Link}
                   to="/application-form"
+                  className={isChristmasActive ? "snow-collect" : undefined}
                   sx={{
                     bgcolor: "#3a49d6",
                     color: "#FFFFFF",
@@ -1051,14 +1059,20 @@ const SaaSStarterLanding = () => {
                     minWidth: { xs: "100%", sm: "220px" },
                     transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
                     boxShadow: "0 4px 15px rgba(50, 68, 230, 0.2)",
+                    ...(isChristmasActive ? goldenShineButtonSx : {}),
                   }}
                 >
-                  Apply Now
+                  {isChristmasActive && <span className="f2-gold-shine" aria-hidden="true" />}
+                  <Box component="span" sx={{ position: "relative", zIndex: 2 }}>
+                    Apply Now
+                  </Box>
                 </Button>
 
                 {/* Eligibility Check Button */}
+                {/* Eligibility Check Button */}
                 <Button
                   variant="contained"
+                  className={isChristmasActive ? "snow-collect" : undefined}
                   onClick={() =>
                   (window.location.href =
                     "https://finwise-eligibility.netlify.app/")
@@ -1096,6 +1110,7 @@ const SaaSStarterLanding = () => {
                 {/* Send Query Button */}
                 <Button
                   variant="contained"
+                  className={isChristmasActive ? "snow-collect" : undefined}
                   onClick={handleSendQueryClick}
                   sx={{
                     bgcolor: "#3a49d6",
@@ -1131,6 +1146,7 @@ const SaaSStarterLanding = () => {
               {/* Check Application Status / Track Your Application Button (highlighted below the 3 CTA buttons) */}
               <Button
                 variant="contained"
+                className={isChristmasActive ? "snow-collect" : undefined}
                 onClick={() => setOpenStatusDialog(true)}
                 startIcon={
                   <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.8 }}>

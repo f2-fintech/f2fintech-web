@@ -1,6 +1,8 @@
 import PropTypes from "prop-types";
 import { Avatar, Box, Fab, IconButton, Paper, Stack, Tooltip, Typography } from "@mui/material";
 import { AutoAwesome, Close } from "@mui/icons-material";
+import { useChristmasTheme } from "../../config/festivalConfig";
+import { ChatbotSantaHat } from "../festival/ChristmasDecorations";
 
 /**
  * Animated floating launcher button and proactive pop-up callout card
@@ -13,6 +15,8 @@ export default function ChatbotLauncher({
   isTeaserClosing = false,
   isHomePage = false,
 }) {
+  const { isChristmasActive } = useChristmasTheme();
+
   return (
     <Box
       sx={{
@@ -273,6 +277,7 @@ export default function ChatbotLauncher({
               height: { xs: 55, sm: 60, md: 65 },
               minHeight: "unset",
               p: 0,
+              overflow: "visible",
               background: "linear-gradient(135deg, #1d2ebd 0%, #3244e6 55%, #384aff 100%)",
               color: "#ffffff",
               boxShadow: "0 8px 24px rgba(50, 68, 230, 0.42)",
@@ -306,6 +311,7 @@ export default function ChatbotLauncher({
                 "& img": { objectFit: "contain" },
               }}
             />
+            {isHomePage && isChristmasActive && <ChatbotSantaHat />}
           </Fab>
         </Tooltip>
 

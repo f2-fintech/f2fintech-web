@@ -12,9 +12,13 @@
  * To activate: edit src/config/festivalConfig.js → ACTIVE_FESTIVAL
  */
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import "./FestivalEngine.css";
-import { ACTIVE_FESTIVAL } from "../../config/festivalConfig";
+import {
+  ACTIVE_FESTIVAL,
+  useChristmasTheme,
+} from "../../config/festivalConfig";
 
 import holi         from "./festivals/holi";
 import christmas    from "./festivals/christmas";
@@ -23,7 +27,43 @@ import newyear      from "./festivals/newyear";
 import eid          from "./festivals/eid";
 import independence from "./festivals/independence";
 
+const ChristmasExperience = lazy(() => import("./ChristmasExperience.jsx"));
+
 const FESTIVAL_MAP = { holi, christmas, diwali, newyear, eid, independence };
+
+function renderGreetingBanner(bannerConfig) {
+  return (
+    <div
+      className="festival-banner"
+      style={{ background: bannerConfig.banner.gradient }}
+      role="banner"
+      aria-label={bannerConfig.label}
+    >
+      <div className="festival-banner-inner">
+        {bannerConfig.banner.leftImage && (
+          <img
+            src={bannerConfig.banner.leftImage}
+            alt={`${bannerConfig.label} left greeting`}
+            className="festival-banner-side-img festival-banner-side-img-left"
+            loading="eager"
+          />
+        )}
+        <div className="festival-banner-center">
+          <p className="festival-banner-text">{bannerConfig.banner.text}</p>
+          <p className="festival-banner-sub">{bannerConfig.banner.subtext}</p>
+        </div>
+        {bannerConfig.banner.rightImage && (
+          <img
+            src={bannerConfig.banner.rightImage}
+            alt={`${bannerConfig.label} right greeting`}
+            className="festival-banner-side-img festival-banner-side-img-right"
+            loading="eager"
+          />
+        )}
+      </div>
+    </div>
+  );
+}
 
 // ── Utilities ────────────────────────────────────────────────────────────────
 const rand    = (min, max)      => Math.random() * (max - min) + min;
@@ -32,73 +72,6 @@ const pick    = (arr)           => arr[randInt(0, arr.length - 1)];
 const css     = (obj)           => Object.entries(obj).map(([k, v]) => `${k}:${v}`).join(";");
 const applyCssVars  = (vars={}) => Object.entries(vars).forEach(([k,v]) => document.documentElement.style.setProperty(k,v));
 const removeCssVars = (vars={}) => Object.keys(vars).forEach(k => document.documentElement.style.removeProperty(k));
-
-// ══════════════════════════════════════════════════════════════════════════════
-// CHRISTMAS — White snowflakes & falling gifts
-// ══════════════════════════════════════════════════════════════════════════════
-const SNOW_CHARS = ["❄", "❅", "❆"];
-
-function spawnSnowflake(container) {
-  const el = document.createElement("span");
-  el.className = "festival-snowflake";
-  el.textContent = pick(SNOW_CHARS);
-  const duration = rand(12000, 22000);
-  el.style.cssText = css({
-    left:                `${rand(0, 100)}%`,
-    "font-size":         `${rand(10, 20)}px`,
-    "animation-duration":`${duration}ms`,
-    opacity:             rand(0.22, 0.52),
-    "--dx1":        `${rand(-35, 35)}px`,
-    "--dx2":        `${rand(-20, 20)}px`,
-  });
-  container.appendChild(el);
-  setTimeout(() => el.remove(), duration + 600);
-}
-
-const GIFT_COLORS = [
-  { lid: "#e74c3c", body: "#c0392b", bow: "#ffffff" }, // Red gift with white bow
-  { lid: "#2ecc71", body: "#27ae60", bow: "#f1c40f" }, // Green gift with gold bow
-  { lid: "#3498db", body: "#2980b9", bow: "#ffffff" }, // Blue gift with white bow
-  { lid: "#f1c40f", body: "#d35400", bow: "#e74c3c" }, // Gold gift with red bow
-  { lid: "#9b59b6", body: "#8e44ad", bow: "#f1c40f" }  // Purple gift with gold bow
-];
-
-function spawnChristmasGift(container) {
-  const el = document.createElement("div");
-  el.className = "festival-christmas-gift";
-  const duration = rand(8000, 15000);
-  const theme = pick(GIFT_COLORS);
-  const size = rand(22, 32); // Slightly larger for better visibility
-  el.style.cssText = css({
-    left:                `${rand(0, 100)}%`,
-    width:               `${size}px`,
-    height:              `${size}px`,
-    "animation-duration":`${duration}ms`,
-  });
-
-  el.innerHTML = `
-    <svg viewBox="0 0 40 40" width="100%" height="100%">
-      <!-- Bow loop left -->
-      <path d="M14,11 C10,5 15,3 18,9 C20,9 20,11 18,11 Z" fill="${theme.bow}" stroke="${theme.body}" stroke-width="0.5"/>
-      <!-- Bow loop right -->
-      <path d="M26,11 C30,5 25,3 22,9 C20,9 20,11 22,11 Z" fill="${theme.bow}" stroke="${theme.body}" stroke-width="0.5"/>
-      <!-- Bow center knot -->
-      <circle cx="20" cy="10.5" r="2.5" fill="${theme.bow}" stroke="${theme.body}" stroke-width="0.5"/>
-      <!-- Gift box lid -->
-      <rect x="6" y="11" width="28" height="6" fill="${theme.lid}" rx="1"/>
-      <!-- Gift box body -->
-      <rect x="8" y="17" width="24" height="18" fill="${theme.body}" rx="1"/>
-      <!-- Ribbon vertical -->
-      <rect x="18" y="11" width="4" height="24" fill="${theme.bow}"/>
-      <!-- Ribbon horizontal -->
-      <rect x="8" y="23" width="24" height="4" fill="${theme.bow}"/>
-      <!-- Lid shadow on body -->
-      <rect x="8" y="17" width="24" height="2" fill="#000000" opacity="0.18"/>
-    </svg>
-  `;
-  container.appendChild(el);
-  setTimeout(() => el.remove(), duration + 500);
-}
 
 // ══════════════════════════════════════════════════════════════════════════════
 // DIWALI — Premium SVG Diyas + Rockets that explode
@@ -446,11 +419,57 @@ export default function FestivalEngine() {
   const intervalsRef = useRef([]);
   const timeoutsRef  = useRef([]);
   const [showBanner, setShowBanner] = useState(true);
+  const [showChristmasBanner, setShowChristmasBanner] = useState(false);
+  const [christmasReady, setChristmasReady] = useState(false);
+
+  const { pathname } = useLocation();
+  const isHomePage = pathname === "/" || pathname === "";
+  const { isChristmasConfigured, isChristmasActive } = useChristmasTheme();
 
   const config = FESTIVAL_MAP[ACTIVE_FESTIVAL];
 
+  // Show the 4-second Christmas greeting banner when opening the F2 Fintech homepage
   useEffect(() => {
-    if (!config) return;
+    if (!isChristmasActive || !isHomePage) {
+      setShowChristmasBanner(false);
+      return undefined;
+    }
+    setShowChristmasBanner(true);
+    const hideTimer = window.setTimeout(() => setShowChristmasBanner(false), 4000);
+    return () => window.clearTimeout(hideTimer);
+  }, [isChristmasActive, isHomePage]);
+
+  // Lazy-mount the Christmas layer after initial render with zero layout shift
+  useEffect(() => {
+    if (!isChristmasConfigured || !isChristmasActive) {
+      setChristmasReady(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    let timerId = null;
+    let idleId = null;
+    const activate = () => {
+      if (!cancelled) setChristmasReady(true);
+    };
+
+    if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(activate, { timeout: 900 });
+    } else {
+      timerId = window.setTimeout(activate, 180);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, [isChristmasConfigured, isChristmasActive]);
+
+  useEffect(() => {
+    if (isChristmasConfigured || !config) return;
     setShowBanner(true);
     const hideBannerTimer = setTimeout(() => setShowBanner(false), 4000);
     const container = overlayRef.current;
@@ -460,21 +479,6 @@ export default function FestivalEngine() {
 
     const addTimeout  = (fn, ms) => { const id = setTimeout(fn, ms);  timeoutsRef.current.push(id); };
     const addInterval = (fn, ms) => { const id = setInterval(fn, ms); intervalsRef.current.push(id); };
-
-    // ── Christmas ─────────────────────────────────────────────────────────
-    if (config.id === "christmas") {
-      // Gentle initial snowflake pool
-      for (let i = 0; i < (config.snowflakeCount || 12); i++) {
-        addTimeout(() => spawnSnowflake(container), rand(0, 10000));
-      }
-      addInterval(() => spawnSnowflake(container), config.spawnInterval || 3500);
-
-      // Falling gifts
-      for (let i = 0; i < 4; i++) {
-        addTimeout(() => spawnChristmasGift(container), rand(500, 8000));
-      }
-      addInterval(() => spawnChristmasGift(container), 2500);
-    }
 
     // ── Diwali ────────────────────────────────────────────────────────────
     if (config.id === "diwali") {
@@ -534,44 +538,28 @@ export default function FestivalEngine() {
       timeoutsRef.current  = [];
       removeCssVars(config.cssVars);
     };
-  }, [config]);
+  }, [config, isChristmasConfigured]);
+
+  if (isChristmasConfigured) {
+    if (!isChristmasActive) return null;
+    return (
+      <>
+        {isHomePage && showChristmasBanner && renderGreetingBanner(christmas)}
+        {christmasReady && (
+          <Suspense fallback={null}>
+            <ChristmasExperience isHomePage={isHomePage} />
+          </Suspense>
+        )}
+      </>
+    );
+  }
 
   if (!config) return null;
 
   return (
     <>
       {/* Professional banner — slides in, auto-hides at 4s */}
-      {showBanner && (
-        <div
-          className="festival-banner"
-          style={{ background: config.banner.gradient }}
-          role="banner"
-          aria-label={config.label}
-        >
-          <div className="festival-banner-inner">
-            {config.banner.leftImage && (
-              <img
-                src={config.banner.leftImage}
-                alt={`${config.label} left greeting`}
-                className="festival-banner-side-img festival-banner-side-img-left"
-                loading="eager"
-              />
-            )}
-            <div className="festival-banner-center">
-              <p className="festival-banner-text">{config.banner.text}</p>
-              <p className="festival-banner-sub">{config.banner.subtext}</p>
-            </div>
-            {config.banner.rightImage && (
-              <img
-                src={config.banner.rightImage}
-                alt={`${config.label} right greeting`}
-                className="festival-banner-side-img festival-banner-side-img-right"
-                loading="eager"
-              />
-            )}
-          </div>
-        </div>
-      )}
+      {showBanner && renderGreetingBanner(config)}
 
       {/* Floating element canvas */}
       <div ref={overlayRef} className="festival-overlay" aria-hidden="true" />
