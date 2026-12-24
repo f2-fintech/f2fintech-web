@@ -53,6 +53,10 @@ import { Utility } from "../utility";
 import AdminCibilDashboardModal from "./AdminCibilDashboardModal";
 import "../creditCards/CreditCards.css";
 
+// ─── Temporary Maintenance Switch ─────────────────────────────────────────────
+// Set to `false` when the CIBIL / Experian API is restored to re-enable checkout.
+const CIBIL_REPORT_UNDER_MAINTENANCE = true;
+
 // ─── Styled Components ────────────────────────────────────────────────────────
 const ActionButton = styled(Button)(() => ({
   background: "linear-gradient(135deg, #1d2ebd 0%, #112082 100%) !important",
@@ -154,6 +158,7 @@ export default function DownloadCibil() {
 
   // Modal & Processing State
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
+  const [isMaintenanceModalOpen, setIsMaintenanceModalOpen] = useState(false);
   const [faqOpenIndex, setFaqOpenIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -186,6 +191,10 @@ export default function DownloadCibil() {
   // ─────────────────────────────────────────────────────────────────────────────
 
   const handleOpenApplyModal = () => {
+    if (CIBIL_REPORT_UNDER_MAINTENANCE) {
+      setIsMaintenanceModalOpen(true);
+      return;
+    }
     setIsApplyModalOpen(true);
   };
 
@@ -1447,6 +1456,108 @@ export default function DownloadCibil() {
         open={openDashboardModal}
         onClose={() => setOpenDashboardModal(false)}
       />
+
+      {/* Temporary Maintenance Notice Dialog */}
+      <Dialog
+        open={isMaintenanceModalOpen}
+        onClose={() => setIsMaintenanceModalOpen(false)}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: "20px",
+            p: { xs: 1.5, sm: 2.5 },
+            textAlign: "center",
+            background: isDark ? "#0f172a" : "#ffffff",
+            fontFamily: "'Poppins', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif !important",
+            "&, & *": {
+              fontFamily: "'Poppins', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif !important",
+            },
+          },
+        }}
+      >
+        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+          <IconButton
+            onClick={() => setIsMaintenanceModalOpen(false)}
+            size="small"
+            aria-label="Close maintenance notice"
+          >
+            <CloseIcon />
+          </IconButton>
+        </Box>
+        <DialogContent sx={{ pt: 0, pb: 2 }}>
+          <Box
+            sx={{
+              width: 60,
+              height: 60,
+              borderRadius: "50%",
+              mx: "auto",
+              mb: 2,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "rgba(245, 158, 11, 0.14)",
+              color: "#d97706",
+            }}
+          >
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+            </svg>
+          </Box>
+          <Chip
+            label="TEMPORARILY UNAVAILABLE"
+            size="small"
+            sx={{
+              mb: 1.5,
+              bgcolor: "#fef3c7",
+              color: "#92400e",
+              fontWeight: 700,
+              fontSize: "0.7rem",
+            }}
+          />
+          <Typography
+            variant="h6"
+            fontWeight={800}
+            color={isDark ? "#ffffff" : "#0f172a"}
+            sx={{ mb: 1 }}
+          >
+            Under Maintenance
+          </Typography>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ lineHeight: 1.65, mb: 2.5 }}
+          >
+            Our CIBIL / Experian report check service is currently under maintenance.
+            We are working to restore it shortly — please try again later or reach out
+            to our support team.
+          </Typography>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.2} justifyContent="center">
+            <Button
+              variant="outlined"
+              onClick={() => {
+                setIsMaintenanceModalOpen(false);
+                navigate("/get-in-touch");
+              }}
+              sx={{
+                borderRadius: "12px",
+                textTransform: "none",
+                fontWeight: 700,
+                borderColor: "#1d2ebd",
+                color: "#1d2ebd",
+              }}
+            >
+              Contact Support
+            </Button>
+            <ActionButton
+              onClick={() => setIsMaintenanceModalOpen(false)}
+              sx={{ py: 1, px: 3, fontSize: "0.92rem" }}
+            >
+              Got It
+            </ActionButton>
+          </Stack>
+        </DialogContent>
+      </Dialog>
 
 
     </Box>
