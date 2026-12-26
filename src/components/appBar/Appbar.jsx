@@ -37,12 +37,13 @@ import { pages, products } from "../../data/Data";
 import { Utility } from "../utility";
 import API from "../../apis";
 import {
-  goldenShineButtonSx,
-  useChristmasTheme,
+  setNewYearEnabledPreference,
+  useNewYearTheme,
 } from "../../config/festivalConfig";
 import {
-  NavbarFairyLights,
-} from "../festival/ChristmasDecorations";
+  NewYearCountdownBar,
+  NewYearToggleButton,
+} from "../festival/NewYearDecorations";
 
 export default function ResponsiveAppBar() {
   const [anchorEl, setAnchorEl] = useState(null);
@@ -370,8 +371,15 @@ export default function ResponsiveAppBar() {
   );
   const { pathname } = useLocation();
   const isHomePage = pathname === "/" || pathname === "";
-  const { isChristmasActive } = useChristmasTheme();
-  const showHomepageChristmas = isHomePage && isChristmasActive;
+  const {
+    isNewYearConfigured,
+    isNewYearEnabled,
+    isNewYearActive,
+  } = useNewYearTheme();
+  const showSitewideNewYear = isNewYearActive && !pathname.startsWith("/admin");
+  const handleToggleNewYear = () => {
+    setNewYearEnabledPreference(!isNewYearEnabled);
+  };
 
   const navButtonSx = {
     fontSize: { lg: "clamp(0.75rem, 0.85vw, 0.88rem)", xl: "0.88rem" },
@@ -989,29 +997,42 @@ export default function ResponsiveAppBar() {
             )}
           </Drawer>
 
-          {/* Mobile Menu Icon */}
-          <IconButton
-            edge="end"
-            onClick={toggleDrawer(true)}
-            aria-label="open drawer"
+          {/* Mobile New Year Toggle & Menu Icon */}
+          <Box
             sx={{
               display: {
                 xs: "flex",
                 lg: "none",
               },
-              color: "#2c3ce3",
+              alignItems: "center",
+              gap: 0.75,
               marginLeft: "auto",
             }}
           >
-            <MenuIcon
+            {isNewYearConfigured && (
+              <NewYearToggleButton
+                active={isNewYearEnabled}
+                onToggle={handleToggleNewYear}
+              />
+            )}
+            <IconButton
+              edge="end"
+              onClick={toggleDrawer(true)}
+              aria-label="open drawer"
               sx={{
-                fontSize: {
-                  xs: "2rem",
-                  sm: "2.5rem",
-                },
+                color: "#2c3ce3",
               }}
-            />{" "}
-          </IconButton>
+            >
+              <MenuIcon
+                sx={{
+                  fontSize: {
+                    xs: "2rem",
+                    sm: "2.5rem",
+                  },
+                }}
+              />{" "}
+            </IconButton>
+          </Box>
 
           {/* SHOW ON WEB */}
           <Box
@@ -1515,7 +1536,7 @@ export default function ResponsiveAppBar() {
               component={Link}
               to="/application-form"
               onClick={topFunction}
-              className={isChristmasActive ? "snow-collect" : undefined}
+              className={isNewYearActive ? "glitter-collect" : undefined}
               sx={{
                 height: "36px",
                 textTransform: "none",
@@ -1546,14 +1567,17 @@ export default function ResponsiveAppBar() {
                     color: "#fff !important",
                   },
                 },
-                ...(showHomepageChristmas ? goldenShineButtonSx : {}),
               }}
             >
-              {showHomepageChristmas && <span className="f2-gold-shine" aria-hidden="true" />}
-              <Box component="span" sx={{ position: "relative", zIndex: 2 }}>
-                Apply Now
-              </Box>
+              Apply Now
             </Button>
+            {isNewYearConfigured && (
+              <NewYearToggleButton
+                active={isNewYearEnabled}
+                onToggle={handleToggleNewYear}
+                sx={{ ml: { lg: "4px", xl: "6px" } }}
+              />
+            )}
             {!isMobile && canShowLogout && (
               <Tooltip title="Logout">
                 <IconButton
@@ -1935,8 +1959,8 @@ export default function ResponsiveAppBar() {
             )}
           </Box>
         </Box>
-        {showHomepageChristmas && <NavbarFairyLights />}
       </Box >
+      {showSitewideNewYear && <NewYearCountdownBar />}
     </>
   );
 }
