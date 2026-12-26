@@ -737,8 +737,45 @@ export function SnowCollectManager({ reducedMotion }) {
       ensureLoop();
     };
 
+    const hasVisualButtonBox = (el) => {
+      const st = window.getComputedStyle(el);
+      if (st.display === "none" || st.visibility === "hidden") return false;
+      const hasBg =
+        (st.backgroundColor &&
+          st.backgroundColor !== "rgba(0, 0, 0, 0)" &&
+          st.backgroundColor !== "transparent") ||
+        (st.backgroundImage && st.backgroundImage !== "none");
+      const hasBorder =
+        parseFloat(st.borderTopWidth) >= 0.8 &&
+        st.borderTopStyle !== "none" &&
+        st.borderTopColor !== "rgba(0, 0, 0, 0)" &&
+        st.borderTopColor !== "transparent";
+      const hasShadow = st.boxShadow && st.boxShadow !== "none";
+      return hasBg || hasBorder || hasShadow;
+    };
+
+    const isEligibleSnowTarget = (el) => {
+      if (el.classList.contains("snow-collect") || el.id === "footer") return true;
+      if (
+        el.closest(
+          '[role="menu"], [role="listbox"], [role="dialog"], .MuiMenu-paper, .MuiPopover-paper, .ProseMirror, .tiptap, [data-no-snow="true"]'
+        )
+      ) {
+        return false;
+      }
+      const r = el.getBoundingClientRect();
+      if (r.width < 72 || r.height < 26 || r.height > 110) return false;
+      return hasVisualButtonBox(el);
+    };
+
     const syncDomTargets = () => {
-      const found = new Set(document.querySelectorAll(".snow-collect"));
+      const candidates = document.querySelectorAll(
+        '.snow-collect, button, .MuiButton-root, a[role="button"], #footer'
+      );
+      const found = new Set();
+      candidates.forEach((el) => {
+        if (isEligibleSnowTarget(el)) found.add(el);
+      });
 
       states.forEach((_, el) => {
         if (!found.has(el) || !el.isConnected) {

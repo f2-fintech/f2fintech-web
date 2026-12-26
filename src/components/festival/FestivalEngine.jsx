@@ -13,23 +13,21 @@
  */
 
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
 import "./FestivalEngine.css";
 import {
   ACTIVE_FESTIVAL,
-  useChristmasTheme,
+  useNewYearTheme,
 } from "../../config/festivalConfig";
 
 import holi         from "./festivals/holi";
 import christmas    from "./festivals/christmas";
 import diwali       from "./festivals/diwali";
-import newyear      from "./festivals/newyear";
 import eid          from "./festivals/eid";
 import independence from "./festivals/independence";
 
-const ChristmasExperience = lazy(() => import("./ChristmasExperience.jsx"));
+const NewYearExperience = lazy(() => import("./NewYearExperience.jsx"));
 
-const FESTIVAL_MAP = { holi, christmas, diwali, newyear, eid, independence };
+const FESTIVAL_MAP = { holi, christmas, diwali, eid, independence };
 
 function renderGreetingBanner(bannerConfig) {
   return (
@@ -419,30 +417,17 @@ export default function FestivalEngine() {
   const intervalsRef = useRef([]);
   const timeoutsRef  = useRef([]);
   const [showBanner, setShowBanner] = useState(true);
-  const [showChristmasBanner, setShowChristmasBanner] = useState(false);
-  const [christmasReady, setChristmasReady] = useState(false);
+  const [newYearReady, setNewYearReady] = useState(false);
 
-  const { pathname } = useLocation();
-  const isHomePage = pathname === "/" || pathname === "";
-  const { isChristmasConfigured, isChristmasActive } = useChristmasTheme();
+  const { isNewYearConfigured, isNewYearActive } = useNewYearTheme();
 
-  const config = FESTIVAL_MAP[ACTIVE_FESTIVAL];
+  const isManagedNewYear = ACTIVE_FESTIVAL === "newyear" || ACTIVE_FESTIVAL === "auto";
+  const config = isManagedNewYear ? null : FESTIVAL_MAP[ACTIVE_FESTIVAL];
 
-  // Show the 4-second Christmas greeting banner when opening the F2 Fintech homepage
+  // Lazy-mount the New Year 2027 canvas experience after initial paint (zero CLS)
   useEffect(() => {
-    if (!isChristmasActive || !isHomePage) {
-      setShowChristmasBanner(false);
-      return undefined;
-    }
-    setShowChristmasBanner(true);
-    const hideTimer = window.setTimeout(() => setShowChristmasBanner(false), 4000);
-    return () => window.clearTimeout(hideTimer);
-  }, [isChristmasActive, isHomePage]);
-
-  // Lazy-mount the Christmas layer after initial render with zero layout shift
-  useEffect(() => {
-    if (!isChristmasConfigured || !isChristmasActive) {
-      setChristmasReady(false);
+    if (!isNewYearConfigured || !isNewYearActive) {
+      setNewYearReady(false);
       return undefined;
     }
 
@@ -450,7 +435,7 @@ export default function FestivalEngine() {
     let timerId = null;
     let idleId = null;
     const activate = () => {
-      if (!cancelled) setChristmasReady(true);
+      if (!cancelled) setNewYearReady(true);
     };
 
     if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
@@ -466,10 +451,10 @@ export default function FestivalEngine() {
       }
       if (timerId !== null) window.clearTimeout(timerId);
     };
-  }, [isChristmasConfigured, isChristmasActive]);
+  }, [isNewYearConfigured, isNewYearActive]);
 
   useEffect(() => {
-    if (isChristmasConfigured || !config) return;
+    if (isManagedNewYear || !config) return;
     setShowBanner(true);
     const hideBannerTimer = setTimeout(() => setShowBanner(false), 4000);
     const container = overlayRef.current;
@@ -538,19 +523,14 @@ export default function FestivalEngine() {
       timeoutsRef.current  = [];
       removeCssVars(config.cssVars);
     };
-  }, [config, isChristmasConfigured]);
+  }, [config, isManagedNewYear]);
 
-  if (isChristmasConfigured) {
-    if (!isChristmasActive) return null;
+  if (isManagedNewYear) {
+    if (!isNewYearConfigured || !isNewYearActive || !newYearReady) return null;
     return (
-      <>
-        {isHomePage && showChristmasBanner && renderGreetingBanner(christmas)}
-        {christmasReady && (
-          <Suspense fallback={null}>
-            <ChristmasExperience isHomePage={isHomePage} />
-          </Suspense>
-        )}
-      </>
+      <Suspense fallback={null}>
+        <NewYearExperience />
+      </Suspense>
     );
   }
 

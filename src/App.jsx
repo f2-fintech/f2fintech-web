@@ -130,6 +130,9 @@ const EBadgeLanding = lazy(() => import("./components/ebadge/EBadgeLanding.jsx")
 const EBadgeBuy = lazy(() => import("./components/ebadge/EBadgeBuy.jsx"));
 const EBadgeTrack = lazy(() => import("./components/ebadge/EBadgeTrack.jsx"));
 const EBadgeAdminDashboard = lazy(() => import("./components/ebadge/EBadgeAdminDashboard.jsx"));
+const Midnight2027Preview = lazy(() =>
+  import("./components/festival/midnight2027/Midnight2027Preview.jsx")
+);
 
 function App() {
   const [theme, colorMode] = useMode();
@@ -140,6 +143,8 @@ function App() {
   const isFeedbackRoute =
     pathname.replace(/\/$/, "") === "/feedback" ||
     pathname.replace(/\/$/, "") === "/r/gidmH8krWu";
+  const isMidnightPreviewRoute =
+    pathname.replace(/\/$/, "") === "/midnight-2027-preview";
 
   return (
     <ColorModeContext.Provider value={colorMode}>
@@ -149,9 +154,11 @@ function App() {
         <GlobalBackground />
         <Box sx={{ position: "relative", zIndex: 1 }}>
           {/* Festival overlay — inside Box stacking context so AppBar (z-index 1100) wins over particles (z-index 999) */}
-          <Suspense fallback={null}>
-            <FestivalEngine />
-          </Suspense>
+          {!isMidnightPreviewRoute && (
+            <Suspense fallback={null}>
+              <FestivalEngine />
+            </Suspense>
+          )}
           <NetworkManager>
             <Suspense fallback={<LandingPageSkeleton />}>
               <>
@@ -314,6 +321,7 @@ function App() {
                         <Route exact path="/ebadge/buy" element={<EBadgeBuy />} />
                         <Route exact path="/ebadge/track" element={<EBadgeTrack />} />
                         <Route path="/ebadge/track/:orderId" element={<EBadgeTrack />} />
+                        <Route exact path="/midnight-2027-preview" element={<Midnight2027Preview />} />
                         <Route path="/:loanType/:bankSlug" element={<BankDetailPage />} />
                       </Routes>
                     </main>

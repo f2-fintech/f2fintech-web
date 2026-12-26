@@ -5,35 +5,56 @@
  *
  * Available values:
  *   "holi"         → Happy Holi (colorful powder puffs & rainbow rain)
- *   "christmas"    → Merry Christmas (F2 Fintech interactive Christmas theme)
+ *   "newyear"      → Happy New Year 2027 (auto-runs Dec 26, 2026 – Jan 7, 2027 IST)
+ *   "christmas"    → Merry Christmas (snowflakes, bells, trees)
  *   "diwali"       → Happy Diwali (diya sparks & fireworks)
- *   "newyear"      → Happy New Year (confetti & fireworks)
  *   "eid"          → Eid Mubarak (crescent moons, stars & lanterns)
  *   "independence" → Independence Day (Tiranga particles)
  *   null           → No festival overlay (disabled)
- *
- * Example:
- *   export const ACTIVE_FESTIVAL = "christmas";
  */
 
 import { useEffect, useState } from "react";
 
-export const ACTIVE_FESTIVAL = "christmas";
+export const ACTIVE_FESTIVAL = null;
 
-// Auto-disable Christmas decorations strictly after 2 January 2027 (local time).
-export const CHRISTMAS_CUTOFF_TIMESTAMP = new Date("2027-01-03T00:00:00").getTime();
-export const CHRISTMAS_TOGGLE_KEY = "f2_christmas_theme_enabled";
-const CHRISTMAS_TOGGLE_EVENT = "f2-christmas-theme-change";
+// Set true to preview the exact New Year ("Happy New Year 2027!") midnight look without waiting for Jan 1;
+// set false to run the live ticking countdown to 1 Jan 2027, 12:00 AM IST.
+export const NEW_YEAR_PREVIEW_AT_MIDNIGHT = true;
 
-export function isChristmasConfigured(nowMs = Date.now()) {
-    return ACTIVE_FESTIVAL === "christmas" && nowMs < CHRISTMAS_CUTOFF_TIMESTAMP;
+// Strict IST schedule: 26 Dec 2026 00:00:00 IST through 7 Jan 2027 23:59:59.999 IST
+export const NEW_YEAR_START_TIMESTAMP = Date.parse("2026-12-26T00:00:00+05:30");
+export const NEW_YEAR_MIDNIGHT_2027_TIMESTAMP = Date.parse("2027-01-01T00:00:00+05:30");
+export const NEW_YEAR_END_TIMESTAMP = Date.parse("2027-01-08T00:00:00+05:30");
+
+export const NEW_YEAR_TOGGLE_KEY = "f2_newyear_2027_enabled";
+const NEW_YEAR_TOGGLE_EVENT = "f2-newyear-theme-change";
+export const NEW_YEAR_MIDNIGHT_EVENT = "f2-newyear-midnight";
+
+export function isNewYearWithinSchedule(nowMs = Date.now()) {
+    return nowMs >= NEW_YEAR_START_TIMESTAMP && nowMs < NEW_YEAR_END_TIMESTAMP;
 }
 
-export function getChristmasEnabledPreference() {
-    if (!isChristmasConfigured()) return false;
+/**
+ * Returns true when New Year 2027 is enabled and active:
+ * - Production runs strictly from 26 Dec 2026 to 7 Jan 2027 (IST), then restores normal site.
+ * - Local Vite dev allows previewing before Dec 26 while still stopping after 7 Jan 2027 (IST).
+ */
+export function isNewYearConfigured(nowMs = Date.now(), allowDevPreview = Boolean(import.meta.env?.DEV)) {
+    const wantsAuto = ACTIVE_FESTIVAL === "auto";
+    const wantsNewYear = ACTIVE_FESTIVAL === "newyear";
+    if (!wantsAuto && !wantsNewYear) return false;
+
+    if (allowDevPreview && wantsNewYear && nowMs < NEW_YEAR_END_TIMESTAMP) {
+        return true;
+    }
+    return isNewYearWithinSchedule(nowMs);
+}
+
+export function getNewYearEnabledPreference() {
+    if (!isNewYearConfigured()) return false;
     if (typeof window === "undefined") return true;
     try {
-        const raw = window.localStorage.getItem(CHRISTMAS_TOGGLE_KEY);
+        const raw = window.localStorage.getItem(NEW_YEAR_TOGGLE_KEY);
         if (raw === null) return true;
         return raw !== "false";
     } catch {
@@ -41,99 +62,78 @@ export function getChristmasEnabledPreference() {
     }
 }
 
-export function setChristmasEnabledPreference(enabled) {
+export function setNewYearEnabledPreference(enabled) {
     const next = Boolean(enabled);
     if (typeof window !== "undefined") {
         try {
-            window.localStorage.setItem(CHRISTMAS_TOGGLE_KEY, String(next));
+            window.localStorage.setItem(NEW_YEAR_TOGGLE_KEY, String(next));
         } catch {
             // Ignore storage write errors in restricted browsing contexts
         }
-        window.dispatchEvent(new CustomEvent(CHRISTMAS_TOGGLE_EVENT, { detail: next }));
+        window.dispatchEvent(new CustomEvent(NEW_YEAR_TOGGLE_EVENT, { detail: next }));
     }
     return next;
 }
 
 /**
- * Shared reactive hook for Christmas theme state across navbar, hero, and chatbot.
- * Automatically returns false if ACTIVE_FESTIVAL !== "christmas" or date is after Jan 2, 2027.
+ * Shared reactive hook for New Year 2027 theme state across navbar, hero, and chatbot.
+ * Automatically disables outside the 26 Dec 2026 – 7 Jan 2027 IST window.
  */
-export function useChristmasTheme() {
-    const [enabled, setEnabled] = useState(() => getChristmasEnabledPreference());
+export function useNewYearTheme() {
+    const [enabled, setEnabled] = useState(() => getNewYearEnabledPreference());
 
     useEffect(() => {
-        if (!isChristmasConfigured()) {
+        if (!isNewYearConfigured()) {
             setEnabled(false);
             return undefined;
         }
 
-        const syncState = () => setEnabled(getChristmasEnabledPreference());
+        const syncState = () => setEnabled(getNewYearEnabledPreference());
         const handleCustomToggle = (e) => {
             if (typeof e?.detail === "boolean") {
-                setEnabled(isChristmasConfigured() && e.detail);
+                setEnabled(isNewYearConfigured() && e.detail);
             } else {
                 syncState();
             }
         };
 
-        window.addEventListener(CHRISTMAS_TOGGLE_EVENT, handleCustomToggle);
+        window.addEventListener(NEW_YEAR_TOGGLE_EVENT, handleCustomToggle);
         window.addEventListener("storage", syncState);
         return () => {
-            window.removeEventListener(CHRISTMAS_TOGGLE_EVENT, handleCustomToggle);
+            window.removeEventListener(NEW_YEAR_TOGGLE_EVENT, handleCustomToggle);
             window.removeEventListener("storage", syncState);
         };
     }, []);
 
     const toggle = () => {
-        if (!isChristmasConfigured()) return false;
-        return setChristmasEnabledPreference(!enabled);
+        if (!isNewYearConfigured()) return false;
+        return setNewYearEnabledPreference(!enabled);
     };
 
-    const configured = isChristmasConfigured();
+    const configured = isNewYearConfigured();
     const active = configured && enabled;
 
     return {
         isConfigured: configured,
+        isEnabled: enabled,
         isActive: active,
-        enabled,
         toggle,
-        isChristmasConfigured: configured,
-        isChristmasEnabled: enabled,
-        isChristmasActive: active,
+        isNewYearConfigured: configured,
+        isNewYearEnabled: enabled,
+        isNewYearActive: active,
     };
 }
 
-/**
- * Reusable sx mixin for gentle golden shine sweep across "Apply Now" buttons.
- */
-export const goldenShineButtonSx = {
-    position: "relative",
-    overflow: "visible",
-    "& .f2-gold-shine": {
-        position: "absolute",
-        inset: 0,
-        borderRadius: "inherit",
-        overflow: "hidden",
-        pointerEvents: "none",
-        zIndex: 1,
-    },
-    "& .f2-gold-shine::after": {
-        content: '""',
-        position: "absolute",
-        top: "-20%",
-        left: "-65%",
-        width: "45%",
-        height: "140%",
-        background:
-            "linear-gradient(115deg, rgba(255,255,255,0) 0%, rgba(250,204,21,0.52) 50%, rgba(255,255,255,0) 100%)",
-        transform: "skewX(-18deg)",
-        "@keyframes f2ApplyGoldShine": {
-            "0%, 62%": { left: "-65%" },
-            "88%, 100%": { left: "130%" },
-        },
-        animation: "f2ApplyGoldShine 4.8s ease-in-out infinite",
-    },
-    "@media (prefers-reduced-motion: reduce)": {
-        "& .f2-gold-shine::after": { animation: "none", display: "none" },
-    },
-};
+// Disabled compatibility stubs so stale browser/HMR tabs never throw export errors during theme switches
+export const goldenShineButtonSx = {};
+export function useChristmasTheme() {
+    return {
+        isConfigured: false,
+        isEnabled: false,
+        isActive: false,
+        toggle: () => false,
+        isChristmasConfigured: false,
+        isChristmasEnabled: false,
+        isChristmasActive: false,
+    };
+}

@@ -654,7 +654,7 @@ UnwrapYourDreamGift.propTypes = {
  * Reusable interactive Christmas experience (deferred after initial render).
  * Includes: 3-depth mouse-reactive snowfall, once-per-session sleigh, and "Unwrap Your Dream" gift.
  */
-export default function ChristmasExperience({ isHomePage }) {
+export default function ChristmasExperience() {
   const isMobile = useMediaQuery("(max-width: 767.95px)");
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
@@ -662,16 +662,8 @@ export default function ChristmasExperience({ isHomePage }) {
     <>
       <LayeredSnowCanvas isMobile={isMobile} reducedMotion={reducedMotion} />
       <SnowCollectManager reducedMotion={reducedMotion} />
-      {isHomePage && (
-        <>
-          <OncePerSessionSleigh reducedMotion={reducedMotion} />
-          <UnwrapYourDreamGift reducedMotion={reducedMotion} />
-        </>
-      )}
+      <OncePerSessionSleigh reducedMotion={reducedMotion} />
+      <UnwrapYourDreamGift reducedMotion={reducedMotion} />
     </>
   );
 }
-
-ChristmasExperience.propTypes = {
-  isHomePage: PropTypes.bool.isRequired,
-};
