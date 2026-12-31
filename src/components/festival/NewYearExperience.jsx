@@ -13,6 +13,7 @@ import {
 import { ArrowRight, Briefcase, Home, Sparkles, User, X } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
+  NEW_YEAR_MIDNIGHT_2027_TIMESTAMP,
   NEW_YEAR_MIDNIGHT_EVENT,
   NEW_YEAR_PREVIEW_AT_MIDNIGHT,
 } from "../../config/festivalConfig";
@@ -877,11 +878,10 @@ export default function NewYearExperience() {
 
     resizeCanvas();
     syncDomTargets();
-    if (!reducedMotion) {
-      const initialBursts = NEW_YEAR_PREVIEW_AT_MIDNIGHT
-        ? (isMobile ? 3 : 5)
-        : (isMobile ? 2 : 4);
-      triggerHeroFireworksWave(initialBursts);
+    const isNewYearArrived =
+      NEW_YEAR_PREVIEW_AT_MIDNIGHT || Date.now() >= NEW_YEAR_MIDNIGHT_2027_TIMESTAMP;
+    if (!reducedMotion && isNewYearArrived) {
+      triggerHeroFireworksWave(isMobile ? 3 : 5);
     }
 
     const domObserver = new MutationObserver(syncDomTargets);

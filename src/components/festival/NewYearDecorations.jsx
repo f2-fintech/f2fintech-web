@@ -192,7 +192,12 @@ export function NewYearCountdownBar() {
 /**
  * Classy compact New Year 2027 on/off toggle button for the navbar.
  */
-export function NewYearToggleButton({ active, onToggle, sx = {} }) {
+export function NewYearToggleButton() {
+  return null;
+}
+
+/* eslint-disable-next-line no-unused-vars */
+function _OriginalNewYearToggleButton({ active, onToggle, sx = {} }) {
   return (
     <Tooltip
       title={

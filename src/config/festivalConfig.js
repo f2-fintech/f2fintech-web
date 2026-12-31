@@ -15,11 +15,11 @@
 
 import { useEffect, useState } from "react";
 
-export const ACTIVE_FESTIVAL = null;
+export const ACTIVE_FESTIVAL = "newyear";
 
 // Set true to preview the exact New Year ("Happy New Year 2027!") midnight look without waiting for Jan 1;
 // set false to run the live ticking countdown to 1 Jan 2027, 12:00 AM IST.
-export const NEW_YEAR_PREVIEW_AT_MIDNIGHT = true;
+export const NEW_YEAR_PREVIEW_AT_MIDNIGHT = false;
 
 // Strict IST schedule: 26 Dec 2026 00:00:00 IST through 7 Jan 2027 23:59:59.999 IST
 export const NEW_YEAR_START_TIMESTAMP = Date.parse("2026-12-26T00:00:00+05:30");
