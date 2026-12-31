@@ -16,6 +16,9 @@ import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import "./FestivalEngine.css";
 import {
   ACTIVE_FESTIVAL,
+  NEW_YEAR_MIDNIGHT_2027_TIMESTAMP,
+  NEW_YEAR_MIDNIGHT_EVENT,
+  NEW_YEAR_PREVIEW_AT_MIDNIGHT,
   useNewYearTheme,
 } from "../../config/festivalConfig";
 
@@ -24,8 +27,10 @@ import christmas    from "./festivals/christmas";
 import diwali       from "./festivals/diwali";
 import eid          from "./festivals/eid";
 import independence from "./festivals/independence";
+import newyear      from "./festivals/newyear";
 
 const NewYearExperience = lazy(() => import("./NewYearExperience.jsx"));
+const NewYearFireworks = lazy(() => import("./NewYearFireworks.jsx"));
 
 const FESTIVAL_MAP = { holi, christmas, diwali, eid, independence };
 
@@ -454,6 +459,34 @@ export default function FestivalEngine() {
   }, [isNewYearConfigured, isNewYearActive]);
 
   useEffect(() => {
+    if (!isManagedNewYear || !isNewYearConfigured || !isNewYearActive) {
+      setShowBanner(false);
+      return undefined;
+    }
+
+    let hideBannerTimer = null;
+    const triggerBanner = () => {
+      setShowBanner(true);
+      if (hideBannerTimer) clearTimeout(hideBannerTimer);
+      hideBannerTimer = setTimeout(() => setShowBanner(false), 4000);
+    };
+
+    const isNewYearArrived =
+      NEW_YEAR_PREVIEW_AT_MIDNIGHT || Date.now() >= NEW_YEAR_MIDNIGHT_2027_TIMESTAMP;
+    if (isNewYearArrived) {
+      triggerBanner();
+    } else {
+      setShowBanner(false);
+    }
+
+    window.addEventListener(NEW_YEAR_MIDNIGHT_EVENT, triggerBanner);
+    return () => {
+      if (hideBannerTimer) clearTimeout(hideBannerTimer);
+      window.removeEventListener(NEW_YEAR_MIDNIGHT_EVENT, triggerBanner);
+    };
+  }, [isManagedNewYear, isNewYearConfigured, isNewYearActive]);
+
+  useEffect(() => {
     if (isManagedNewYear || !config) return;
     setShowBanner(true);
     const hideBannerTimer = setTimeout(() => setShowBanner(false), 4000);
@@ -526,11 +559,19 @@ export default function FestivalEngine() {
   }, [config, isManagedNewYear]);
 
   if (isManagedNewYear) {
-    if (!isNewYearConfigured || !isNewYearActive || !newYearReady) return null;
+    if (!isNewYearConfigured || !isNewYearActive) return null;
     return (
-      <Suspense fallback={null}>
-        <NewYearExperience />
-      </Suspense>
+      <>
+        {/* New Year greeting banner — slides in on refresh, auto-hides at 4s */}
+        {showBanner && renderGreetingBanner(newyear)}
+
+        {newYearReady && (
+          <Suspense fallback={null}>
+            <NewYearExperience />
+            <NewYearFireworks />
+          </Suspense>
+        )}
+      </>
     );
   }
 
